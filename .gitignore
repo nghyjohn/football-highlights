@@ -1,0 +1,3 @@
+# Keep MP4 clips out of git history; publish them as GitHub Release assets via ./publish_match.sh
+matches/*/clips/*.mp4
+.DS_Store

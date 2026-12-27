@@ -1,0 +1,21 @@
+{
+  "team_site_title": "11v11 Match Highlights & Stats",
+  "subtitle": "Auto-zoomed, stabilized match highlights & telemetry",
+  "matches": [
+    {
+      "id": "20261227",
+      "date": "2026-12-27",
+      "title": "Orange vs Blue \u2014 11v11 Friendly",
+      "home_name": "Orange",
+      "away_name": "Blue",
+      "home_color": "#f97316",
+      "away_color": "#3b82f6",
+      "home_score": 3,
+      "away_score": 2,
+      "highlights_count": 24,
+      "goals_count": 5,
+      "duration_sec": 408,
+      "summary": "Orange jumped 2\u20130 ahead in the first half, Blue rallied to 2\u20132 in the second, and Orange struck an 80' winner to take it 3\u20132."
+    }
+  ]
+}

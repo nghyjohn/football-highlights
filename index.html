@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>11v11 Match Highlights & Stats</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #111827; --border: #1f2937;
+    --text: #f1f5f9; --muted: #94a3b8; --green: #22c55e; --accent: #38bdf8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #13203d 0%, var(--bg) 55%);
+    color: var(--text); line-height: 1.5; min-height: 100vh; padding: 32px 18px 64px;
+  }
+  .container { max-width: 1020px; margin: 0 auto; }
+  header { margin-bottom: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; }
+  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 26px; }
+  @media (max-width: 640px) { .kpi-row { grid-template-columns: 1fr; } }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  }
+  .kpi-val { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .match-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .match-card {
+    display: block; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+    padding: 22px 24px; transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .match-card:hover { transform: translateY(-2px); border-color: #475569; background: #162033; }
+  .m-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .m-date { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  .m-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
+    border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600;
+  }
+  .m-score-row { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+  .score-badge {
+    background: #020617; border: 1px solid #334155; border-radius: 10px;
+    padding: 4px 14px; font-variant-numeric: tabular-nums;
+  }
+  .m-summary { color: #cbd5e1; font-size: 13.5px; }
+  .cta { display: inline-block; margin-top: 12px; color: var(--accent); font-size: 13px; font-weight: 700; }
+  .err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 16px; border-radius: 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <h1 id="siteTitle">11v11 Match Highlights & Stats</h1>
+      <div class="sub" id="siteSub">Auto-zoomed, stabilized match highlights & telemetry</div>
+    </div>
+  </header>
+
+  <section class="kpi-row">
+    <div class="kpi"><div class="kpi-val" id="kMatches">–</div><div class="kpi-lbl">Matches Archived</div></div>
+    <div class="kpi"><div class="kpi-val" style="color:var(--green)" id="kGoals">–</div><div class="kpi-lbl">Total Goals Verified</div></div>
+    <div class="kpi"><div class="kpi-val" id="kClips">–</div><div class="kpi-lbl">Total Highlight Clips</div></div>
+  </section>
+
+  <main class="match-grid" id="matchGrid"></main>
+</div>
+
+<script>
+fetch("matches.json")
+  .then(r => { if (!r.ok) throw new Error("Failed to load matches.json"); return r.json(); })
+  .then(data => {
+    document.getElementById("siteTitle").textContent = data.team_site_title || "Match Highlights";
+    document.getElementById("siteSub").textContent = data.subtitle || "";
+    const list = data.matches || [];
+    document.getElementById("kMatches").textContent = list.length;
+    document.getElementById("kGoals").textContent = list.reduce((a, m) => a + (m.goals_count || 0), 0);
+    document.getElementById("kClips").textContent = list.reduce((a, m) => a + (m.highlights_count || 0), 0);
+
+    const grid = document.getElementById("matchGrid");
+    list.forEach(m => {
+      const a = document.createElement("a");
+      a.className = "match-card";
+      a.href = `match.html?id=${encodeURIComponent(m.id)}`;
+      const mins = Math.floor((m.duration_sec || 0) / 60);
+      const secs = String((m.duration_sec || 0) % 60).padStart(2, "0");
+      a.innerHTML = `
+        <div class="m-top">
+          <span class="m-date">${m.date} • ${m.title}</span>
+          <div class="m-tags">
+            <span class="pill">⚽ ${m.goals_count} Goals</span>
+            <span class="pill">🎬 ${m.highlights_count} Clips (${mins}m ${secs}s)</span>
+          </div>
+        </div>
+        <div class="m-score-row">
+          <span style="color:${m.home_color || '#f97316'}">${m.home_name}</span>
+          <span class="score-badge">${m.home_score} – ${m.away_score}</span>
+          <span style="color:${m.away_color || '#3b82f6'}">${m.away_name}</span>
+        </div>
+        <div class="m-summary">${m.summary || ""}</div>
+        <span class="cta">Watch Highlights & Match Stats →</span>
+      `;
+      grid.appendChild(a);
+    });
+  })
+  .catch(err => {
+    document.getElementById("matchGrid").innerHTML =
+      `<div class="err">Could not load <code>matches.json</code>. If viewing locally, start a quick server in this folder: <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>.</div>`;
+  });
+</script>
+</body>
+</html>

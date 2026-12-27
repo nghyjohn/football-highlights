@@ -1,0 +1,551 @@
+{
+  "id": "20261227",
+  "title": "Orange vs Blue \u2014 11v11 Friendly",
+  "date": "2026-12-27",
+  "format": "11v11 Friendly Match",
+  "active_minutes": 93,
+  "break_range": [
+    46,
+    48
+  ],
+  "camera": "4K30 XbotGo Falcon (Auto-Zoom + Stabilized 1440p H.264)",
+  "video_base_url": "",
+  "home_team": {
+    "name": "Orange",
+    "color": "#f97316",
+    "sub": "Attacking Right \u2192 \u2022 1st-Half 2\u20130 Lead"
+  },
+  "away_team": {
+    "name": "Blue",
+    "color": "#3b82f6",
+    "sub": "\u2190 Attacking Left \u2022 2nd-Half Rally"
+  },
+  "score": {
+    "home": 3,
+    "away": 2,
+    "home_1h": 2,
+    "away_1h": 0,
+    "home_2h": 1,
+    "away_2h": 2
+  },
+  "narrative": [
+    {
+      "heading": "0'\u201346' \u2022 Orange Takes 2\u20130 Control",
+      "color": "#f97316",
+      "text": "Orange opened the scoring at 11:57 and doubled their advantage at 29:02 on a right-flank surge, while the Orange goalkeeper kept Blue out with key saves at 21:36 and 43:05. Orange almost made it 3\u20130 on a 43:57 1v1 breakaway."
+    },
+    {
+      "heading": "48'\u201375' \u2022 Blue Fights Back to 2\u20132",
+      "color": "#3b82f6",
+      "text": "After a diving Blue block denied Orange at 49:26, Blue stormed back with a curling screamer at 55:14, threatened repeatedly (59:28 near miss, 61:15 free kick), and equalized at 74:28 from the top of the box."
+    },
+    {
+      "heading": "76'\u201393' \u2022 Late Orange Winner (3\u20132)",
+      "color": "#22c55e",
+      "text": "Orange regained momentum with a slick 75:43 dribble and struck the decisive 3\u20132 winner at 80:17, before creating two dramatic late breakaways (90:14 scramble, 91:00 wide) to seal the win."
+    }
+  ],
+  "metrics": {
+    "home_territory_pct": 30.3,
+    "midfield_pct": 40.6,
+    "away_territory_pct": 29.1,
+    "home_box_entries": 56,
+    "away_box_entries": 47,
+    "home_counters": 46,
+    "away_counters": 27,
+    "home_key_chances": 13,
+    "away_key_chances": 11,
+    "home_conversion": 23.1,
+    "away_conversion": 18.2,
+    "total_highlights": 24,
+    "total_highlight_sec": 408
+  },
+  "momentum": [
+    {
+      "min": 0,
+      "val": -18.5
+    },
+    {
+      "min": 3,
+      "val": 52.2
+    },
+    {
+      "min": 6,
+      "val": -2.9
+    },
+    {
+      "min": 9,
+      "val": 12.0
+    },
+    {
+      "min": 12,
+      "val": -2.5
+    },
+    {
+      "min": 15,
+      "val": -5.6
+    },
+    {
+      "min": 18,
+      "val": -5.8
+    },
+    {
+      "min": 21,
+      "val": -18.2
+    },
+    {
+      "min": 24,
+      "val": 21.0
+    },
+    {
+      "min": 27,
+      "val": -23.4
+    },
+    {
+      "min": 30,
+      "val": 9.8
+    },
+    {
+      "min": 33,
+      "val": 29.7
+    },
+    {
+      "min": 36,
+      "val": -10.0
+    },
+    {
+      "min": 39,
+      "val": 15.6
+    },
+    {
+      "min": 42,
+      "val": -12.4
+    },
+    {
+      "min": 45,
+      "val": 10.0
+    },
+    {
+      "min": 48,
+      "val": 1.8
+    },
+    {
+      "min": 51,
+      "val": -1.8
+    },
+    {
+      "min": 54,
+      "val": 2.6
+    },
+    {
+      "min": 57,
+      "val": 7.3
+    },
+    {
+      "min": 60,
+      "val": -5.7
+    },
+    {
+      "min": 63,
+      "val": 18.1
+    },
+    {
+      "min": 66,
+      "val": 10.0
+    },
+    {
+      "min": 69,
+      "val": -27.3
+    },
+    {
+      "min": 72,
+      "val": -21.7
+    },
+    {
+      "min": 75,
+      "val": 31.2
+    },
+    {
+      "min": 78,
+      "val": -21.5
+    },
+    {
+      "min": 81,
+      "val": 2.9
+    },
+    {
+      "min": 84,
+      "val": 17.8
+    },
+    {
+      "min": 87,
+      "val": -19.1
+    },
+    {
+      "min": 90,
+      "val": -10.1
+    }
+  ],
+  "highlights": [
+    {
+      "id": 1,
+      "start": 388,
+      "end": 402,
+      "start_str": "06:28",
+      "end_str": "06:42",
+      "duration": 14,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "0-0",
+      "title": "Right-Wing Breakaway",
+      "description": "Long through ball down the right wing into the penalty box; shot/cross deflected near goal.",
+      "filename": "HL_01_06m28s_CHANCE_Orange.mp4",
+      "size_mb": 27.4
+    },
+    {
+      "id": 2,
+      "start": 710,
+      "end": 726,
+      "start_str": "11:50",
+      "end_str": "12:06",
+      "duration": 16,
+      "type": "goal",
+      "team": "Orange",
+      "score_after": "1-0",
+      "title": "GOAL \u2014 Orange (1\u20130)",
+      "description": "Orange breaks through into the right box and slots home the opening goal.",
+      "filename": "HL_02_11m50s_GOAL_Orange_1-0.mp4",
+      "size_mb": 31.2
+    },
+    {
+      "id": 3,
+      "start": 882,
+      "end": 902,
+      "start_str": "14:42",
+      "end_str": "15:02",
+      "duration": 20,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "1-0",
+      "title": "Left-Flank Shot Wide",
+      "description": "Blue surges down the left side and fires an effort just wide behind the left goal.",
+      "filename": "HL_03_14m42s_CHANCE_Blue.mp4",
+      "size_mb": 39.1
+    },
+    {
+      "id": 4,
+      "start": 1180,
+      "end": 1196,
+      "start_str": "19:40",
+      "end_str": "19:56",
+      "duration": 16,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "1-0",
+      "title": "Shot Over the Bar",
+      "description": "Orange works an opening near the right corner of the box and blasts the ball over the fence.",
+      "filename": "HL_04_19m40s_CHANCE_Orange.mp4",
+      "size_mb": 31.1
+    },
+    {
+      "id": 5,
+      "start": 1287,
+      "end": 1304,
+      "start_str": "21:27",
+      "end_str": "21:44",
+      "duration": 17,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "1-0",
+      "title": "Left-Wing Shot Saved",
+      "description": "Blue drives down the left wing and gets a shot off, cleanly caught by the Orange goalkeeper.",
+      "filename": "HL_05_21m27s_CHANCE_Blue.mp4",
+      "size_mb": 33.3
+    },
+    {
+      "id": 6,
+      "start": 1496,
+      "end": 1509,
+      "start_str": "24:56",
+      "end_str": "25:09",
+      "duration": 13,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "1-0",
+      "title": "Close-Range Chance",
+      "description": "Rapid Blue move into the left penalty area produces a sharp effort just denied.",
+      "filename": "HL_06_24m56s_CHANCE_Blue.mp4",
+      "size_mb": 25.5
+    },
+    {
+      "id": 7,
+      "start": 1674,
+      "end": 1689,
+      "start_str": "27:54",
+      "end_str": "28:09",
+      "duration": 15,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "1-0",
+      "title": "Counter-Attack Threat",
+      "description": "End-to-end Blue counter into the left box ends with a tight chance near the post.",
+      "filename": "HL_07_27m54s_CHANCE_Blue.mp4",
+      "size_mb": 29.4
+    },
+    {
+      "id": 8,
+      "start": 1731,
+      "end": 1749,
+      "start_str": "28:51",
+      "end_str": "29:09",
+      "duration": 18,
+      "type": "goal",
+      "team": "Orange",
+      "score_after": "2-0",
+      "title": "GOAL \u2014 Orange (2\u20130)",
+      "description": "Orange surges down the right flank and finishes clinically to double the lead to 2\u20130.",
+      "filename": "HL_08_28m51s_GOAL_Orange_2-0.mp4",
+      "size_mb": 35.0
+    },
+    {
+      "id": 9,
+      "start": 2108,
+      "end": 2122,
+      "start_str": "35:08",
+      "end_str": "35:22",
+      "duration": 14,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "2-0",
+      "title": "Right-Wing Strike",
+      "description": "Fast Orange transition down the right wing ends in a driven effort at the right goal.",
+      "filename": "HL_09_35m08s_CHANCE_Orange.mp4",
+      "size_mb": 27.4
+    },
+    {
+      "id": 10,
+      "start": 2572,
+      "end": 2594,
+      "start_str": "42:52",
+      "end_str": "43:14",
+      "duration": 22,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "2-0",
+      "title": "Left-Box Shot Deflected Wide",
+      "description": "Blue attacks the left penalty area before the Orange goalkeeper parries the effort wide.",
+      "filename": "HL_10_42m52s_CHANCE_Blue.mp4",
+      "size_mb": 42.8
+    },
+    {
+      "id": 11,
+      "start": 2630,
+      "end": 2644,
+      "start_str": "43:50",
+      "end_str": "44:04",
+      "duration": 14,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "2-0",
+      "title": "Dramatic 1v1 Miss",
+      "description": "Midfield interception sparks a 1v1 Orange breakaway that narrowly misses, leaving the Blue defender with hands on head.",
+      "filename": "HL_11_43m50s_CHANCE_Orange.mp4",
+      "size_mb": 27.2
+    },
+    {
+      "id": 12,
+      "start": 2952,
+      "end": 2975,
+      "start_str": "49:12",
+      "end_str": "49:35",
+      "duration": 23,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "2-0",
+      "title": "Edge-of-Box Strike & Flying Block",
+      "description": "Orange drives down the right and fires from the edge of the box (49:25), denied by a diving block/save for a corner.",
+      "filename": "HL_12_49m12s_CHANCE_Orange.mp4",
+      "size_mb": 44.8
+    },
+    {
+      "id": 13,
+      "start": 3140,
+      "end": 3158,
+      "start_str": "52:20",
+      "end_str": "52:38",
+      "duration": 18,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "2-0",
+      "title": "Lobbed Effort Over Goal",
+      "description": "Fast Blue break into the left half ends with a lofted shot bouncing over the left goal.",
+      "filename": "HL_13_52m20s_CHANCE_Blue.mp4",
+      "size_mb": 35.1
+    },
+    {
+      "id": 14,
+      "start": 3306,
+      "end": 3322,
+      "start_str": "55:06",
+      "end_str": "55:22",
+      "duration": 16,
+      "type": "goal",
+      "team": "Blue",
+      "score_after": "2-1",
+      "title": "GOAL \u2014 Blue (2\u20131) Screamer",
+      "description": "Standout curling strike by Blue into the left goal to pull one back.",
+      "filename": "HL_14_55m06s_GOAL_Blue_2-1.mp4",
+      "size_mb": 31.3
+    },
+    {
+      "id": 15,
+      "start": 3558,
+      "end": 3575,
+      "start_str": "59:18",
+      "end_str": "59:35",
+      "duration": 17,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "2-1",
+      "title": "Fierce Near Miss / Save",
+      "description": "Blue unleashes a powerful strike at the left goal that narrowly misses.",
+      "filename": "HL_15_59m18s_CHANCE_Blue.mp4",
+      "size_mb": 33.3
+    },
+    {
+      "id": 16,
+      "start": 3669,
+      "end": 3682,
+      "start_str": "61:09",
+      "end_str": "61:22",
+      "duration": 13,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "2-1",
+      "title": "Dangerous Free Kick",
+      "description": "Direct Blue strike from outside the left box sails inches past the target.",
+      "filename": "HL_16_61m09s_CHANCE_Blue.mp4",
+      "size_mb": 25.5
+    },
+    {
+      "id": 17,
+      "start": 4144,
+      "end": 4164,
+      "start_str": "69:04",
+      "end_str": "69:24",
+      "duration": 20,
+      "type": "chance",
+      "team": "Blue",
+      "score_after": "2-1",
+      "title": "Through Ball Past the Line",
+      "description": "Blue slices through the left channel with a pacey through ball that just runs out past the goal line.",
+      "filename": "HL_17_69m04s_CHANCE_Blue.mp4",
+      "size_mb": 38.9
+    },
+    {
+      "id": 18,
+      "start": 4452,
+      "end": 4476,
+      "start_str": "74:12",
+      "end_str": "74:36",
+      "duration": 24,
+      "type": "goal",
+      "team": "Blue",
+      "score_after": "2-2",
+      "title": "GOAL \u2014 Blue (2\u20132) Equalizer",
+      "description": "After an initial deflection in the left box, Blue collects at the top of the arc and fires home at 74:28 to level at 2\u20132.",
+      "filename": "HL_18_74m12s_GOAL_Blue_2-2.mp4",
+      "size_mb": 46.8
+    },
+    {
+      "id": 19,
+      "start": 4541,
+      "end": 4555,
+      "start_str": "75:41",
+      "end_str": "75:55",
+      "duration": 14,
+      "type": "skill",
+      "team": "Orange",
+      "score_after": "2-2",
+      "title": "Skill Dribble & Run",
+      "description": "Slick midfield turn beats the marker and sparks a surging run into the right box.",
+      "filename": "HL_19_75m41s_SKILL_Orange.mp4",
+      "size_mb": 27.3
+    },
+    {
+      "id": 20,
+      "start": 4810,
+      "end": 4825,
+      "start_str": "80:10",
+      "end_str": "80:25",
+      "duration": 15,
+      "type": "goal",
+      "team": "Orange",
+      "score_after": "3-2",
+      "title": "GOAL \u2014 Orange (3\u20132) Winner",
+      "description": "Orange converts in the right penalty area to reclaim the lead at 3\u20132.",
+      "filename": "HL_20_80m10s_GOAL_Orange_3-2.mp4",
+      "size_mb": 29.4
+    },
+    {
+      "id": 21,
+      "start": 4896,
+      "end": 4914,
+      "start_str": "81:36",
+      "end_str": "81:54",
+      "duration": 18,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "3-2",
+      "title": "End-to-End Counter",
+      "description": "Orange effort at the right goal is immediately met by a fast Blue counter-attack.",
+      "filename": "HL_21_81m36s_CHANCE_Orange.mp4",
+      "size_mb": 34.9
+    },
+    {
+      "id": 22,
+      "start": 5325,
+      "end": 5342,
+      "start_str": "88:45",
+      "end_str": "89:02",
+      "duration": 17,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "3-2",
+      "title": "Right-Box Shot Blocked",
+      "description": "Late Orange foray into the right penalty area ends with a shot blocked and cleared behind.",
+      "filename": "HL_22_88m45s_CHANCE_Orange.mp4",
+      "size_mb": 33.0
+    },
+    {
+      "id": 23,
+      "start": 5406,
+      "end": 5423,
+      "start_str": "90:06",
+      "end_str": "90:23",
+      "duration": 17,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "3-2",
+      "title": "1v1 Breakaway & Scramble",
+      "description": "Tense 90th-minute Orange breakaway and goalmouth rebound scramble.",
+      "filename": "HL_23_90m06s_CHANCE_Orange.mp4",
+      "size_mb": 32.9
+    },
+    {
+      "id": 24,
+      "start": 5451,
+      "end": 5468,
+      "start_str": "90:51",
+      "end_str": "91:08",
+      "duration": 17,
+      "type": "chance",
+      "team": "Orange",
+      "score_after": "3-2",
+      "title": "Late Breakaway Shot Wide",
+      "description": "Incisive through ball puts Orange through on the right goal, but the finish sails wide into the fence.",
+      "filename": "HL_24_90m51s_CHANCE_Orange.mp4",
+      "size_mb": 33.1
+    }
+  ]
+}
