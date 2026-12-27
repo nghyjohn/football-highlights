@@ -1,0 +1,334 @@
+{
+  "id": "20261227",
+  "date": "2026-12-27",
+  "title": "Goalkeeping Highlights \u2014 11v11 Match",
+  "subtitle": "Static Behind-the-Goal 4K30 Footage \u2022 1440p Native Optical Crop",
+  "duration_sec": 5460,
+  "highlight_duration_sec": 184,
+  "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261227/",
+  "summary": {
+    "total_clips": 14,
+    "saves": 2,
+    "claims": 0,
+    "sweeps": 2,
+    "distributions": 8,
+    "conceded": 2,
+    "shots_on_target": 4,
+    "save_pct": 50.0,
+    "box_threats_faced": 58
+  },
+  "pressure_bins": [
+    {
+      "label": "0\u2032",
+      "min_start": 0,
+      "intensity": 7.12,
+      "pct": 82.9
+    },
+    {
+      "label": "5\u2032",
+      "min_start": 5,
+      "intensity": 2.41,
+      "pct": 28.1
+    },
+    {
+      "label": "10\u2032",
+      "min_start": 10,
+      "intensity": 3.36,
+      "pct": 39.1
+    },
+    {
+      "label": "15\u2032",
+      "min_start": 15,
+      "intensity": 2.8,
+      "pct": 32.6
+    },
+    {
+      "label": "20\u2032",
+      "min_start": 20,
+      "intensity": 4.04,
+      "pct": 47.0
+    },
+    {
+      "label": "25\u2032",
+      "min_start": 25,
+      "intensity": 4.42,
+      "pct": 51.5
+    },
+    {
+      "label": "30\u2032",
+      "min_start": 30,
+      "intensity": 3.66,
+      "pct": 42.6
+    },
+    {
+      "label": "35\u2032",
+      "min_start": 35,
+      "intensity": 6.14,
+      "pct": 71.5
+    },
+    {
+      "label": "40\u2032",
+      "min_start": 40,
+      "intensity": 5.33,
+      "pct": 62.0
+    },
+    {
+      "label": "45\u2032",
+      "min_start": 45,
+      "intensity": 3.26,
+      "pct": 38.0
+    },
+    {
+      "label": "50\u2032",
+      "min_start": 50,
+      "intensity": 6.75,
+      "pct": 78.6
+    },
+    {
+      "label": "55\u2032",
+      "min_start": 55,
+      "intensity": 6.05,
+      "pct": 70.4
+    },
+    {
+      "label": "60\u2032",
+      "min_start": 60,
+      "intensity": 4.47,
+      "pct": 52.0
+    },
+    {
+      "label": "65\u2032",
+      "min_start": 65,
+      "intensity": 6.34,
+      "pct": 73.8
+    },
+    {
+      "label": "70\u2032",
+      "min_start": 70,
+      "intensity": 4.52,
+      "pct": 52.6
+    },
+    {
+      "label": "75\u2032",
+      "min_start": 75,
+      "intensity": 4.38,
+      "pct": 51.0
+    },
+    {
+      "label": "80\u2032",
+      "min_start": 80,
+      "intensity": 4.51,
+      "pct": 52.5
+    },
+    {
+      "label": "85\u2032",
+      "min_start": 85,
+      "intensity": 4.36,
+      "pct": 50.8
+    },
+    {
+      "label": "90\u2032",
+      "min_start": 90,
+      "intensity": 8.59,
+      "pct": 100.0
+    }
+  ],
+  "highlights": [
+    {
+      "id": 1,
+      "start": 695,
+      "end": 708,
+      "start_str": "11:35",
+      "end_str": "11:48",
+      "duration": 13,
+      "type": "distribution",
+      "title": "Box Control & Long Clearance",
+      "description": "Steps out to the right of the 6-yard box to collect a loose pass and launches a booming right-footed clearance high upfield.",
+      "filename": "GK_01_11m35s_DISTRIBUTION.mp4",
+      "size_mb": 25.9,
+      "size_4k_mb": 81.1
+    },
+    {
+      "id": 2,
+      "start": 769,
+      "end": 780,
+      "start_str": "12:49",
+      "end_str": "13:00",
+      "duration": 11,
+      "type": "sweep",
+      "title": "Sweeper Pass Under Pressure",
+      "description": "Sprints across the 6-yard box ahead of an onrushing attacker and calmly sweeps the ball cleanly upfield.",
+      "filename": "GK_02_12m49s_SWEEP.mp4",
+      "size_mb": 21.9,
+      "size_4k_mb": 67.7
+    },
+    {
+      "id": 3,
+      "start": 1333,
+      "end": 1344,
+      "start_str": "22:13",
+      "end_str": "22:24",
+      "duration": 11,
+      "type": "distribution",
+      "title": "Composed Goal Kick Build-Up",
+      "description": "Quick ball placement on the right of the 6-yard box and a crisp low pass out to start the attack.",
+      "filename": "GK_03_22m13s_DISTRIBUTION.mp4",
+      "size_mb": 21.8,
+      "size_4k_mb": 70.3
+    },
+    {
+      "id": 4,
+      "start": 1939,
+      "end": 1956,
+      "start_str": "32:19",
+      "end_str": "32:36",
+      "duration": 17,
+      "type": "save",
+      "title": "Double Brave 1v1 & Rebound Stop",
+      "description": "Sprints out right to slide-block the initial 1v1 chance, then scrambles back up and dives across the 6-yard box to smother the rebound.",
+      "filename": "GK_04_32m19s_SAVE.mp4",
+      "size_mb": 33.9,
+      "size_4k_mb": 105.7
+    },
+    {
+      "id": 5,
+      "start": 2371,
+      "end": 2382,
+      "start_str": "39:31",
+      "end_str": "39:42",
+      "duration": 11,
+      "type": "distribution",
+      "title": "Left-Side Goal Kick Distribution",
+      "description": "Clean, composed restart from the left side of the 6-yard box to play out from the back.",
+      "filename": "GK_05_39m31s_DISTRIBUTION.mp4",
+      "size_mb": 21.8,
+      "size_4k_mb": 67.6
+    },
+    {
+      "id": 6,
+      "start": 2779,
+      "end": 2793,
+      "start_str": "46:19",
+      "end_str": "46:33",
+      "duration": 14,
+      "type": "save",
+      "title": "Full-Stretch Diving Save (Right)",
+      "description": "Explosive horizontal mid-air dive to the right, tipping a fierce close-range shot cleanly past the far post.",
+      "filename": "GK_06_46m19s_SAVE.mp4",
+      "size_mb": 27.5,
+      "size_4k_mb": 87.3
+    },
+    {
+      "id": 7,
+      "start": 3178,
+      "end": 3197,
+      "start_str": "52:58",
+      "end_str": "53:17",
+      "duration": 19,
+      "type": "conceded",
+      "title": "Corner Block & Goal Conceded (0\u20131)",
+      "description": "Sharp near-post lunge on the initial corner, then beaten low inside the left post into the side-netting on the follow-up strike.",
+      "filename": "GK_07_52m58s_CONCEDED.mp4",
+      "size_mb": 37.8,
+      "size_4k_mb": 117.4
+    },
+    {
+      "id": 8,
+      "start": 3396,
+      "end": 3408,
+      "start_str": "56:36",
+      "end_str": "56:48",
+      "duration": 12,
+      "type": "distribution",
+      "title": "Quick Restart Pass (Left)",
+      "description": "Retrieves the ball rapidly and plays a crisp, accurate pass out from the left edge of the 6-yard box.",
+      "filename": "GK_08_56m36s_DISTRIBUTION.mp4",
+      "size_mb": 23.7,
+      "size_4k_mb": 72.4
+    },
+    {
+      "id": 9,
+      "start": 3432,
+      "end": 3447,
+      "start_str": "57:12",
+      "end_str": "57:27",
+      "duration": 15,
+      "type": "sweep",
+      "title": "1v1 Sweeper-Keeper Sliding Stop",
+      "description": "Charges out to the left edge of the box for a brave sliding stop at the attacker's feet, then sprints back across goal to recover.",
+      "filename": "GK_09_57m12s_SWEEP.mp4",
+      "size_mb": 29.7,
+      "size_4k_mb": 91.5
+    },
+    {
+      "id": 10,
+      "start": 3634,
+      "end": 3646,
+      "start_str": "60:34",
+      "end_str": "60:46",
+      "duration": 12,
+      "type": "distribution",
+      "title": "Booming Long Goal Kick (Right)",
+      "description": "Clean run-up and driven right-footed long goal kick launching play deep into the opposition half.",
+      "filename": "GK_10_60m34s_DISTRIBUTION.mp4",
+      "size_mb": 23.7,
+      "size_4k_mb": 75.1
+    },
+    {
+      "id": 11,
+      "start": 3733,
+      "end": 3744,
+      "start_str": "62:13",
+      "end_str": "62:24",
+      "duration": 11,
+      "type": "distribution",
+      "title": "Calm Back-Pass Control & Pass",
+      "description": "Takes a composed first touch on a back-pass inside the box and fires an accurate forward pass upfield.",
+      "filename": "GK_11_62m13s_DISTRIBUTION.mp4",
+      "size_mb": 21.9,
+      "size_4k_mb": 67.2
+    },
+    {
+      "id": 12,
+      "start": 4159,
+      "end": 4173,
+      "start_str": "69:19",
+      "end_str": "69:33",
+      "duration": 14,
+      "type": "conceded",
+      "title": "Close-Range Goal Conceded (0\u20132)",
+      "description": "Tracks the left-side box breakaway into a low dive, beaten by a sharp low finish into the left side of the net.",
+      "filename": "GK_12_69m19s_CONCEDED.mp4",
+      "size_mb": 27.7,
+      "size_4k_mb": 85.4
+    },
+    {
+      "id": 13,
+      "start": 4570,
+      "end": 4582,
+      "start_str": "76:10",
+      "end_str": "76:22",
+      "duration": 12,
+      "type": "distribution",
+      "title": "Long Goal Kick Launch (Left)",
+      "description": "Clean run-up from the left of the 6-yard box and booming right-footed long ball upfield.",
+      "filename": "GK_13_76m10s_DISTRIBUTION.mp4",
+      "size_mb": 23.8,
+      "size_4k_mb": 73.2
+    },
+    {
+      "id": 14,
+      "start": 4944,
+      "end": 4956,
+      "start_str": "82:24",
+      "end_str": "82:36",
+      "duration": 12,
+      "type": "distribution",
+      "title": "Late Booming Goal Kick",
+      "description": "Strong right-footed goal kick driving the ball high upfield in the closing minutes.",
+      "filename": "GK_14_82m24s_DISTRIBUTION.mp4",
+      "size_mb": 23.7,
+      "size_4k_mb": 74.3
+    }
+  ]
+}

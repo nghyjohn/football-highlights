@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Goalkeeping Highlights & Telemetry</title>
+<style>
+  :root {
+    --bg: #0b1120; --card: #111827; --border: #1f2937;
+    --text: #f1f5f9; --muted: #94a3b8;
+    --save: #22c55e; --sweep: #38bdf8; --claim: #a855f7; --dist: #eab308; --conceded: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at top, #0f2537 0%, var(--bg) 55%);
+    color: var(--text); line-height: 1.5; padding: 20px 16px 64px;
+  }
+  .container { max-width: 1120px; margin: 0 auto; }
+  .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
+  .back-link {
+    color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px;
+    background: #111827; border: 1px solid #1f2937; border-radius: 10px;
+  }
+  .back-link:hover { background: #1e293b; }
+
+  .hero {
+    background: linear-gradient(135deg, rgba(34,197,94,0.12) 0%, rgba(17,24,39,0.96) 48%, rgba(56,189,248,0.14) 100%);
+    border: 1px solid var(--border); border-radius: 20px; padding: 24px 26px; margin-bottom: 20px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+  }
+  .hero-meta {
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
+    font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .hero-sub { color: #cbd5e1; font-size: 14px; margin-bottom: 16px; }
+  .quick-pills { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .q-pill {
+    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: transform 0.14s;
+  }
+  .q-pill:hover { transform: translateY(-1px); }
+  .q-pill.save { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.38); }
+  .q-pill.sweep { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.38); }
+  .q-pill.conceded { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.38); }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media (max-width: 820px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+  .kpi-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px 22px; margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 15px; font-weight: 700; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+  }
+  .card-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+  /* Player */
+  .player-wrap { background: #020617; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
+  video { width: 100%; max-height: 520px; display: block; background: #000; }
+  .player-bar {
+    padding: 11px 16px; display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 10px; border-top: 1px solid #1e293b; font-size: 13px; background: #080f1e;
+  }
+  .player-title { font-weight: 700; font-size: 14px; }
+  .q-toggle { display: inline-flex; background: #0f172a; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
+  .q-btn {
+    background: transparent; color: var(--muted); border: none; padding: 5px 11px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .q-btn.active { background: #22c55e; color: #052e16; }
+
+  .player-nav-row {
+    padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    border-top: 1px solid #1e293b; background: #0d1629;
+  }
+  .nav-buttons { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-btn {
+    background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px;
+    padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .nav-btn:hover:not(:disabled) { background: #334155; border-color: #64748b; }
+  .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .nav-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
+  .player-desc { flex: 1 1 260px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
+  .auto-next { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .filter-btn {
+    background: #1e293b; color: var(--muted); border: 1px solid #334155;
+    padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .filter-btn.active, .filter-btn:hover { background: #334155; color: var(--text); border-color: #64748b; }
+
+  .hl-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .hl-table th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em;
+    color: var(--muted); padding: 10px 8px; border-bottom: 1px solid var(--border);
+  }
+  .hl-table td { padding: 10px 8px; border-bottom: 1px solid rgba(255,255,255,0.05); vertical-align: middle; }
+  .hl-row { cursor: pointer; }
+  .hl-row:hover { background: rgba(255,255,255,0.04); }
+  .hl-row.playing { background: rgba(34,197,94,0.12); }
+
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+  .badge-save { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+  .badge-sweep { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
+  .badge-claim { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
+  .badge-distribution { background: rgba(234,179,8,0.16); color: #fde047; border: 1px solid rgba(234,179,8,0.35); }
+  .badge-conceded { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #cbd5e1; }
+  .btn-sm {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #334155; border-radius: 8px;
+    padding: 5px 10px; font-size: 11px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block;
+  }
+  .btn-sm:hover { background: #334155; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+  .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
+  .err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 18px; border-radius: 12px; }
+</style>
+</head>
+<body>
+<div class="container" id="app">
+  <div class="top-nav"><a class="back-link" href="index.html">← All Matches & GK Sessions</a><button class="btn-sm" id="copyPageBtn">🔗 Copy Session Link</button></div>
+  <section class="hero">
+    <div class="hero-meta">
+      <span id="hDate">Loading…</span>
+      <span id="hDur"></span>
+    </div>
+    <h1 id="hTitle">Goalkeeping Highlights</h1>
+    <div class="hero-sub" id="hSub"></div>
+    <div class="quick-pills" id="quickPills"></div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl">Saves / 1v1 Stops</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl">Sweeper Clearances</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl">Distributions / Kicks</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl">Goals Conceded</div></div>
+    <div class="kpi"><div class="kpi-num" id="kThreats">–</div><div class="kpi-lbl">Box Threats Faced</div></div>
+  </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>Penalty-Box Pressure & Goalkeeping Timeline</span>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:var(--save)"></span>Save</span>
+        <span><span class="legend-dot" style="background:var(--sweep)"></span>Sweep</span>
+        <span><span class="legend-dot" style="background:var(--dist)"></span>Distribution</span>
+        <span><span class="legend-dot" style="background:var(--conceded)"></span>Conceded</span>
+      </div>
+    </div>
+    <svg id="pressureChart" class="chart" viewBox="0 0 1040 190"></svg>
+  </section>
+
+  <section class="card" id="playerSection">
+    <div class="card-title">
+      <span>Highlight Clips</span>
+      <span class="card-sub" id="clipCountSub"></span>
+    </div>
+
+    <div class="player-wrap">
+      <video id="player" controls playsinline preload="metadata"></video>
+      <div class="player-bar">
+        <span class="player-title" id="pTitle">Select a highlight clip</span>
+        <button class="btn-sm" id="copyClipBtn">🔗 Copy Clip Link</button>
+      </div>
+      <div class="player-nav-row">
+        <div class="nav-buttons">
+          <button class="nav-btn" id="prevBtn">← Prev</button>
+          <span class="nav-counter" id="navCounter">1 / 1</span>
+          <button class="nav-btn" id="nextBtn">Next →</button>
+        </div>
+        <div class="player-desc" id="pDesc">Click any highlight row or timeline dot to play.</div>
+        <label class="auto-next"><input type="checkbox" id="autoNext" checked> Auto-next</label>
+      </div>
+    </div>
+
+    <div class="filters" id="filters"></div>
+
+    <div style="overflow-x:auto;">
+      <table class="hl-table">
+        <thead>
+          <tr><th>#</th><th>Time</th><th>Category</th><th>Highlight</th><th>Length</th><th>Action</th></tr>
+        </thead>
+        <tbody id="hlBody"></tbody>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+let DATA = null;
+let filtered = [];
+let currentIdx = -1;
+let activeFilter = "all";
+function clipUrl(h) {
+  return (DATA.video_base_url || "") + encodeURIComponent(h.filename);
+}
+
+const TYPE_META = {
+  save: { label: "Save", color: "#22c55e" },
+  sweep: { label: "Sweep", color: "#38bdf8" },
+  claim: { label: "Claim", color: "#a855f7" },
+  distribution: { label: "Distribution", color: "#eab308" },
+  conceded: { label: "Conceded", color: "#ef4444" },
+};
+
+function init(d) {
+  DATA = d;
+  document.title = d.title || "Goalkeeping Highlights";
+  document.getElementById("hDate").textContent = `${d.date} • 91 MIN BEHIND-THE-GOAL FOOTAGE`;
+  const hm = Math.floor((d.highlight_duration_sec || 0) / 60);
+  const hs = String((d.highlight_duration_sec || 0) % 60).padStart(2, "0");
+  document.getElementById("hDur").textContent = `${d.summary.total_clips} VERIFIED CLIPS (${hm}m ${hs}s)`;
+  document.getElementById("hTitle").textContent = d.title;
+  document.getElementById("hSub").textContent = d.subtitle || "";
+
+  document.getElementById("kSaves").textContent = d.summary.saves;
+  document.getElementById("kSweeps").textContent = d.summary.sweeps;
+  document.getElementById("kDist").textContent = d.summary.distributions;
+  document.getElementById("kConc").textContent = d.summary.conceded;
+  document.getElementById("kThreats").textContent = d.summary.box_threats_faced;
+
+  const qp = document.getElementById("quickPills");
+  d.highlights.filter(h => h.type === "save" || h.type === "sweep" || h.type === "conceded").forEach(h => {
+    const span = document.createElement("span");
+    span.className = `q-pill ${h.type}`;
+    const icon = h.type === "save" ? "🧤" : (h.type === "sweep" ? "⚡" : "🎯");
+    span.textContent = `${icon} ${h.start_str} ${h.title}`;
+    span.onclick = () => { setFilter("all"); playById(h.id, true); document.getElementById("playerSection").scrollIntoView({behavior:"smooth"}); };
+    qp.appendChild(span);
+  });
+
+  renderChart(d);
+  renderFilters(d);
+  setFilter("all");
+
+  const hashMatch = location.hash.match(/clip=(\d+)/);
+  const startId = hashMatch ? parseInt(hashMatch[1], 10) : (d.highlights[0] ? d.highlights[0].id : 1);
+  playById(startId, false);
+
+  document.getElementById("prevBtn").onclick = () => step(-1);
+  document.getElementById("nextBtn").onclick = () => step(1);
+  document.getElementById("player").onended = () => {
+    if (document.getElementById("autoNext").checked) step(1);
+  };
+  document.addEventListener("keydown", e => {
+    if (e.target.tagName === "INPUT") return;
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+  document.getElementById("copyPageBtn").onclick = () => {
+  navigator.clipboard.writeText(location.href.split("#")[0]);
+  const b = document.getElementById("copyPageBtn");
+  b.textContent = "✓ Copied!"; setTimeout(() => b.textContent = "🔗 Copy Session Link", 1500);
+};
+document.getElementById("copyClipBtn").onclick = () => {
+  if (currentIdx < 0) return;
+  const h = DATA.highlights[currentIdx];
+  const url = `${location.href.split("#")[0]}#clip=${h.id}`;
+  navigator.clipboard.writeText(url);
+  const b = document.getElementById("copyClipBtn");
+  b.textContent = "✓ Clip Link Copied!"; setTimeout(() => b.textContent = "🔗 Copy Clip Link", 1500);
+};
+}
+
+function renderChart(d) {
+  const svg = document.getElementById("pressureChart");
+  const W = 1040, H = 190, padL = 36, padR = 20, padT = 24, padB = 30;
+  const bins = d.pressure_bins || [];
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const bw = bins.length ? (plotW / bins.length) : 20;
+  let out = `<line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="1"/>`;
+  bins.forEach((b, i) => {
+    const bh = (b.pct / 100) * (plotH - 18);
+    const x = padL + i * bw + 3;
+    const y = padT + plotH - bh;
+    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, bw - 6).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="rgba(56,189,248,0.22)" stroke="rgba(56,189,248,0.4)" stroke-width="1"><title>${b.label}: pressure ${b.pct}%</title></rect>`;
+    if (i % 2 === 0) {
+      out += `<text x="${(x + (bw-6)/2).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${b.label}</text>`;
+    }
+  });
+  const tot = d.duration_sec || 5460;
+  d.highlights.forEach(h => {
+    const cx = padL + (h.start / tot) * plotW;
+    const cy = h.type === "save" ? padT + 14 : (h.type === "conceded" ? padT + 32 : (h.type === "sweep" ? padT + 50 : padT + 68));
+    const col = (TYPE_META[h.type] || {color:"#94a3b8"}).color;
+    const r = (h.type === "save" || h.type === "conceded") ? 7 : 5.5;
+    out += `<g style="cursor:pointer" onclick="playById(${h.id}, true)"><line x1="${cx.toFixed(1)}" y1="${cy}" x2="${cx.toFixed(1)}" y2="${padT+plotH}" stroke="${col}" stroke-opacity="0.35" stroke-dasharray="3,3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${col}" stroke="#0b1120" stroke-width="2"><title>#${h.id} ${h.start_str} — ${h.title}</title></circle></g>`;
+  });
+  svg.innerHTML = out;
+}
+
+function renderFilters(d) {
+  const counts = { all: d.highlights.length };
+  d.highlights.forEach(h => counts[h.type] = (counts[h.type] || 0) + 1);
+  const defs = [
+    ["all", `All (${counts.all})`],
+    ["save", `Saves (${counts.save || 0})`],
+    ["sweep", `Sweeps (${counts.sweep || 0})`],
+    ["distribution", `Distribution (${counts.distribution || 0})`],
+    ["conceded", `Conceded (${counts.conceded || 0})`],
+  ];
+  const fEl = document.getElementById("filters");
+  fEl.innerHTML = "";
+  defs.forEach(([k, lbl]) => {
+    if (k !== "all" && !counts[k]) return;
+    const btn = document.createElement("button");
+    btn.className = "filter-btn" + (k === activeFilter ? " active" : "");
+    btn.textContent = lbl;
+    btn.dataset.key = k;
+    btn.onclick = () => setFilter(k);
+    fEl.appendChild(btn);
+  });
+}
+
+function setFilter(k) {
+  activeFilter = k;
+  document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.key === k));
+  filtered = k === "all" ? DATA.highlights.slice() : DATA.highlights.filter(h => h.type === k);
+  document.getElementById("clipCountSub").textContent = `Showing ${filtered.length} of ${DATA.highlights.length} clips`;
+  renderTable();
+  updateNav();
+}
+
+function renderTable() {
+  const tb = document.getElementById("hlBody");
+  tb.innerHTML = "";
+  const curId = currentIdx >= 0 ? DATA.highlights[currentIdx].id : -1;
+  filtered.forEach(h => {
+    const tr = document.createElement("tr");
+    tr.className = "hl-row" + (h.id === curId ? " playing" : "");
+    tr.onclick = () => playById(h.id, true);
+    const meta = TYPE_META[h.type] || { label: h.type };
+    tr.innerHTML = `
+      <td class="mono">#${String(h.id).padStart(2,"0")}</td>
+      <td class="mono">${h.start_str}–${h.end_str}</td>
+      <td><span class="badge badge-${h.type}">${meta.label}</span></td>
+      <td><strong>${h.title}</strong><div style="font-size:12px;color:#94a3b8;margin-top:2px;">${h.description}</div></td>
+      <td class="mono">${h.duration}s</td>
+      <td><span class="btn-sm">▶ Play</span></td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function playById(id, autoplay) {
+  const idx = DATA.highlights.findIndex(h => h.id === id);
+  if (idx < 0) return;
+  currentIdx = idx;
+  const h = DATA.highlights[idx];
+  const vid = document.getElementById("player");
+  vid.src = clipUrl(h);
+  if (autoplay) vid.play().catch(() => {});
+  const meta = TYPE_META[h.type] || { label: h.type };
+  document.getElementById("pTitle").innerHTML = `#${String(h.id).padStart(2,"0")} • ${h.start_str} — ${h.title} <span class="badge badge-${h.type}" style="margin-left:6px;">${meta.label}</span>`;
+  document.getElementById("pDesc").textContent = h.description;
+  if (history.replaceState) history.replaceState(null, "", `#clip=${h.id}`);
+  renderTable();
+  updateNav();
+}
+
+function step(delta) {
+  if (!filtered.length) return;
+  const curId = currentIdx >= 0 ? DATA.highlights[currentIdx].id : filtered[0].id;
+  let fi = filtered.findIndex(h => h.id === curId);
+  if (fi < 0) fi = 0;
+  const nextFi = fi + delta;
+  if (nextFi >= 0 && nextFi < filtered.length) {
+    playById(filtered[nextFi].id, true);
+  }
+}
+
+function updateNav() {
+  const curId = currentIdx >= 0 ? DATA.highlights[currentIdx].id : -1;
+  const fi = filtered.findIndex(h => h.id === curId);
+  document.getElementById("navCounter").textContent = fi >= 0 ? `${fi + 1} / ${filtered.length}` : `– / ${filtered.length}`;
+  document.getElementById("prevBtn").disabled = fi <= 0;
+  document.getElementById("nextBtn").disabled = fi < 0 || fi >= filtered.length - 1;
+}
+
+const params = new URLSearchParams(location.search);
+const sid = params.get("id") || "20261227";
+fetch(`gk/${encodeURIComponent(sid)}/stats.json`)
+  .then(r => { if (!r.ok) throw new Error("Could not load GK stats.json"); return r.json(); })
+  .then(init)
+  .catch(err => {
+    document.getElementById("app").innerHTML = `<div class="err">${err.message}</div>`;
+  });
+</script>
+</body>
+</html>
