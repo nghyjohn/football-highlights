@@ -29,7 +29,8 @@ else
   gh release create "$TAG" "${CLIPS_DIR}"/*.mp4 --title "Match ${MATCH_ID} Highlights" --notes "Auto-zoomed & stabilized 1440p H.264 highlight clips for match ${MATCH_ID}."
 fi
 
-BASE_URL="https://github.com/${REPO_SLUG}/releases/download/${TAG}/"
+WORKER_URL="${WORKER_URL:-https://wyk09fc.nghyjohn.workers.dev}"
+BASE_URL="${WORKER_URL%/}/${TAG}/"
 python3 -c "
 import json
 p = '${STATS_FILE}'
