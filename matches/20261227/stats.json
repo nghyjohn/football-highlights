@@ -9,7 +9,7 @@
     48
   ],
   "camera": "4K30 XbotGo Falcon (Auto-Zoom + Stabilized 1440p H.264)",
-  "video_base_url": "",
+  "video_base_url": "https://github.com/nghyjohn/football-highlights/releases/download/match-20261227/",
   "home_team": {
     "name": "Orange",
     "color": "#f97316",
