@@ -23,13 +23,13 @@
       "id": "20261227",
       "date": "2026-12-27",
       "title": "Goalkeeping Highlights & 3D Skeleton Biomechanics",
-      "saves_count": 2,
+      "saves_count": 3,
       "sweeps_count": 2,
       "distributions_count": 3,
       "conceded_count": 2,
-      "highlights_count": 10,
-      "duration_sec": 140,
-      "summary": "Dynamic GK + far-side threat tracked 1440p reel with 15-joint 3D human skeleton biomechanics, Ideal Coach Ghost pose comparison, slow-mo controls, and full multi-player tactical animations."
+      "highlights_count": 11,
+      "duration_sec": 156,
+      "summary": "Dynamic GK + far-side threat tracked 1440p reel with full 30fps calibrated 3D fisheye skeleton biomechanics, Ideal Coach Ghost comparison, side-by-side slow-mo viewer, and real multi-player tracking."
     }
   ]
 }

@@ -4,19 +4,19 @@
   "title": "Goalkeeping Highlights & Video-Tracked 3D Skeleton Lab",
   "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Real Apple Vision 3D Skeletons Synced 1:1 to Video",
   "duration_sec": 5460,
-  "highlight_duration_sec": 140,
+  "highlight_duration_sec": 156,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261227/",
   "summary": {
-    "total_clips": 10,
-    "saves": 2,
+    "total_clips": 11,
+    "saves": 3,
     "claims": 0,
     "sweeps": 2,
     "distributions": 3,
     "reviews": 1,
     "conceded": 2,
-    "shots_on_target": 4,
-    "save_pct": 50.0,
-    "avg_rating": 7.5,
+    "shots_on_target": 5,
+    "save_pct": 60.0,
+    "avg_rating": 7.7,
     "box_threats_faced": 58
   },
   "pressure_bins": [
@@ -1615,6 +1615,53 @@
     },
     {
       "id": 8,
+      "start": 3544,
+      "end": 3559,
+      "start_str": "59:04",
+      "end_str": "59:19",
+      "duration": 15,
+      "type": "save",
+      "title": "Near-Post Left Close-Down & Save",
+      "description": "Reads the fast left-channel break early, sprints across to seal the near left post against the red attacker, and makes a brave close-range save deflecting the effort high over the goal.",
+      "filename": "GK_08_59m04s_SAVE.mp4",
+      "size_mb": 29.7,
+      "size_4k_mb": 91.7,
+      "rating": "Excellent",
+      "rating_score": 8.9,
+      "coaching": {
+        "good": [
+          "Fast trigger read \u2014 breaks out of a balanced central set stance the moment the red winger attacks the left channel.",
+          "Aggressively seals the near-post angle, shrinking the shooting target and forcing the deflected effort high away from goal.",
+          "Stays upright on arrival rather than diving prematurely, keeping both hands and legs alive to block the tight-angle strike."
+        ],
+        "improve": [
+          "On the final two strides approaching the left post, drop your chest ~15 cm lower into a compact K-block / spread stance (Ideal Ghost) so low nutmeg or near-post driven shots are equally covered.",
+          "Loudly direct your recovering defender to track the central penalty-spot runner so a cut-back cannot beat you across the empty mouth."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.42,
+            "t_max": 0.68,
+            "x": -3.6,
+            "y": 2.4,
+            "face": -0.65,
+            "pose": "set_stance",
+            "note": "Ideal: Compact low set/spread stance 2.4m off near post seals both high & low angles"
+          },
+          "shot_cone": true,
+          "key_moment": "59:11 \u2022 Sprint to left post -> Brave near-post block sends ball high over goal"
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_08.json",
+        "vision_frames": 387,
+        "total_frames": 450,
+        "ball_frames": 84
+      }
+    },
+    {
+      "id": 9,
       "start": 3619,
       "end": 3631,
       "start_str": "60:19",
@@ -1623,7 +1670,7 @@
       "type": "save",
       "title": "Top-Left One-Handed Fingertip Save",
       "description": "Tracks the looping shot dipping toward the top-left corner, springs vertically off the left side, and gets a decisive one-handed left-glove deflection tipping it sharply wide of the post.",
-      "filename": "GK_08_60m19s_SAVE.mp4",
+      "filename": "GK_09_60m19s_SAVE.mp4",
       "size_mb": 23.7,
       "size_4k_mb": 75.0,
       "rating": "Excellent",
@@ -1783,14 +1830,14 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_08.json",
+        "mocap_url": "mocap/mocap_09.json",
         "vision_frames": 215,
         "total_frames": 359,
         "ball_frames": 35
       }
     },
     {
-      "id": 9,
+      "id": 10,
       "start": 3634,
       "end": 3646,
       "start_str": "60:34",
@@ -1799,7 +1846,7 @@
       "type": "distribution",
       "title": "Left-Footed Clearance Kick (Right)",
       "description": "Moves smoothly out to the right flank, plants the right standing foot beside the ball, and strikes a clean left-footed clearance down the right channel.",
-      "filename": "GK_09_60m34s_DISTRIBUTION.mp4",
+      "filename": "GK_10_60m34s_DISTRIBUTION.mp4",
       "size_mb": 23.7,
       "size_4k_mb": 75.1,
       "rating": "Good",
@@ -1953,207 +2000,57 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_09.json",
+        "mocap_url": "mocap/mocap_10.json",
         "vision_frames": 191,
         "total_frames": 360,
         "ball_frames": 26
       }
     },
     {
-      "id": 10,
-      "start": 4159,
-      "end": 4173,
-      "start_str": "69:19",
-      "end_str": "69:33",
-      "duration": 14,
+      "id": 11,
+      "start": 4338,
+      "end": 4353,
+      "start_str": "72:18",
+      "end_str": "72:33",
+      "duration": 15,
       "type": "conceded",
-      "title": "Close-Range Goal Conceded (0\u20132)",
-      "description": "Tracks the left-side box breakaway across goal into a low dive, beaten by a sharp close-range low finish inside the left corner of the net.",
-      "filename": "GK_10_69m19s_CONCEDED.mp4",
-      "size_mb": 27.8,
-      "size_4k_mb": 85.4,
+      "title": "Dipping Long-Range Lob Under Crossbar \u2014 Conceded (0\u20132)",
+      "description": "Positioned slightly off the line as a high dipping strike arcs over the box; backpedals and leaps vertically with both hands fully extended toward the crossbar, but the ball drops just under the bar off the fingertips into the net.",
+      "filename": "GK_11_72m18s_CONCEDED.mp4",
+      "size_mb": 29.6,
+      "size_4k_mb": 93.3,
       "rating": "Needs Improvement",
-      "rating_score": 5.5,
+      "rating_score": 6.2,
       "coaching": {
         "good": [
-          "Good visual tracking across the goal mouth following the play from center into the left channel.",
-          "Quick downward commitment once the ball is struck."
+          "Quick vertical reaction and strong two-handed upward stretch reaching crossbar height (2.44m).",
+          "Kept eyes locked on the flight of the ball all the way through the descent without turning away from the crossbar."
         ],
         "improve": [
-          "ANGLE CLOSING (Switch to Striker POV + Ideal Ghost!): Staying deep at 1.6m off the line gives the striker a huge target on the left corner. Advancing 1.8m forward off the line along the ball-to-centerline bisector cuts exposed goal area by ~30%!",
-          "PRE-SHOT SET TIMING: Still shuffling laterally as the striker's leg swings delays your downward collapse \u2014 freeze into a balanced set stance 0.2s *before* contact.",
-          "BIOMECHANICS: Drive your chest and hands slightly FORWARD toward the ball on the low collapse instead of falling back onto your left hip."
+          "DROP-STEP FOOTWORK (Watch Side Biomech View + Ideal Ghost): Backpedaling straight backward slows your retreat and kills vertical jump power. Open your hips 90\u00b0 and take 2\u20133 explosive CROSSOVER drop-steps back to the goal line, then plant off your inside foot for ~20\u201325 cm higher vertical reach.",
+          "ONE-HANDED TOP-HAND TIP: Reaching with BOTH hands limits peak vertical reach by ~15 cm compared to extending your single top hand (side-on leap) to tip a dipping lob cleanly over the bar.",
+          "STARTING DEPTH: When the opposition lines up an unpressured strike at 20\u201325m, trim 1m off your starting depth (~2.0m off line instead of 3.2m) so a dipping lob cannot catch you backpedaling."
         ],
         "scene3d": {
-          "camera": "striker",
-          "gk_keys": [
-            {
-              "t": 0.0,
-              "x": 0.5,
-              "y": 1.5,
-              "face": -0.25,
-              "pose": "set_stance",
-              "phase": "Track From Center"
-            },
-            {
-              "t": 0.36,
-              "x": -1.1,
-              "y": 1.6,
-              "face": -0.4,
-              "pose": "sprint",
-              "phase": "Still Shuffling at Strike!"
-            },
-            {
-              "t": 0.56,
-              "x": -2.7,
-              "y": 1.4,
-              "face": -0.45,
-              "pose": "dive_left",
-              "phase": "Low Dive (Deep on Line)"
-            },
-            {
-              "t": 0.8,
-              "x": -3.0,
-              "y": 1.1,
-              "face": -0.6,
-              "pose": "tumble",
-              "phase": "Ball Hits Left Net"
-            },
-            {
-              "t": 1.0,
-              "x": -2.8,
-              "y": -0.6,
-              "face": -0.9,
-              "pose": "idle_alert",
-              "phase": "Retrieve From Net"
-            }
-          ],
+          "camera": "side",
           "ghost": {
-            "t_min": 0.3,
-            "t_max": 0.62,
-            "x": -1.9,
-            "y": 3.4,
-            "face": -0.48,
-            "pose": "set_stance",
-            "note": "Ideal: Advance 1.8m off goal line + set feet BEFORE strike to close low left angle!"
+            "t_min": 0.55,
+            "t_max": 0.8,
+            "x": 0.5,
+            "y": 0.6,
+            "face": 0.0,
+            "pose": "reach_high_left",
+            "note": "Ideal: Crossover drop-step to line + single top-hand leap adds ~25cm vertical reach!"
           },
-          "ball_keys": [
-            {
-              "t": 0.0,
-              "x": -5.5,
-              "y": 15.0,
-              "z": 0.15
-            },
-            {
-              "t": 0.38,
-              "x": -4.2,
-              "y": 9.2,
-              "z": 0.15
-            },
-            {
-              "t": 0.56,
-              "x": -3.1,
-              "y": 0.0,
-              "z": 0.22
-            },
-            {
-              "t": 1.0,
-              "x": -3.2,
-              "y": -1.9,
-              "z": 0.18
-            }
-          ],
-          "attackers": [
-            {
-              "label": "Striker",
-              "keys": [
-                {
-                  "t": 0.0,
-                  "x": -6.0,
-                  "y": 16.0,
-                  "face": 2.9,
-                  "pose": "sprint"
-                },
-                {
-                  "t": 0.38,
-                  "x": -4.2,
-                  "y": 9.2,
-                  "face": 3.0,
-                  "pose": "shoot_right"
-                },
-                {
-                  "t": 1.0,
-                  "x": -3.5,
-                  "y": 7.5,
-                  "face": 2.8,
-                  "pose": "idle_alert"
-                }
-              ]
-            },
-            {
-              "label": "Back-Post ST",
-              "keys": [
-                {
-                  "t": 0.0,
-                  "x": 4.2,
-                  "y": 15.5,
-                  "face": 3.1,
-                  "pose": "sprint"
-                },
-                {
-                  "t": 0.56,
-                  "x": 3.8,
-                  "y": 8.5,
-                  "face": 3.1,
-                  "pose": "sprint"
-                },
-                {
-                  "t": 1.0,
-                  "x": 3.4,
-                  "y": 7.2,
-                  "face": 2.8,
-                  "pose": "idle_alert"
-                }
-              ]
-            }
-          ],
-          "defenders": [
-            {
-              "label": "CB",
-              "keys": [
-                {
-                  "t": 0.0,
-                  "x": -2.0,
-                  "y": 13.0,
-                  "face": 2.8,
-                  "pose": "sprint"
-                },
-                {
-                  "t": 0.45,
-                  "x": -2.4,
-                  "y": 9.4,
-                  "face": 2.9,
-                  "pose": "sprint"
-                },
-                {
-                  "t": 1.0,
-                  "x": -2.2,
-                  "y": 8.5,
-                  "face": 3.0,
-                  "pose": "idle_alert"
-                }
-              ]
-            }
-          ],
           "shot_cone": true,
-          "key_moment": "69:25 \u2022 Deep positioning (1.6m) + late set -> Low left finish"
+          "key_moment": "72:28 \u2022 Backpedal + two-handed leap -> Dipping shot drops just under crossbar"
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_10.json",
-        "vision_frames": 342,
-        "total_frames": 420,
-        "ball_frames": 45
+        "mocap_url": "mocap/mocap_11.json",
+        "vision_frames": 307,
+        "total_frames": 450,
+        "ball_frames": 52
       }
     }
   ]
