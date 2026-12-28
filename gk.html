@@ -229,7 +229,8 @@
         <div class="t3d-head">
           <span class="t3d-title">🦴 30fps 3D Skeleton (All Frames)</span>
           <div class="cam-bar">
-            <button class="cam-btn" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK Skeleton</button>
+            <button class="cam-btn" data-cam="real_cam" onclick="T3D.setPreset('real_cam')">🎥 Match Cam</button>
+            <button class="cam-btn" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK 3D</button>
             <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
             <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker POV</button>
             <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top View</button>
@@ -314,6 +315,7 @@
 /* ===== Real Video-Tracked 15-Joint Apple Vision 3D Skeleton & Multi-Player MoCap Engine ===== */
 const T3D = (() => {
   const PRESETS = {
+    real_cam:   { yaw: 0.052, pitch: 0.08, dist: 11.8, followGK: false, tx: 0.3, ty: 7.5 },
     gk_closeup: { yaw: 0.16,  pitch: 0.24, dist: 8.8,  followGK: true },
     behind:     { yaw: 0.0,   pitch: 0.42, dist: 24.0, followGK: false, tx: 0, ty: 7.5 },
     striker:    { yaw: Math.PI + 0.12, pitch: 0.34, dist: 21.0, followGK: false, tx: 0, ty: 5.5 },
@@ -697,7 +699,17 @@ const T3D = (() => {
     drawLine3D([ 20.16,0,0.02],[ 20.16,16.5,0.02], W, H, lc, 1.6);
     drawLine3D([-20.16,16.5,0.02],[20.16,16.5,0.02], W, H, lc, 1.6);
     const pSpot = proj(0, 11, 0.03, W, H);
-    if (pSpot) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pSpot.x, pSpot.y, 2.5, 0, Math.PI*2); ctx.fill(); }
+    if (pSpot) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pSpot.x, pSpot.y, 2.8, 0, Math.PI*2); ctx.fill(); }
+    // FIFA Penalty Arc (radius 9.15m around penalty spot (0, 11), for Y >= 16.5m)
+    let prevArc = null;
+    for (let deg = -54; deg <= 54; deg += 4) {
+      const th = deg * Math.PI / 180;
+      const ax = 9.15 * Math.sin(th), ay = 11.0 + 9.15 * Math.cos(th);
+      if (ay >= 16.45) {
+        if (prevArc) drawLine3D(prevArc, [ax, ay, 0.02], W, H, lc, 1.5);
+        prevArc = [ax, ay, 0.02];
+      }
+    }
 
     // 3D Goalposts & Net Mesh (7.32m x 2.44m x 2.2m)
     const gw = 3.66, gh = 2.44, gd = -2.2;
@@ -840,7 +852,9 @@ const T3D = (() => {
 
     const hudEl = document.getElementById("bioHud");
     if (hudEl) {
-      const fpsTag = (mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps";
+      const fpsTag = (mocap && mocap.tier2_3d)
+        ? "TIER 2 TRUE 3D (MP3D + YOLO11)"
+        : ((mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps");
       hudEl.innerHTML = `
         <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (${tSec.toFixed(2)}s)</span>
         <span><strong>Off Line:</strong> ${gy.toFixed(1)}m</span>

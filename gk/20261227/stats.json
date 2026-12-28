@@ -996,9 +996,9 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_04.json",
-        "vision_frames": 343,
+        "vision_frames": 418,
         "total_frames": 420,
-        "ball_frames": 35
+        "ball_frames": 189
       }
     },
     {
@@ -2048,9 +2048,9 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_11.json",
-        "vision_frames": 307,
+        "vision_frames": 450,
         "total_frames": 450,
-        "ball_frames": 52
+        "ball_frames": 258
       }
     }
   ]
