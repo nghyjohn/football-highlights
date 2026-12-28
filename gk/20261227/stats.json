@@ -1,8 +1,8 @@
 {
   "id": "20261227",
   "date": "2026-12-27",
-  "title": "Goalkeeping Highlights & 3D Skeleton Biomechanics",
-  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 15-Joint 3D Human Skeleton & Multi-Player Tactics",
+  "title": "Goalkeeping Highlights & Video-Tracked 3D Skeleton Lab",
+  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Real Apple Vision 3D Skeletons Synced 1:1 to Video",
   "duration_sec": 5460,
   "highlight_duration_sec": 140,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261227/",
@@ -346,6 +346,12 @@
           "shot_cone": false,
           "key_moment": "Scoop catch (5m) -> 6m forward carry -> Long punt at box edge"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_01.json",
+        "vision_frames": 83,
+        "total_frames": 104,
+        "ball_frames": 61
       }
     },
     {
@@ -518,6 +524,12 @@
           "shot_cone": false,
           "key_moment": "Beats striker at 8m -> Clean sweep pass -> Central recovery"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_02.json",
+        "vision_frames": 22,
+        "total_frames": 88,
+        "ball_frames": 47
       }
     },
     {
@@ -784,6 +796,12 @@
           },
           "key_moment": "Trick lost (32:28) -> Empty net strike -> CB last-moment block (32:32)"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_03.json",
+        "vision_frames": 108,
+        "total_frames": 136,
+        "ball_frames": 107
       }
     },
     {
@@ -795,7 +813,7 @@
       "duration": 14,
       "type": "save",
       "title": "Full-Stretch Diving Save (Right)",
-      "description": "Balanced low set stance as the strike comes in from the right channel, followed by an explosive horizontal mid-air dive tipping the fierce shot cleanly past the far post.",
+      "description": "Balanced low set stance as the strike comes in from the right channel, followed by an explosive horizontal mid-air dive parrying the fierce shot wide into the right flank inside the field of play.",
       "filename": "GK_04_46m19s_SAVE.mp4",
       "size_mb": 27.4,
       "size_4k_mb": 87.3,
@@ -803,13 +821,13 @@
       "rating_score": 9.5,
       "coaching": {
         "good": [
-          "Textbook pre-shot biomechanics: low center of mass (~0.82m), knees flexed ~36\u00b0, weight balanced forward on the balls of your feet at the exact instant of contact.",
-          "Explosive lateral drive off the right leg achieves full horizontal body extension with firm wrists redirecting the shot wide past the right post.",
-          "Fast, clean hip-roll landing and immediate bounce-back onto your feet."
+          "Textbook pre-shot biomechanics: low center of mass, knees flexed, weight balanced forward on the balls of your feet at the exact instant of contact.",
+          "Explosive lateral drive off the right leg achieves full horizontal body extension with firm wrists pushing the shot wide away from the central rebound zone.",
+          "Fast recovery onto your feet while your right defender tracks the live rebound in the corner."
         ],
         "improve": [
-          "Angle your push-off step ~15\u00b0 FORWARD diagonally (shown by the Ideal Ghost) instead of purely parallel to the goal line \u2014 attacking the ball cuts the shooting angle further and turns fingertips into a stronger palm parry.",
-          "Keep the top (left) hand driving closely behind the bottom hand on mid-height shots for extra wrist reinforcement against deflected pace."
+          "Angle your push-off step ~15\u00b0 FORWARD diagonally (shown by the Ideal Ghost) instead of purely parallel to the goal line \u2014 attacking the ball cuts the shooting angle further and lets you push the rebound even wider out of play or safely past the byline.",
+          "Keep the top (left) hand driving closely behind the bottom hand on mid-height shots for extra wrist reinforcement so rebounds stay clear of incoming wingers."
         ],
         "scene3d": {
           "camera": "gk_closeup",
@@ -975,6 +993,12 @@
           "shot_cone": true,
           "key_moment": "Low set stance -> Explosive horizontal right parry (46:26)"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_04.json",
+        "vision_frames": 112,
+        "total_frames": 112,
+        "ball_frames": 75
       }
     },
     {
@@ -1172,6 +1196,12 @@
           "shot_cone": true,
           "key_moment": "Deep reset (1.3m) -> Low strike beats dive inside left post (53:11)"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_05.json",
+        "vision_frames": 149,
+        "total_frames": 152,
+        "ball_frames": 125
       }
     },
     {
@@ -1336,6 +1366,12 @@
           "shot_cone": false,
           "key_moment": "Quick retrieval -> Clean 6-yard placement -> Crisp restart pass"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_06.json",
+        "vision_frames": 57,
+        "total_frames": 96,
+        "ball_frames": 57
       }
     },
     {
@@ -1569,6 +1605,12 @@
           },
           "key_moment": "Wide left slide (57:18) with #38 unmarked central -> 25m sprint recovery"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_07.json",
+        "vision_frames": 125,
+        "total_frames": 128,
+        "ball_frames": 98
       }
     },
     {
@@ -1739,6 +1781,12 @@
           "shot_cone": true,
           "key_moment": "60:25.0 \u2022 Full left-arm vertical extension tips top-corner shot wide"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_08.json",
+        "vision_frames": 69,
+        "total_frames": 96,
+        "ball_frames": 84
       }
     },
     {
@@ -1903,6 +1951,12 @@
           "shot_cone": false,
           "key_moment": "60:39.5 \u2022 Right foot planted -> Clean left-footed strike down right flank"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_09.json",
+        "vision_frames": 52,
+        "total_frames": 96,
+        "ball_frames": 41
       }
     },
     {
@@ -2094,6 +2148,12 @@
           "shot_cone": true,
           "key_moment": "69:25 \u2022 Deep positioning (1.6m) + late set -> Low left finish"
         }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_10.json",
+        "vision_frames": 60,
+        "total_frames": 112,
+        "ball_frames": 81
       }
     }
   ]

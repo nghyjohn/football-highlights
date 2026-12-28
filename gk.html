@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Goalkeeping Highlights & 3D Skeleton Biomechanics</title>
+<title>Goalkeeping Highlights & Video-Tracked 3D Skeleton Lab</title>
 <style>
   :root {
     --bg: #0b1120; --card: #111827; --border: #1f2937;
@@ -56,9 +56,8 @@
   }
   .card-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
 
-  /* Player */
   .player-wrap { background: #020617; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
-  video { width: 100%; max-height: 520px; display: block; background: #000; }
+  video { width: 100%; max-height: 500px; display: block; background: #000; }
   .player-bar {
     padding: 11px 16px; display: flex; flex-wrap: wrap; justify-content: space-between;
     align-items: center; gap: 10px; border-top: 1px solid #1e293b; font-size: 13px; background: #080f1e;
@@ -83,13 +82,10 @@
   .player-desc { flex: 1 1 260px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
   .auto-next { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
 
-  /* 3D Human Skeleton Biomechanics + Coaching Panel */
+  /* 3D Real Video MoCap + Coaching Panel */
   .tactical-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 18px; }
   @media (max-width: 920px) { .tactical-grid { grid-template-columns: 1fr; } }
-  .t3d-box {
-    background: #060d1b; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
-    display: flex; flex-direction: column;
-  }
+  .t3d-box { background: #060d1b; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
   .t3d-head {
     padding: 10px 14px; background: #0b1426; border-bottom: 1px solid #1e293b;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -101,12 +97,11 @@
     padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
   }
   .cam-btn.active, .cam-btn:hover, .spd-btn.active, .spd-btn:hover { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
-  #t3dCanvas { width: 100%; height: 360px; display: block; cursor: grab; touch-action: none; }
+  #t3dCanvas { width: 100%; height: 370px; display: block; cursor: grab; touch-action: none; }
   #t3dCanvas:active { cursor: grabbing; }
   .bio-hud {
     padding: 8px 14px; background: #091325; border-top: 1px solid #1e293b;
-    display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: #93c5fd;
-    font-variant-numeric: tabular-nums;
+    display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: #93c5fd; font-variant-numeric: tabular-nums;
   }
   .bio-hud strong { color: #e2e8f0; }
   .t3d-ctrl {
@@ -115,7 +110,7 @@
   }
   .t3d-ctrl input[type=range] { flex: 1 1 130px; accent-color: #38bdf8; }
   .t3d-opts {
-    padding: 7px 14px; background: #080f1e; border-top: 1px solid #1e293b;
+    padding: 8px 14px; background: #080f1e; border-top: 1px solid #1e293b;
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted);
   }
   .t3d-opts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #cbd5e1; font-weight: 600; }
@@ -125,6 +120,7 @@
     display: flex; flex-direction: column; gap: 12px;
   }
   .coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .mocap-meta { font-size: 11px; color: #86efac; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); padding: 5px 10px; border-radius: 8px; }
   .rating-pill { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
   .r-excellent { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
   .r-good { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
@@ -195,7 +191,7 @@
 
   <section class="card" id="playerSection">
     <div class="card-title">
-      <span>Highlight Video & 15-Joint 3D Human Skeleton Biomechanics</span>
+      <span>Highlight Video & Real Video-Tracked 3D Skeleton (Synced 1:1)</span>
       <span class="card-sub" id="clipCountSub"></span>
     </div>
 
@@ -211,29 +207,29 @@
           <span class="nav-counter" id="navCounter">1 / 1</span>
           <button class="nav-btn" id="nextBtn">Next →</button>
         </div>
-        <div class="player-desc" id="pDesc">Click any highlight row or timeline dot to play.</div>
+        <div class="player-desc" id="pDesc">Play or scrub the video above — the 3D skeleton, attackers, defenders & ball below track the real footage 1:1!</div>
         <label class="auto-next"><input type="checkbox" id="autoNext" checked> Auto-next</label>
       </div>
     </div>
 
-    <!-- 15-Joint 3D Human Skeleton Biomechanics + Pro Coaching Panel -->
+    <!-- Real Video-Tracked 15-Joint Apple Vision 3D Skeleton + Coaching -->
     <div class="tactical-grid">
       <div class="t3d-box">
         <div class="t3d-head">
-          <span class="t3d-title">🦴 15-Joint 3D Skeleton & Multi-Player Tactics</span>
+          <span class="t3d-title">🦴 Real Video-Tracked 3D Skeleton (Apple Vision + Homography)</span>
           <div class="cam-bar">
-            <button class="cam-btn active" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK Skeleton</button>
-            <button class="cam-btn" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
+            <button class="cam-btn" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK Skeleton</button>
+            <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
             <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker POV</button>
             <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top View</button>
             <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side Biomech</button>
           </div>
         </div>
         <canvas id="t3dCanvas" width="720" height="405"></canvas>
-        <div class="bio-hud" id="bioHud">Loading live biomechanics…</div>
+        <div class="bio-hud" id="bioHud">Loading real video MoCap…</div>
         <div class="t3d-ctrl">
-          <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">⏸ Pause</button>
-          <input type="range" id="t3dSlider" min="0" max="100" value="0" oninput="T3D.setTime(this.value/100)">
+          <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">▶ Play</button>
+          <input type="range" id="t3dSlider" min="0" max="1000" value="0" oninput="T3D.setSliderFrac(this.value/1000)">
           <div style="display:flex;gap:4px;">
             <button class="spd-btn" data-spd="0.25" onclick="T3D.setSpeed(0.25)">0.25×</button>
             <button class="spd-btn active" data-spd="0.5" onclick="T3D.setSpeed(0.5)">0.5×</button>
@@ -241,15 +237,16 @@
           </div>
         </div>
         <div class="t3d-opts">
-          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+          <div style="display:flex;gap:12px;flex-wrap:wrap;">
+            <label><input type="checkbox" checked onchange="T3D.setSync(this.checked)"> 🔗 Sync 1:1 to Video</label>
             <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> ★ Ideal Coach Ghost</label>
-            <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> Joint Angles & CoM</label>
+            <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> Joint Angles</label>
           </div>
-          <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <span><span class="legend-dot" style="background:#34d399"></span>Left Limbs</span>
-            <span><span class="legend-dot" style="background:#60a5fa"></span>Right Limbs</span>
-            <span><span class="legend-dot" style="background:#ef4444"></span>Gloves/Attackers</span>
-            <span><span class="legend-dot" style="background:#fde047"></span>Ideal Ghost</span>
+          <div style="display:flex;gap:9px;flex-wrap:wrap;">
+            <span><span class="legend-dot" style="background:#34d399"></span>Left</span>
+            <span><span class="legend-dot" style="background:#60a5fa"></span>Right</span>
+            <span><span class="legend-dot" style="background:#ef4444"></span>ATT/Gloves</span>
+            <span><span class="legend-dot" style="background:#facc15"></span>Tracked Ball</span>
           </div>
         </div>
       </div>
@@ -259,6 +256,7 @@
           <strong style="font-size:14px;">🧤 Biomechanical & Tactical Coaching</strong>
           <span class="rating-pill r-good" id="cRating">–</span>
         </div>
+        <div class="mocap-meta" id="mocapMeta">Tracking data extracted directly from 4K video</div>
         <div>
           <div class="coach-sec-title" style="color:#4ade80;">What Worked Well</div>
           <ul class="coach-list good" id="cGood"></ul>
@@ -299,222 +297,93 @@
 
 <script>
 
-/* ===== 15-Joint Articulated 3D Human Skeleton Biomechanics & Multi-Player Tactical Engine ===== */
+/* ===== Real Video-Tracked 15-Joint Apple Vision 3D Skeleton & Multi-Player MoCap Engine ===== */
 const T3D = (() => {
   const PRESETS = {
-    gk_closeup: { yaw: 0.22,  pitch: 0.30, dist: 10.5, followGK: true },
-    behind:     { yaw: 0.0,   pitch: 0.42, dist: 25.0, followGK: false, tx: 0, ty: 7.5 },
-    striker:    { yaw: Math.PI + 0.14, pitch: 0.34, dist: 22.0, followGK: false, tx: 0, ty: 5.5 },
-    tactical:   { yaw: 0.0,   pitch: 1.24, dist: 29.0, followGK: false, tx: 0, ty: 10.0 },
-    side:       { yaw: 1.42,  pitch: 0.28, dist: 15.0, followGK: true },
+    gk_closeup: { yaw: 0.16,  pitch: 0.24, dist: 8.8,  followGK: true },
+    behind:     { yaw: 0.0,   pitch: 0.42, dist: 24.0, followGK: false, tx: 0, ty: 7.5 },
+    striker:    { yaw: Math.PI + 0.12, pitch: 0.34, dist: 21.0, followGK: false, tx: 0, ty: 5.5 },
+    tactical:   { yaw: 0.0,   pitch: 1.26, dist: 28.0, followGK: false, tx: 0, ty: 9.5 },
+    side:       { yaw: 1.44,  pitch: 0.26, dist: 14.0, followGK: true },
   };
 
-  // 15 anatomical joints in local player coordinates (x: right, y: forward, z: up in meters)
   const BONES = [
-    ["pelvis","spine","torso"], ["spine","chest","torso"], ["chest","neck","torso"], ["neck","head","torso"],
-    ["chest","l_shld","left"],  ["l_shld","l_elbow","left"],  ["l_elbow","l_hand","left"],
-    ["chest","r_shld","right"], ["r_shld","r_elbow","right"], ["r_elbow","r_hand","right"],
+    ["pelvis","spine","torso"], ["spine","neck","torso"], ["neck","head","torso"],
+    ["neck","l_shld","left"],   ["l_shld","l_elbow","left"],  ["l_elbow","l_hand","left"],
+    ["neck","r_shld","right"],  ["r_shld","r_elbow","right"], ["r_elbow","r_hand","right"],
     ["pelvis","l_hip","left"],  ["l_hip","l_knee","left"],    ["l_knee","l_foot","left"],
     ["pelvis","r_hip","right"], ["r_hip","r_knee","right"],   ["r_knee","r_foot","right"],
   ];
-  const JOINT_NAMES = [
-    "pelvis","spine","chest","neck","head",
-    "l_shld","l_elbow","l_hand","r_shld","r_elbow","r_hand",
-    "l_hip","l_knee","l_foot","r_hip","r_knee","r_foot"
-  ];
 
-  // Pose generator: returns 17-joint dict in local coords (facing +Y, right +X, up +Z)
-  function poseJoints(pose, phase) {
-    const cyc = Math.sin(phase * Math.PI * 12);
-    const cyc2 = Math.cos(phase * Math.PI * 12);
-    const bnc = Math.sin(phase * Math.PI * 8) * 0.025;
-
-    // Base upright standing reference
-    const base = {
-      pelvis:[0,0,0.96], spine:[0,0.02,1.22], chest:[0,0.04,1.46], neck:[0,0.05,1.57], head:[0,0.06,1.72],
-      l_shld:[-0.22,0.03,1.44], l_elbow:[-0.30,0.08,1.16], l_hand:[-0.28,0.20,0.94],
-      r_shld:[ 0.22,0.03,1.44], r_elbow:[ 0.30,0.08,1.16], r_hand:[ 0.28,0.20,0.94],
-      l_hip:[-0.12,0,0.94], l_knee:[-0.14,0.05,0.50], l_foot:[-0.15,0.00,0.05],
-      r_hip:[ 0.12,0,0.94], r_knee:[ 0.14,0.05,0.50], r_foot:[ 0.15,0.00,0.05],
+  // Fallback pose library used ONLY for the optional "Ideal Coach Ghost" overlay & tracked field-player gait
+  function ghostPose(pose, phase) {
+    const bnc = Math.sin(phase * 18) * 0.02;
+    if (pose === "set_stance") return {
+      pelvis:[0,-0.04,0.80+bnc], neck:[0,0.22,1.34+bnc], head:[0,0.25,1.48+bnc],
+      l_shld:[-0.23,0.17,1.22+bnc], l_elbow:[-0.35,0.28,0.98+bnc], l_hand:[-0.27,0.50,0.96+bnc],
+      r_shld:[ 0.23,0.17,1.22+bnc], r_elbow:[ 0.35,0.28,0.98+bnc], r_hand:[ 0.27,0.50,0.96+bnc],
+      l_hip:[-0.14,-0.04,0.78+bnc], l_knee:[-0.26,0.18,0.44], l_foot:[-0.34,0.02,0.05],
+      r_hip:[ 0.14,-0.04,0.78+bnc], r_knee:[ 0.26,0.18,0.44], r_foot:[ 0.34,0.02,0.05],
     };
-
-    if (pose === "set_stance") {
-      return {
-        pelvis:[0,-0.04,0.80+bnc], spine:[0,0.07,1.03+bnc], chest:[0,0.18,1.24+bnc], neck:[0,0.23,1.34+bnc], head:[0,0.26,1.48+bnc],
-        l_shld:[-0.23,0.17,1.22+bnc], l_elbow:[-0.35,0.28,0.98+bnc], l_hand:[-0.27,0.50,0.96+bnc],
-        r_shld:[ 0.23,0.17,1.22+bnc], r_elbow:[ 0.35,0.28,0.98+bnc], r_hand:[ 0.27,0.50,0.96+bnc],
-        l_hip:[-0.14,-0.04,0.78+bnc], l_knee:[-0.26,0.18,0.44], l_foot:[-0.34,0.02,0.05],
-        r_hip:[ 0.14,-0.04,0.78+bnc], r_knee:[ 0.26,0.18,0.44], r_foot:[ 0.34,0.02,0.05],
-      };
-    }
-    if (pose === "idle_alert") {
-      return {
-        pelvis:[0,0,0.90+bnc], spine:[0,0.05,1.15+bnc], chest:[0,0.10,1.38+bnc], neck:[0,0.12,1.49+bnc], head:[0,0.14,1.64+bnc],
-        l_shld:[-0.22,0.09,1.36+bnc], l_elbow:[-0.32,0.18,1.10+bnc], l_hand:[-0.26,0.34,1.02+bnc],
-        r_shld:[ 0.22,0.09,1.36+bnc], r_elbow:[ 0.32,0.18,1.10+bnc], r_hand:[ 0.26,0.34,1.02+bnc],
-        l_hip:[-0.12,0,0.88+bnc], l_knee:[-0.18,0.10,0.47], l_foot:[-0.22,0.02,0.05],
-        r_hip:[ 0.12,0,0.88+bnc], r_knee:[ 0.18,0.10,0.47], r_foot:[ 0.22,0.02,0.05],
-      };
-    }
-    if (pose === "sprint" || pose === "carry_run") {
-      const s = cyc;
-      const liftL = Math.max(0, s) * 0.22, liftR = Math.max(0, -s) * 0.22;
-      const armL = pose === "carry_run" ? [-0.14,0.42,1.12] : [-0.26, 0.08 - s*0.35, 1.06 + Math.abs(s)*0.12];
-      const armR = pose === "carry_run" ? [ 0.14,0.42,1.12] : [ 0.26, 0.08 + s*0.35, 1.06 + Math.abs(s)*0.12];
-      const elbL = pose === "carry_run" ? [-0.28,0.22,1.05] : [-0.28, 0.02 - s*0.24, 1.15];
-      const elbR = pose === "carry_run" ? [ 0.28,0.22,1.05] : [ 0.28, 0.02 + s*0.24, 1.15];
-      return {
-        pelvis:[0,0,0.91 + Math.abs(cyc2)*0.05], spine:[0,0.10,1.16], chest:[0,0.20,1.39], neck:[0,0.25,1.50], head:[0,0.29,1.64],
-        l_shld:[-0.22,0.19,1.37], l_elbow:elbL, l_hand:armL,
-        r_shld:[ 0.22,0.19,1.37], r_elbow:elbR, r_hand:armR,
-        l_hip:[-0.12,0,0.89], l_knee:[-0.14, s*0.32 + 0.08, 0.48 + liftL*0.6], l_foot:[-0.14, s*0.48 - 0.08, 0.06 + liftL],
-        r_hip:[ 0.12,0,0.89], r_knee:[ 0.14,-s*0.32 + 0.08, 0.48 + liftR*0.6], r_foot:[ 0.14,-s*0.48 - 0.08, 0.06 + liftR],
-      };
-    }
-    if (pose === "scoop_catch") {
-      return {
-        pelvis:[0,-0.08,0.58], spine:[0,0.12,0.78], chest:[0,0.34,0.96], neck:[0,0.44,1.05], head:[0,0.50,1.18],
-        l_shld:[-0.22,0.32,0.94], l_elbow:[-0.24,0.44,0.62], l_hand:[-0.11,0.52,0.28],
-        r_shld:[ 0.22,0.32,0.94], r_elbow:[ 0.24,0.44,0.62], r_hand:[ 0.11,0.52,0.28],
-        l_hip:[-0.14,-0.08,0.56], l_knee:[-0.20,0.26,0.36], l_foot:[-0.24,0.18,0.05],
-        r_hip:[ 0.14,-0.08,0.56], r_knee:[ 0.26,-0.02,0.12], r_foot:[ 0.34,-0.32,0.05],
-      };
-    }
-    if (pose === "punt_kick" || pose === "kick_right" || pose === "shoot_right") {
-      const hi = pose === "punt_kick" ? 0.35 : (pose === "shoot_right" ? 0.28 : 0.18);
-      return {
-        pelvis:[0,0,0.93], spine:[-0.06,-0.06,1.18], chest:[-0.12,-0.12,1.42], neck:[-0.14,-0.12,1.53], head:[-0.15,-0.10,1.68],
-        l_shld:[-0.34,-0.10,1.40], l_elbow:[-0.54,0.10,1.26], l_hand:[-0.64,0.34,1.22],
-        r_shld:[ 0.10,-0.12,1.40], r_elbow:[ 0.26,-0.24,1.16], r_hand:[ 0.34,-0.16,0.96],
-        l_hip:[-0.12,0,0.91], l_knee:[-0.14,0.08,0.48], l_foot:[-0.16,0.02,0.05],
-        r_hip:[ 0.12,0.04,0.91], r_knee:[ 0.14,0.44,0.62 + hi*0.6], r_foot:[ 0.12,0.82,0.48 + hi],
-      };
-    }
-    if (pose === "kick_left") {
-      // Plant RIGHT foot firmly, swing LEFT leg powerfully through ball!
-      return {
-        pelvis:[0,0,0.93], spine:[0.07,-0.05,1.18], chest:[0.13,-0.11,1.42], neck:[0.15,-0.11,1.53], head:[0.16,-0.09,1.68],
-        l_shld:[-0.09,-0.12,1.40], l_elbow:[-0.26,-0.24,1.16], l_hand:[-0.34,-0.16,0.96],
-        r_shld:[ 0.35,-0.10,1.40], r_elbow:[ 0.56,0.12,1.26], r_hand:[ 0.66,0.36,1.24],
-        r_hip:[ 0.12,0,0.91], r_knee:[ 0.15,0.08,0.48], r_foot:[ 0.17,0.02,0.05],
-        l_hip:[-0.12,0.04,0.91], l_knee:[-0.14,0.46,0.68], l_foot:[-0.10,0.86,0.62],
-      };
-    }
-    if (pose === "dive_right" || pose === "dive_left") {
-      const s = pose === "dive_right" ? 1 : -1;
-      // Full horizontal airborne diving extension (s=+1 right, s=-1 left)
-      return {
-        pelvis:[-0.10*s, 0.02, 0.72], spine:[0.16*s, 0.05, 0.78], chest:[0.42*s, 0.08, 0.85], neck:[0.54*s, 0.09, 0.89], head:[0.68*s, 0.10, 0.94],
-        l_shld:[0.40*s, 0.08, 0.85 + 0.18*s], l_elbow:[0.74*s, 0.14, 0.92 + 0.14*s], l_hand:[1.08*s, 0.22, 0.98 + 0.10*s],
-        r_shld:[0.40*s, 0.08, 0.85 - 0.18*s], r_elbow:[0.74*s, 0.16, 0.92 - 0.10*s], r_hand:[1.12*s, 0.24, 1.00 - 0.04*s],
-        l_hip:[-0.12*s, 0.00, 0.72 + 0.10*s], l_knee:[-0.50*s, 0.08, 0.56 + 0.10*s], l_foot:[-0.90*s,-0.02, 0.36 + 0.06*s],
-        r_hip:[-0.12*s, 0.00, 0.72 - 0.10*s], r_knee:[-0.48*s,-0.04, 0.48 - 0.06*s], r_foot:[-0.86*s,-0.10, 0.26 - 0.04*s],
-      };
-    }
-    if (pose === "reach_high_left") {
-      // Explosive vertical jump with LEFT arm stretched straight overhead (~2.45m!)
-      return {
-        pelvis:[-0.08,0.02,1.28], spine:[-0.12,0.03,1.54], chest:[-0.16,0.04,1.78], neck:[-0.18,0.04,1.89], head:[-0.20,0.05,2.04],
-        l_shld:[-0.36,0.04,1.82], l_elbow:[-0.48,0.08,2.14], l_hand:[-0.56,0.12,2.46],
-        r_shld:[ 0.06,0.04,1.72], r_elbow:[ 0.24,0.12,1.50], r_hand:[ 0.30,0.22,1.34],
-        l_hip:[-0.18,0.00,1.24], l_knee:[-0.20,0.08,0.82], l_foot:[-0.22,0.02,0.38],
-        r_hip:[ 0.04,0.02,1.24], r_knee:[ 0.14,0.34,1.02], r_foot:[ 0.10,0.14,0.62],
-      };
-    }
-    if (pose === "slide_block" || pose === "cb_slide_save") {
-      // Full-commitment sliding tackle/block (lead leg extended low, trail leg tucked)
-      return {
-        pelvis:[0,-0.10,0.22], spine:[0,-0.32,0.38], chest:[0,-0.52,0.56], neck:[0,-0.60,0.66], head:[0,-0.66,0.80],
-        l_shld:[-0.22,-0.50,0.56], l_elbow:[-0.42,-0.44,0.36], l_hand:[-0.54,-0.32,0.14],
-        r_shld:[ 0.22,-0.50,0.56], r_elbow:[ 0.44,-0.30,0.62], r_hand:[ 0.56,-0.12,0.72],
-        l_hip:[-0.12,-0.08,0.20], l_knee:[-0.24,0.22,0.16], l_foot:[-0.16,-0.02,0.08],
-        r_hip:[ 0.12,-0.08,0.20], r_knee:[ 0.14,0.34,0.16], r_foot:[ 0.16,0.80,0.12],
-      };
-    }
-    if (pose === "dribble_trick") {
-      const tw = Math.sin(phase * Math.PI * 10) * 0.22;
-      return {
-        pelvis:[tw*0.4,0,0.82], spine:[tw*0.6,0.08,1.06], chest:[tw*0.8,0.16,1.28], neck:[tw*0.8,0.20,1.39], head:[tw*0.7,0.22,1.54],
-        l_shld:[-0.22+tw*0.8,0.16,1.26], l_elbow:[-0.44+tw,0.18,1.04], l_hand:[-0.56+tw,0.28,0.98],
-        r_shld:[ 0.22+tw*0.8,0.16,1.26], r_elbow:[ 0.44+tw,0.18,1.04], r_hand:[ 0.56+tw,0.28,0.98],
-        l_hip:[-0.13,0,0.80], l_knee:[-0.22,0.18,0.44], l_foot:[-0.28,0.04,0.05],
-        r_hip:[ 0.13,0,0.80], r_knee:[ 0.18,0.26,0.42], r_foot:[ 0.04+tw,0.32,0.10],
-      };
-    }
-    if (pose === "tumble") {
-      return {
-        pelvis:[0,0,0.24], spine:[0.22,-0.08,0.34], chest:[0.44,-0.12,0.48], neck:[0.52,-0.12,0.58], head:[0.60,-0.10,0.70],
-        l_shld:[0.38,-0.24,0.48], l_elbow:[0.42,-0.32,0.26], l_hand:[0.34,-0.16,0.08],
-        r_shld:[0.48, 0.02,0.48], r_elbow:[0.64, 0.18,0.34], r_hand:[0.72, 0.32,0.12],
-        l_hip:[-0.08,-0.04,0.22], l_knee:[-0.36,0.16,0.22], l_foot:[-0.64,0.08,0.08],
-        r_hip:[ 0.06, 0.06,0.22], r_knee:[-0.26,0.32,0.18], r_foot:[-0.52,0.22,0.08],
-      };
-    }
-    return base;
+    if (pose === "dive_right") return {
+      pelvis:[-0.10,0.02,0.72], neck:[0.54,0.09,0.89], head:[0.68,0.10,0.94],
+      l_shld:[0.40,0.08,1.03], l_elbow:[0.74,0.14,1.06], l_hand:[1.08,0.22,1.08],
+      r_shld:[0.40,0.08,0.67], r_elbow:[0.74,0.16,0.82], r_hand:[1.12,0.24,0.96],
+      l_hip:[-0.12,0.00,0.82], l_knee:[-0.50,0.08,0.66], l_foot:[-0.90,-0.02,0.42],
+      r_hip:[-0.12,0.00,0.62], r_knee:[-0.48,-0.04,0.42], r_foot:[-0.86,-0.10,0.22],
+    };
+    if (pose === "reach_high_left") return {
+      pelvis:[-0.08,0.02,1.28], neck:[-0.18,0.04,1.89], head:[-0.20,0.05,2.04],
+      l_shld:[-0.36,0.04,1.82], l_elbow:[-0.48,0.08,2.14], l_hand:[-0.56,0.12,2.46],
+      r_shld:[ 0.06,0.04,1.72], r_elbow:[ 0.24,0.12,1.50], r_hand:[ 0.30,0.22,1.34],
+      l_hip:[-0.18,0.00,1.24], l_knee:[-0.20,0.08,0.82], l_foot:[-0.22,0.02,0.38],
+      r_hip:[ 0.04,0.02,1.24], r_knee:[ 0.14,0.34,1.02], r_foot:[ 0.10,0.14,0.62],
+    };
+    if (pose === "kick_left") return {
+      pelvis:[0,0,0.93], neck:[0.15,-0.10,1.52], head:[0.16,-0.08,1.67],
+      l_shld:[-0.09,-0.11,1.40], l_elbow:[-0.26,-0.22,1.16], l_hand:[-0.34,-0.15,0.96],
+      r_shld:[ 0.34,-0.09,1.40], r_elbow:[ 0.54,0.12,1.26], r_hand:[ 0.64,0.34,1.24],
+      r_hip:[ 0.12,0,0.91], r_knee:[ 0.15,0.08,0.48], r_foot:[ 0.17,0.02,0.05],
+      l_hip:[-0.12,0.04,0.91], l_knee:[-0.14,0.46,0.68], l_foot:[-0.10,0.86,0.62],
+    };
+    return {
+      pelvis:[0,0,0.93], neck:[-0.14,-0.10,1.52], head:[-0.15,-0.08,1.67],
+      l_shld:[-0.34,-0.09,1.40], l_elbow:[-0.54,0.10,1.26], l_hand:[-0.64,0.34,1.22],
+      r_shld:[ 0.10,-0.11,1.40], r_elbow:[ 0.26,-0.22,1.16], r_hand:[ 0.34,-0.15,0.96],
+      l_hip:[-0.12,0,0.91], l_knee:[-0.14,0.08,0.48], l_foot:[-0.16,0.02,0.05],
+      r_hip:[ 0.12,0.04,0.91], r_knee:[ 0.14,0.44,0.68], r_foot:[ 0.12,0.82,0.58],
+    };
   }
 
-  function lerpPose(pA, pB, u) {
-    const out = {};
-    for (const k of JOINT_NAMES) {
-      const a = pA[k], b = pB[k];
-      out[k] = [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, a[2]+(b[2]-a[2])*u];
-    }
-    return out;
+  function runnerJoints(x, y, vx, vy, tSec) {
+    const spd = Math.hypot(vx, vy);
+    const face = spd > 0.35 ? Math.atan2(vx, vy) : (y > 2 ? Math.PI : 0);
+    const stride = Math.min(1.0, spd / 4.5);
+    const s = Math.sin(tSec * 9.5) * stride;
+    const liftL = Math.max(0, s) * 0.22, liftR = Math.max(0, -s) * 0.22;
+    const local = {
+      pelvis:[0,0,0.92], neck:[0,0.16*stride,1.48], head:[0,0.19*stride,1.63],
+      l_shld:[-0.21,0.14*stride,1.38], l_elbow:[-0.27,-s*0.24,1.14], l_hand:[-0.25,-s*0.36,1.02],
+      r_shld:[ 0.21,0.14*stride,1.38], r_elbow:[ 0.27, s*0.24,1.14], r_hand:[ 0.25, s*0.36,1.02],
+      l_hip:[-0.11,0,0.90], l_knee:[-0.13, s*0.32,0.48+liftL*0.5], l_foot:[-0.13, s*0.48,0.05+liftL],
+      r_hip:[ 0.11,0,0.90], r_knee:[ 0.13,-s*0.32,0.48+liftR*0.5], r_foot:[ 0.13,-s*0.48,0.05+liftR],
+    };
+    return rotateLocal(local, x, y, face);
   }
 
-  function toWorldJoints(localJ, wx, wy, face) {
+  function rotateLocal(localJ, wx, wy, face) {
     const cf = Math.cos(face), sf = Math.sin(face);
     const out = {};
-    for (const k of JOINT_NAMES) {
+    for (const k of Object.keys(localJ)) {
       const [lx, ly, lz] = localJ[k];
-      // Rotate local (x=right, y=forward) by yaw `face` around Z (face=0 -> +Y)
       out[k] = [wx + lx * cf + ly * sf, wy - lx * sf + ly * cf, lz];
     }
+    out.spine = [
+      0.5*(out.pelvis[0]+out.neck[0]),
+      0.5*(out.pelvis[1]+out.neck[1]),
+      0.5*(out.pelvis[2]+out.neck[2]),
+    ];
     return out;
-  }
-
-  function evalTrack(keys, t) {
-    if (!keys || !keys.length) return { x:0, y:2, face:0, pose:"idle_alert", phase:"", joints:poseJoints("idle_alert", t) };
-    if (t <= keys[0].t) return { ...keys[0], joints: poseJoints(keys[0].pose, t) };
-    const last = keys[keys.length - 1];
-    if (t >= last.t) return { ...last, joints: poseJoints(last.pose, t) };
-    let i = 0;
-    while (i < keys.length - 2 && keys[i + 1].t < t) i++;
-    const a = keys[i], b = keys[i + 1];
-    const span = Math.max(1e-4, b.t - a.t);
-    const u = Math.max(0, Math.min(1, (t - a.t) / span));
-    // Smoothstep for natural acceleration/deceleration
-    const us = u * u * (3 - 2 * u);
-    // Shortest-angle yaw interpolation
-    let df = b.face - a.face;
-    while (df > Math.PI) df -= Math.PI * 2;
-    while (df < -Math.PI) df += Math.PI * 2;
-    const jA = poseJoints(a.pose, t);
-    const jB = poseJoints(b.pose, t);
-    // Keep pose A until final 35% of segment so key action poses hold crisply, then blend
-    const blendU = u < 0.55 ? 0 : (u - 0.55) / 0.45;
-    return {
-      x: a.x + (b.x - a.x) * us,
-      y: a.y + (b.y - a.y) * us,
-      face: a.face + df * us,
-      pose: blendU > 0.5 ? b.pose : a.pose,
-      phase: a.phase || "",
-      joints: lerpPose(jA, jB, blendU),
-    };
-  }
-
-  function evalBall(keys, t) {
-    if (!keys || !keys.length) return [0, 10, 0.15];
-    if (t <= keys[0].t) return [keys[0].x, keys[0].y, keys[0].z];
-    const last = keys[keys.length - 1];
-    if (t >= last.t) return [last.x, last.y, last.z];
-    let i = 0;
-    while (i < keys.length - 2 && keys[i + 1].t < t) i++;
-    const a = keys[i], b = keys[i + 1];
-    const u = (t - a.t) / Math.max(1e-4, b.t - a.t);
-    // Parabolic arch boost for aerial balls
-    const midAir = Math.max(a.z, b.z) > 1.0 ? Math.sin(u * Math.PI) * 0.55 : 0;
-    return [a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, Math.max(0.12, a.z + (b.z - a.z) * u + midAir)];
   }
 
   function vecAngleDeg(a, b, c) {
@@ -525,9 +394,11 @@ const T3D = (() => {
     return Math.round(Math.acos(Math.max(-1, Math.min(1, dot / (m1 * m2)))) * 180 / Math.PI);
   }
 
-  let canvas, ctx, scene = null;
-  let yaw = 0.22, pitch = 0.30, dist = 10.5, followGK = true, camTx = 0, camTy = 7.5;
-  let tVal = 0.0, playing = true, speed = 0.5, lastTs = 0, dragging = false, lx = 0, ly = 0;
+  let canvas, ctx, mocap = null, coachingScene = null, clipDuration = 12.0;
+  let yaw = 0.0, pitch = 0.42, dist = 24.0, followGK = false, camTx = 0, camTy = 7.5;
+  let curTx = 0, curTy = 5, curTz = 1.0;
+  let tSec = 0.0, playing = true, speed = 0.5, syncVideo = true, lastTs = 0;
+  let dragging = false, lx = 0, ly = 0;
   let showGhost = true, showAngles = true;
 
   function init(canvasEl) {
@@ -546,7 +417,7 @@ const T3D = (() => {
     canvas.addEventListener("pointerup", () => dragging = false);
     canvas.addEventListener("wheel", e => {
       e.preventDefault();
-      dist = Math.max(5.5, Math.min(44, dist + e.deltaY * 0.018));
+      dist = Math.max(5.0, Math.min(44, dist + e.deltaY * 0.018));
     }, { passive: false });
     requestAnimationFrame(loop);
   }
@@ -557,43 +428,59 @@ const T3D = (() => {
     if (!followGK) { camTx = p.tx || 0; camTy = p.ty || 7.5; }
     document.querySelectorAll(".cam-btn").forEach(b => b.classList.toggle("active", b.dataset.cam === name));
   }
-
   function setSpeed(s) {
     speed = s;
     document.querySelectorAll(".spd-btn").forEach(b => b.classList.toggle("active", parseFloat(b.dataset.spd) === s));
   }
+  function setSync(v) { syncVideo = v; }
   function setGhost(v) { showGhost = v; }
   function setAngles(v) { showAngles = v; }
-  function togglePlay() { playing = !playing; if (playing && tVal >= 0.99) tVal = 0; updatePlayBtn(); }
-  function setTime(v) { tVal = Math.max(0, Math.min(1, v)); }
+  function togglePlay() {
+    if (syncVideo) {
+      const vid = document.getElementById("player");
+      if (vid) { if (vid.paused) vid.play().catch(()=>{}); else vid.pause(); }
+      return;
+    }
+    playing = !playing;
+    if (playing && tSec >= clipDuration - 0.1) tSec = 0;
+    updatePlayBtn();
+  }
+  function setSliderFrac(f) {
+    const nt = Math.max(0, Math.min(clipDuration, f * clipDuration));
+    tSec = nt;
+    if (syncVideo) {
+      const vid = document.getElementById("player");
+      if (vid && vid.readyState >= 1) vid.currentTime = nt;
+    }
+  }
   function updatePlayBtn() {
     const b = document.getElementById("t3dPlayBtn");
-    if (b) b.textContent = playing ? "⏸ Pause" : "▶ Play";
+    const vid = document.getElementById("player");
+    const isP = syncVideo ? (vid && !vid.paused) : playing;
+    if (b) b.textContent = isP ? "⏸ Pause" : "▶ Play";
   }
 
-  function loadScene(sc) {
-    scene = sc || null;
-    tVal = 0.0; playing = true; updatePlayBtn();
-    setPreset((sc && sc.camera) || "gk_closeup");
+  function loadClip(mcData, coachSc, durSec) {
+    mocap = mcData;
+    coachingScene = coachSc || null;
+    clipDuration = (mcData && mcData.frames && mcData.frames.length)
+      ? Math.max(durSec || 10, mcData.frames[mcData.frames.length - 1].t)
+      : (durSec || 12);
+    tSec = 0.0;
+    setPreset((coachSc && coachSc.camera) || "behind");
   }
-
-  let curTx = 0, curTy = 5, curTz = 1.0;
 
   function proj(x, y, z, W, H) {
     const cx = curTx + Math.sin(yaw) * Math.cos(pitch) * dist;
     const cy = curTy - Math.cos(yaw) * Math.cos(pitch) * dist;
     const cz = curTz + Math.sin(pitch) * dist;
-
     let fx = curTx - cx, fy = curTy - cy, fz = curTz - cz;
     const fl = Math.hypot(fx, fy, fz) || 1;
     fx /= fl; fy /= fl; fz /= fl;
-
     let rx = fy, ry = -fx;
     const rl = Math.hypot(rx, ry) || 1;
     rx /= rl; ry /= rl;
-
     const ux = ry * fz, uy = -rx * fz, uz = rx * fy - ry * fx;
-
     const dx = x - cx, dy = y - cy, dz = z - cz;
     const px = dx * rx + dy * ry;
     const py = dx * ux + dy * uy + dz * uz;
@@ -623,67 +510,59 @@ const T3D = (() => {
   }
 
   function drawSkeleton3D(wJoints, style, label, W, H) {
-    // Ground shadow directly under pelvis
     const pel = wJoints.pelvis;
     const shP = proj(pel[0], pel[1], 0.02, W, H);
     if (shP) {
-      ctx.fillStyle = style.isGhost ? "rgba(250,204,21,0.18)" : "rgba(0,0,0,0.42)";
-      ctx.beginPath(); ctx.ellipse(shP.x, shP.y, Math.max(4, 0.52 * shP.s), Math.max(2, 0.22 * shP.s), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = style.isGhost ? "rgba(250,204,21,0.16)" : "rgba(0,0,0,0.42)";
+      ctx.beginPath(); ctx.ellipse(shP.x, shP.y, Math.max(4, 0.50*shP.s), Math.max(2, 0.21*shP.s), 0, 0, Math.PI*2); ctx.fill();
     }
-
-    // Center-of-Mass plumb line for GK biomech analysis
     if (style.isGK && showAngles && !style.isGhost) {
       drawLine3D(pel, [pel[0], pel[1], 0.03], W, H, "rgba(250,204,21,0.7)", 1.5, [3, 3]);
     }
-
-    // Depth-sort all 16 anatomical bones back-to-front
     const boneList = BONES.map(([j1, j2, side]) => {
       const a = wJoints[j1], b = wJoints[j2];
+      if (!a || !b) return null;
       const pa = proj(a[0], a[1], a[2], W, H), pb = proj(b[0], b[1], b[2], W, H);
       if (!pa || !pb) return null;
-      return { j1, j2, side, pa, pb, d: 0.5 * (pa.d + pb.d) };
+      return { j1, j2, side, pa, pb, d: 0.5*(pa.d+pb.d) };
     }).filter(Boolean);
     boneList.sort((a, b) => b.d - a.d);
 
     ctx.save();
-    if (style.isGhost) ctx.globalAlpha = 0.55;
+    if (style.isGhost) ctx.globalAlpha = 0.50;
     for (const b of boneList) {
       let col = style.torso;
       if (b.side === "left") col = style.left;
       if (b.side === "right") col = style.right;
-      const thick = (b.side === "torso" ? 0.14 : 0.10) * b.pa.s;
+      const thick = (b.side === "torso" ? 0.13 : 0.095) * b.pa.s;
       ctx.strokeStyle = col;
       ctx.lineWidth = Math.max(2.0, Math.min(11, thick));
       ctx.lineCap = "round";
       if (style.isGhost) ctx.setLineDash([4, 3]); else ctx.setLineDash([]);
       ctx.beginPath(); ctx.moveTo(b.pa.x, b.pa.y); ctx.lineTo(b.pb.x, b.pb.y); ctx.stroke();
     }
-
-    // Draw joint nodes (spherical biomechanical markers)
-    for (const k of JOINT_NAMES) {
+    for (const k of Object.keys(wJoints)) {
       const p = proj(wJoints[k][0], wJoints[k][1], wJoints[k][2], W, H);
       if (!p) continue;
       if (k === "head") {
-        const r = Math.max(4, 0.13 * p.s);
+        const r = Math.max(4, 0.125 * p.s);
         ctx.fillStyle = style.isGhost ? "#fde047" : "#f8fafc";
-        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
         ctx.strokeStyle = style.torso; ctx.lineWidth = 1.6; ctx.stroke();
       } else if ((k === "l_hand" || k === "r_hand") && style.isGK) {
         const r = Math.max(3.5, 0.105 * p.s);
         ctx.fillStyle = style.isGhost ? "#fde047" : "#ef4444";
-        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
         ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
       } else {
-        const r = Math.max(1.8, 0.055 * p.s);
-        ctx.fillStyle = style.isGhost ? "#fde047" : "#ffffff";
-        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        const r = Math.max(1.8, 0.05 * p.s);
+        ctx.fillStyle = style.isGhost ? "#fde047" : "#fff";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI*2); ctx.fill();
       }
     }
-
-    // Biomechanical knee-angle label on GK skeleton when zoomed in
-    if (style.isGK && showAngles && !style.isGhost) {
+    if (style.isGK && showAngles && !style.isGhost && wJoints.r_hip && wJoints.r_knee && wJoints.r_foot) {
       const kp = proj(wJoints.r_knee[0], wJoints.r_knee[1], wJoints.r_knee[2], W, H);
-      if (kp && kp.s > 28) {
+      if (kp && kp.s > 24) {
         const ang = vecAngleDeg(wJoints.r_hip, wJoints.r_knee, wJoints.r_foot);
         ctx.font = "700 10px ui-monospace, monospace";
         ctx.fillStyle = "#fde047";
@@ -692,19 +571,77 @@ const T3D = (() => {
     }
     ctx.restore();
 
-    // Floating label above head
-    if (label) {
+    if (label && wJoints.head) {
       const hp = proj(wJoints.head[0], wJoints.head[1], wJoints.head[2] + 0.25, W, H);
       if (hp) {
         ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
         const tw = ctx.measureText(label).width;
-        const lx = hp.x - tw / 2 - 5, ly = hp.y - 16;
+        const lx = hp.x - tw/2 - 5, ly = hp.y - 16;
         ctx.fillStyle = style.tagBg;
         ctx.beginPath(); ctx.roundRect(lx, ly, tw + 10, 16, 5); ctx.fill();
         ctx.fillStyle = style.tagFg;
         ctx.fillText(label, lx + 5, ly + 11.5);
       }
     }
+  }
+
+  function sampleMocap(t) {
+    if (!mocap || !mocap.frames || !mocap.frames.length) return null;
+    const frs = mocap.frames;
+    const fps = mocap.fps || 8;
+    const fExact = Math.max(0, Math.min(frs.length - 1.0001, t * fps));
+    const i0 = Math.floor(fExact);
+    const i1 = Math.min(frs.length - 1, i0 + 1);
+    const u = fExact - i0;
+    const A = frs[i0], B = frs[i1];
+
+    const gx = A.g[0] + (B.g[0] - A.g[0]) * u;
+    const gy = A.g[1] + (B.g[1] - A.g[1]) * u;
+    const order = mocap.joints_order;
+    const wj = {};
+    for (let k = 0; k < order.length; k++) {
+      const dx = A.j[k*3]   + (B.j[k*3]   - A.j[k*3])   * u;
+      const dy = A.j[k*3+1] + (B.j[k*3+1] - A.j[k*3+1]) * u;
+      const dz = A.j[k*3+2] + (B.j[k*3+2] - A.j[k*3+2]) * u;
+      wj[order[k]] = [gx + dx, gy + dy, dz];
+    }
+    wj.spine = [
+      0.5*(wj.pelvis[0]+wj.neck[0]),
+      0.5*(wj.pelvis[1]+wj.neck[1]),
+      0.5*(wj.pelvis[2]+wj.neck[2]),
+    ];
+
+    // Interpolate real tracked players by persistent track ID + compute real velocity (vx, vy)
+    const mapB = {};
+    B.p.forEach(p => mapB[p[0]] = p);
+    const prevF = frs[Math.max(0, i0 - 1)];
+    const mapP = {};
+    prevF.p.forEach(p => mapP[p[0]] = p);
+
+    const players = A.p.map(pa => {
+      const id = pa[0], team = pa[1];
+      const pb = mapB[id] || pa;
+      const pp = mapP[id] || pa;
+      const px = pa[2] + (pb[2] - pa[2]) * u;
+      const py = pa[3] + (pb[3] - pa[3]) * u;
+      const vx = (pb[2] - pp[2]) * (fps * 0.5);
+      const vy = (pb[3] - pp[3]) * (fps * 0.5);
+      return { id, team, x: px, y: py, vx, vy };
+    });
+
+    // Real tracked ball (interpolated only when both adjacent frames have a real ball detection!)
+    let ball = null;
+    if (A.b && B.b && Math.hypot(B.b[0]-A.b[0], B.b[1]-A.b[1]) < 9.0) {
+      ball = [
+        A.b[0] + (B.b[0] - A.b[0]) * u,
+        A.b[1] + (B.b[1] - A.b[1]) * u,
+        A.b[2] + (B.b[2] - A.b[2]) * u,
+      ];
+    } else if (A.b) {
+      ball = A.b;
+    }
+
+    return { i0, gx, gy, gkJoints: wj, players, ball };
   }
 
   function render() {
@@ -714,32 +651,30 @@ const T3D = (() => {
     bg.addColorStop(0, "#081224"); bg.addColorStop(0.5, "#0e1d34"); bg.addColorStop(1, "#060e1c");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-    // Evaluate GK first so GK Close-Up / Side Biomech camera smoothly tracks the keeper!
-    const gkSt = scene ? evalTrack(scene.gk_keys, tVal) : { x:0, y:2, face:0, pose:"set_stance", phase:"", joints:poseJoints("set_stance", 0) };
-    const tgtX = followGK ? gkSt.x : camTx;
-    const tgtY = followGK ? gkSt.y : camTy;
-    const tgtZ = followGK ? 1.05 : 0.9;
-    curTx += (tgtX - curTx) * 0.14;
-    curTy += (tgtY - curTy) * 0.14;
-    curTz += (tgtZ - curTz) * 0.14;
+    const samp = sampleMocap(tSec);
+    const gx = samp ? samp.gx : 0, gy = samp ? samp.gy : 2.5;
+    const tgtX = followGK ? gx : camTx;
+    const tgtY = followGK ? gy : camTy;
+    const tgtZ = followGK ? 1.0 : 0.9;
+    curTx += (tgtX - curTx) * 0.16;
+    curTy += (tgtY - curTy) * 0.16;
+    curTz += (tgtZ - curTz) * 0.16;
 
-    // 3D Turf Pitch with subtle stripes
-    for (let y = -4; y < 34; y += 4) {
+    // 3D Turf Pitch
+    for (let y = -4; y < 32; y += 4) {
       const col = ((y + 4) / 4) % 2 === 0 ? "#134e2a" : "#165c32";
       drawPoly3D([[-22, y, 0], [22, y, 0], [22, y + 4, 0], [-22, y + 4, 0]], W, H, col);
     }
-
-    // Pitch lines (FIFA exact meters)
     const lc = "rgba(255,255,255,0.68)";
-    drawLine3D([-22, 0, 0.02], [22, 0, 0.02], W, H, lc, 2);
-    drawLine3D([-9.16, 0, 0.02], [-9.16, 5.5, 0.02], W, H, lc, 1.5);
-    drawLine3D([ 9.16, 0, 0.02], [ 9.16, 5.5, 0.02], W, H, lc, 1.5);
-    drawLine3D([-9.16, 5.5, 0.02], [9.16, 5.5, 0.02], W, H, lc, 1.5);
-    drawLine3D([-20.16, 0, 0.02], [-20.16, 16.5, 0.02], W, H, lc, 1.6);
-    drawLine3D([ 20.16, 0, 0.02], [ 20.16, 16.5, 0.02], W, H, lc, 1.6);
-    drawLine3D([-20.16, 16.5, 0.02], [20.16, 16.5, 0.02], W, H, lc, 1.6);
+    drawLine3D([-22,0,0.02],[22,0,0.02], W, H, lc, 2);
+    drawLine3D([-9.16,0,0.02],[-9.16,5.5,0.02], W, H, lc, 1.5);
+    drawLine3D([ 9.16,0,0.02],[ 9.16,5.5,0.02], W, H, lc, 1.5);
+    drawLine3D([-9.16,5.5,0.02],[9.16,5.5,0.02], W, H, lc, 1.5);
+    drawLine3D([-20.16,0,0.02],[-20.16,16.5,0.02], W, H, lc, 1.6);
+    drawLine3D([ 20.16,0,0.02],[ 20.16,16.5,0.02], W, H, lc, 1.6);
+    drawLine3D([-20.16,16.5,0.02],[20.16,16.5,0.02], W, H, lc, 1.6);
     const pSpot = proj(0, 11, 0.03, W, H);
-    if (pSpot) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pSpot.x, pSpot.y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    if (pSpot) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pSpot.x, pSpot.y, 2.5, 0, Math.PI*2); ctx.fill(); }
 
     // 3D Goalposts & Net Mesh (7.32m x 2.44m x 2.2m)
     const gw = 3.66, gh = 2.44, gd = -2.2;
@@ -761,153 +696,144 @@ const T3D = (() => {
     drawLine3D([ gw,gd,0],[ gw,gd,gh*0.85], W, H, "#cbd5e1", 1.8);
     drawLine3D([-gw,gd,gh*0.85],[gw,gd,gh*0.85], W, H, "#cbd5e1", 1.8);
 
-    if (!scene) return;
+    if (!samp) return;
 
-    const ball = evalBall(scene.ball_keys, tVal);
+    // Draw real tracked GK ground trail (full clip path in subtle cyan + past path brighter!)
+    const frs = mocap.frames;
+    for (let k = 0; k < frs.length - 1; k++) {
+      const col = k <= samp.i0 ? "rgba(56,189,248,0.78)" : "rgba(56,189,248,0.18)";
+      drawLine3D([frs[k].g[0], frs[k].g[1], 0.04], [frs[k+1].g[0], frs[k+1].g[1], 0.04], W, H, col, k <= samp.i0 ? 2.2 : 1.2);
+    }
+
+    // Draw fading recent 2.5-second REAL tracked ball trail!
+    const bStart = Math.max(0, samp.i0 - 20);
+    for (let k = bStart; k < samp.i0; k++) {
+      const b1 = frs[k].b, b2 = frs[k+1].b;
+      if (b1 && b2 && Math.hypot(b2[0]-b1[0], b2[1]-b1[1]) < 9.0) {
+        const alpha = 0.25 + 0.70 * ((k - bStart) / Math.max(1, samp.i0 - bStart));
+        drawLine3D(b1, b2, W, H, `rgba(250,204,21,${alpha.toFixed(2)})`, 2.4);
+      }
+    }
+
+    // Dynamic Shot-Angle Cone from real tracked ball (or nearest attacker) to goalposts + GK coverage wedge!
     let covPct = 0;
+    const coneSrc = (samp.ball && samp.ball[1] > 1.8 && samp.ball[1] < 22)
+      ? [samp.ball[0], samp.ball[1]]
+      : (() => {
+          const atts = samp.players.filter(p => p.team === 1 && p.y > 1.8);
+          if (!atts.length) return null;
+          atts.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+          return [atts[0].x, atts[0].y];
+        })();
 
-    // 3D Shot-Angle Cone + GK Coverage Wedge
-    if (scene.shot_cone && scene.attackers && scene.attackers.length) {
-      const sh = evalTrack(scene.attackers[0].keys, tVal);
-      if (sh.y > 1.5) {
-        drawPoly3D([[sh.x, sh.y, 0.04], [-gw, 0, 0.04], [gw, 0, 0.04]], W, H, "rgba(239,68,68,0.14)", "rgba(248,113,113,0.45)", 1.2);
-        const reach = 1.45;
-        const dGK = Math.max(0.8, Math.hypot(sh.x - gkSt.x, sh.y - gkSt.y));
-        const perpX = -(sh.y - gkSt.y) / dGK, perpY = (sh.x - gkSt.x) / dGK;
-        const projX = (px, py) => {
-          const dy = sh.y - py;
-          if (Math.abs(dy) < 0.2) return px;
-          return Math.max(-gw, Math.min(gw, sh.x + (px - sh.x) * (sh.y / dy)));
-        };
-        const gx1 = projX(gkSt.x + perpX * reach, gkSt.y + perpY * reach);
-        const gx2 = projX(gkSt.x - perpX * reach, gkSt.y - perpY * reach);
-        covPct = Math.round(Math.abs(gx2 - gx1) / (2 * gw) * 100);
-        drawPoly3D([[gkSt.x, gkSt.y, 0.06], [gx1, 0, 0.06], [gx2, 0, 0.06]], W, H, "rgba(34,197,94,0.26)", "rgba(74,222,128,0.65)", 1.2);
-      }
+    if (coachingScene && coachingScene.shot_cone && coneSrc) {
+      const [sx, sy] = coneSrc;
+      drawPoly3D([[sx, sy, 0.04], [-gw, 0, 0.04], [gw, 0, 0.04]], W, H, "rgba(239,68,68,0.12)", "rgba(248,113,113,0.40)", 1.1);
+      const reach = 1.45;
+      const dGK = Math.max(0.8, Math.hypot(sx - gx, sy - gy));
+      const perpX = -(sy - gy) / dGK, perpY = (sx - gx) / dGK;
+      const projX = (px, py) => {
+        const dy = sy - py;
+        if (Math.abs(dy) < 0.2) return px;
+        return Math.max(-gw, Math.min(gw, sx + (px - sx) * (sy / dy)));
+      };
+      const gx1 = projX(gx + perpX * reach, gy + perpY * reach);
+      const gx2 = projX(gx - perpX * reach, gy - perpY * reach);
+      covPct = Math.round(Math.abs(gx2 - gx1) / (2 * gw) * 100);
+      drawPoly3D([[gx, gy, 0.06], [gx1, 0, 0.06], [gx2, 0, 0.06]], W, H, "rgba(34,197,94,0.24)", "rgba(74,222,128,0.62)", 1.1);
     }
 
-    // Pulsing Danger Arrow (e.g. cut-back lane to unmarked striker #38 or open goal shot!)
-    if (scene.danger_arrow && tVal >= scene.danger_arrow.t_min && tVal <= scene.danger_arrow.t_max) {
-      const da = scene.danger_arrow;
-      drawLine3D([da.from[0], da.from[1], 0.12], [da.to[0], da.to[1], 0.12], W, H, "rgba(239,68,68,0.92)", 3.2, [8, 5]);
-      const mp = proj(0.5*(da.from[0]+da.to[0]), 0.5*(da.from[1]+da.to[1]), 0.35, W, H);
-      if (mp) {
-        ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-        const tw = ctx.measureText(da.label).width;
-        ctx.fillStyle = "rgba(220,38,38,0.92)";
-        ctx.beginPath(); ctx.roundRect(mp.x - tw/2 - 6, mp.y - 11, tw + 12, 18, 5); ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.fillText(da.label, mp.x - tw/2, mp.y + 1.5);
-      }
-    }
-
-    // Movement trails + Golden 3D Ball Flight Arc
-    const drawTrail = (keys, col) => {
-      for (let i = 0; i < keys.length - 1; i++) {
-        drawLine3D([keys[i].x, keys[i].y, 0.04], [keys[i+1].x, keys[i+1].y, 0.04], W, H, col, 1.8, [5, 4]);
-      }
-    };
-    drawTrail(scene.gk_keys, "rgba(56,189,248,0.65)");
-    (scene.attackers || []).forEach(a => drawTrail(a.keys, "rgba(248,113,113,0.45)"));
-    (scene.defenders || []).forEach(df => drawTrail(df.keys, "rgba(226,232,240,0.35)"));
-    for (let s = 0; s < 32; s++) {
-      drawLine3D(evalBall(scene.ball_keys, s/32), evalBall(scene.ball_keys, (s+1)/32), W, H, "rgba(250,204,21,0.72)", 2.0);
-    }
-
-    // Collect & depth-sort all articulated 3D skeletons + Ideal Ghost + Ball
+    // Depth-sort all REAL 3D entities (Vision GK Skeleton + Real Tracked Attackers/Defenders + Real Ball + Optional Ghost)
     const ents = [];
     const pushEnt = (x, y, z, fn) => { const p = proj(x, y, z, W, H); if (p) ents.push({ d: p.d, fn }); };
 
-    const gkWorld = toWorldJoints(gkSt.joints, gkSt.x, gkSt.y, gkSt.face);
-    pushEnt(gkSt.x, gkSt.y, 0.9, () => drawSkeleton3D(gkWorld, {
+    // 1. REAL APPLE VISION 15-JOINT GK SKELETON!
+    pushEnt(gx, gy, 0.9, () => drawSkeleton3D(samp.gkJoints, {
       torso: "#38bdf8", left: "#34d399", right: "#60a5fa",
       isGK: true, isGhost: false, tagBg: "rgba(34,197,94,0.92)", tagFg: "#052e16"
-    }, "GK (You)", W, H));
+    }, "GK (Vision 3D)", W, H));
 
-    // Ideal Coach Ghost Skeleton!
+    // 2. Optional Ideal Coach Ghost Skeleton for direct comparison!
     let ghostNote = "";
-    if (showGhost && scene.ghost && tVal >= scene.ghost.t_min && tVal <= scene.ghost.t_max) {
-      const g = scene.ghost;
+    const frac = clipDuration > 0 ? (tSec / clipDuration) : 0;
+    if (showGhost && coachingScene && coachingScene.ghost && frac >= coachingScene.ghost.t_min && frac <= coachingScene.ghost.t_max) {
+      const g = coachingScene.ghost;
       ghostNote = g.note || "";
-      const gWorld = toWorldJoints(poseJoints(g.pose, tVal), g.x, g.y, g.face);
+      const gWorld = rotateLocal(ghostPose(g.pose, tSec), g.x, g.y, g.face);
       pushEnt(g.x, g.y, 0.9, () => drawSkeleton3D(gWorld, {
         torso: "#fde047", left: "#fde047", right: "#f59e0b",
         isGK: true, isGhost: true, tagBg: "rgba(234,179,8,0.92)", tagFg: "#422006"
-      }, "★ Ideal Coach Pose", W, H));
+      }, "★ Ideal Coach", W, H));
     }
 
-    (scene.attackers || []).forEach(a => {
-      const st = evalTrack(a.keys, tVal);
-      const wj = toWorldJoints(st.joints, st.x, st.y, st.face);
-      const isAlert = a.label.includes("UNMARKED") || a.label.includes("Shooter");
-      pushEnt(st.x, st.y, 0.9, () => drawSkeleton3D(wj, {
+    // 3. REAL TRACKED ATTACKERS & DEFENDERS from the video!
+    samp.players.forEach(pl => {
+      const wj = runnerJoints(pl.x, pl.y, pl.vx, pl.vy, tSec);
+      const isAtt = pl.team === 1;
+      pushEnt(pl.x, pl.y, 0.9, () => drawSkeleton3D(wj, isAtt ? {
         torso: "#ef4444", left: "#fca5a5", right: "#f87171",
-        isGK: false, isGhost: false,
-        tagBg: isAlert ? "rgba(220,38,38,0.92)" : "rgba(15,23,42,0.85)", tagFg: "#fff"
-      }, a.label, W, H));
-    });
-
-    (scene.defenders || []).forEach(df => {
-      const st = evalTrack(df.keys, tVal);
-      const wj = toWorldJoints(st.joints, st.x, st.y, st.face);
-      const isHero = df.label.includes("HERO");
-      pushEnt(st.x, st.y, 0.9, () => drawSkeleton3D(wj, {
+        isGK: false, isGhost: false, tagBg: "rgba(220,38,38,0.88)", tagFg: "#fff"
+      } : {
         torso: "#e2e8f0", left: "#cbd5e1", right: "#94a3b8",
-        isGK: false, isGhost: false,
-        tagBg: isHero ? "rgba(56,189,248,0.95)" : "rgba(30,41,59,0.86)",
-        tagFg: isHero ? "#082f49" : "#f8fafc"
-      }, df.label, W, H));
+        isGK: false, isGhost: false, tagBg: "rgba(30,41,59,0.85)", tagFg: "#f8fafc"
+      }, isAtt ? "ATT" : "DEF", W, H));
     });
 
-    // 3D Ball with ground shadow + vertical height drop-line
-    pushEnt(ball[0], ball[1], ball[2], () => {
-      const bs = proj(ball[0], ball[1], 0.03, W, H), bp = proj(ball[0], ball[1], ball[2], W, H);
-      if (bs) {
-        ctx.fillStyle = "rgba(0,0,0,0.45)";
-        ctx.beginPath(); ctx.ellipse(bs.x, bs.y, Math.max(2.5, 0.20*bs.s), Math.max(1.5, 0.09*bs.s), 0, 0, Math.PI*2); ctx.fill();
-      }
-      if (bp) {
-        if (ball[2] > 0.3 && bs) {
-          ctx.strokeStyle = "rgba(250,204,21,0.45)"; ctx.lineWidth = 1;
-          ctx.beginPath(); ctx.moveTo(bs.x, bs.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
+    // 4. REAL VIDEO-TRACKED BALL!
+    if (samp.ball) {
+      const [bx, by, bz] = samp.ball;
+      pushEnt(bx, by, bz, () => {
+        const bs = proj(bx, by, 0.03, W, H), bp = proj(bx, by, bz, W, H);
+        if (bs) {
+          ctx.fillStyle = "rgba(0,0,0,0.48)";
+          ctx.beginPath(); ctx.ellipse(bs.x, bs.y, Math.max(3, 0.22*bs.s), Math.max(1.5, 0.1*bs.s), 0, 0, Math.PI*2); ctx.fill();
         }
-        const br = Math.max(4.5, 0.16 * bp.s);
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath(); ctx.arc(bp.x, bp.y, br, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5; ctx.stroke();
-      }
-    });
+        if (bp) {
+          if (bz > 0.35 && bs) {
+            ctx.strokeStyle = "rgba(250,204,21,0.5)"; ctx.lineWidth = 1.2;
+            ctx.beginPath(); ctx.moveTo(bs.x, bs.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
+          }
+          const br = Math.max(5.0, 0.18 * bp.s);
+          ctx.fillStyle = "#fef08a";
+          ctx.beginPath(); ctx.arc(bp.x, bp.y, br, 0, Math.PI*2); ctx.fill();
+          ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6; ctx.stroke();
+        }
+      });
+    }
 
     ents.sort((a, b) => b.d - a.d);
     ents.forEach(e => e.fn());
 
-    // Live Biomechanical Telemetry Calculation & HUD Update
-    const kneeDeg = vecAngleDeg(gkWorld.r_hip, gkWorld.r_knee, gkWorld.r_foot);
-    const torsoDx = gkWorld.chest[0] - gkWorld.pelvis[0];
-    const torsoDy = gkWorld.chest[1] - gkWorld.pelvis[1];
-    const torsoDz = gkWorld.chest[2] - gkWorld.pelvis[2];
-    const torsoLean = Math.round(Math.atan2(Math.hypot(torsoDx, torsoDy), Math.max(0.05, torsoDz)) * 180 / Math.PI);
+    // Live Real Biomechanical Telemetry from Apple Vision Joints!
+    const wj = samp.gkJoints;
+    const kneeDeg = vecAngleDeg(wj.r_hip, wj.r_knee, wj.r_foot);
+    const torsoDx = wj.neck[0] - wj.pelvis[0];
+    const torsoDz = wj.neck[2] - wj.pelvis[2];
+    const bodyTilt = Math.round(Math.atan2(Math.abs(torsoDx), Math.max(0.05, torsoDz)) * 180 / Math.PI);
+    const maxHandZ = Math.max(wj.l_hand[2], wj.r_hand[2]);
+    const nAtt = samp.players.filter(p => p.team === 1).length;
+    const nDef = samp.players.filter(p => p.team === 2).length;
 
     const hudEl = document.getElementById("bioHud");
     if (hudEl) {
       hudEl.innerHTML = `
-        <span><strong>Phase:</strong> ${gkSt.phase || gkSt.pose}</span>
-        <span><strong>Off Line:</strong> ${gkSt.y.toFixed(1)}m</span>
-        <span><strong>Knee Angle:</strong> ${kneeDeg}°</span>
-        <span><strong>Torso Tilt:</strong> ${torsoLean}°</span>
-        <span><strong>CoM Height:</strong> ${gkWorld.pelvis[2].toFixed(2)}m</span>
-        ${scene.shot_cone ? `<span><strong>Goal Cov:</strong> ${covPct}%</span>` : ""}
+        <span style="color:#4ade80;"><strong>🎥 VIDEO-TRACKED</strong> (${tSec.toFixed(1)}s)</span>
+        <span><strong>Off Line:</strong> ${gy.toFixed(1)}m</span>
+        <span><strong>Knee:</strong> ${kneeDeg}°</span>
+        <span><strong>Body Tilt:</strong> ${bodyTilt}°</span>
+        <span><strong>Hand Reach:</strong> ${maxHandZ.toFixed(2)}m</span>
+        <span><strong>Tracked:</strong> ${nAtt} ATT / ${nDef} DEF</span>
+        ${covPct ? `<span><strong>Goal Cov:</strong> ${covPct}%</span>` : ""}
       `;
     }
 
-    // Top-left drag hint
-    ctx.fillStyle = "rgba(15,23,42,0.74)";
-    ctx.beginPath(); ctx.roundRect(10, 10, 212, 22, 6); ctx.fill();
-    ctx.fillStyle = "#cbd5e1"; ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("Drag to Orbit 3D • Scroll to Zoom", 18, 24.5);
+    // Top-left badge
+    ctx.fillStyle = "rgba(15,23,42,0.78)";
+    ctx.beginPath(); ctx.roundRect(10, 10, 275, 22, 6); ctx.fill();
+    ctx.fillStyle = "#86efac"; ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("LIVE VIDEO MOCAP • Drag Orbit • Scroll Zoom", 18, 24.5);
 
-    // Bottom banner: Ghost cue if active, else Key Moment
-    const banner = ghostNote ? ("★ " + ghostNote) : (scene.key_moment || "");
+    const banner = ghostNote ? ("★ " + ghostNote) : (coachingScene && coachingScene.key_moment ? coachingScene.key_moment : "");
     if (banner) {
       ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
       const kw = Math.min(W - 36, ctx.measureText(banner).width);
@@ -921,27 +847,37 @@ const T3D = (() => {
   function loop(ts) {
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
-    if (playing && scene) {
-      tVal += dt * 0.24 * speed;
-      if (tVal > 1.0) tVal = 0.0;
-      const sl = document.getElementById("t3dSlider");
-      if (sl) sl.value = Math.round(tVal * 100);
+    const vid = document.getElementById("player");
+    if (syncVideo && vid && vid.readyState >= 1) {
+      tSec = vid.currentTime || 0;
+    } else if (playing && mocap) {
+      tSec += dt * speed;
+      if (tSec > clipDuration) tSec = 0;
     }
+    const sl = document.getElementById("t3dSlider");
+    if (sl && clipDuration > 0) sl.value = Math.round((tSec / clipDuration) * 1000);
+    updatePlayBtn();
     render();
     requestAnimationFrame(loop);
   }
 
-  return { init, loadScene, setPreset, setSpeed, setGhost, setAngles, togglePlay, setTime };
+  return { init, loadClip, setPreset, setSpeed, setSync, setGhost, setAngles, togglePlay, setSliderFrac };
 })();
 
+const MOCAP_CACHE = {};
+function fetchMocap(h, cb) {
+  const key = String(h.id);
+  if (MOCAP_CACHE[key]) return cb(MOCAP_CACHE[key]);
+  const url = h.mocap && h.mocap.mocap_url ? `gk/${encodeURIComponent(DATA.id)}/${h.mocap.mocap_url}` : null;
+  if (!url) return cb(null);
+  fetch(url).then(r => r.json()).then(m => { MOCAP_CACHE[key] = m; cb(m); }).catch(() => cb(null));
+}
 
 let DATA = null;
 let filtered = [];
 let currentIdx = -1;
 let activeFilter = "all";
-function clipUrl(h) {
-  return (DATA.video_base_url || "") + encodeURIComponent(h.filename);
-}
+function clipUrl(h) { return (DATA.video_base_url || "") + encodeURIComponent(h.filename); }
 
 const TYPE_META = {
   save: { label: "Save", color: "#22c55e" },
@@ -1024,9 +960,7 @@ function renderChart(d) {
     const x = padL + i * bw + 3;
     const y = padT + plotH - bh;
     out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, bw - 6).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="rgba(56,189,248,0.22)" stroke="rgba(56,189,248,0.4)" stroke-width="1"><title>${b.label}: pressure ${b.pct}%</title></rect>`;
-    if (i % 2 === 0) {
-      out += `<text x="${(x + (bw-6)/2).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${b.label}</text>`;
-    }
+    if (i % 2 === 0) out += `<text x="${(x + (bw-6)/2).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${b.label}</text>`;
   });
   const tot = d.duration_sec || 5460;
   d.highlights.forEach(h => {
@@ -1106,9 +1040,13 @@ function renderCoaching(h) {
   const pill = document.getElementById("cRating");
   pill.className = "rating-pill " + ratingClass(h.rating);
   pill.textContent = `${h.rating || "Reviewed"} • ${h.rating_score || "–"}/10`;
+  const m = h.mocap || {};
+  const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
+  document.getElementById("mocapMeta").textContent =
+    `🎥 Real Video MoCap: Apple Vision GK skeleton (${m.vision_frames || 0}/${m.total_frames || 0} frames, ${pct}%) + C multi-player & ball tracker @ 8fps`;
   document.getElementById("cGood").innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
   document.getElementById("cImp").innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
-  T3D.loadScene(c.scene3d || null);
+  fetchMocap(h, mc => T3D.loadClip(mc, c.scene3d || null, h.duration));
 }
 
 function playById(id, autoplay) {
@@ -1134,9 +1072,7 @@ function step(delta) {
   let fi = filtered.findIndex(h => h.id === curId);
   if (fi < 0) fi = 0;
   const nextFi = fi + delta;
-  if (nextFi >= 0 && nextFi < filtered.length) {
-    playById(filtered[nextFi].id, true);
-  }
+  if (nextFi >= 0 && nextFi < filtered.length) playById(filtered[nextFi].id, true);
 }
 
 function updateNav() {
