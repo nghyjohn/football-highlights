@@ -349,9 +349,9 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_01.json",
-        "vision_frames": 83,
+        "vision_frames": 0,
         "total_frames": 104,
-        "ball_frames": 61
+        "ball_frames": 55
       }
     },
     {
@@ -527,7 +527,7 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_02.json",
-        "vision_frames": 22,
+        "vision_frames": 7,
         "total_frames": 88,
         "ball_frames": 47
       }
@@ -799,7 +799,7 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_03.json",
-        "vision_frames": 108,
+        "vision_frames": 107,
         "total_frames": 136,
         "ball_frames": 107
       }
@@ -996,9 +996,9 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_04.json",
-        "vision_frames": 112,
+        "vision_frames": 66,
         "total_frames": 112,
-        "ball_frames": 75
+        "ball_frames": 74
       }
     },
     {
@@ -1199,9 +1199,9 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_05.json",
-        "vision_frames": 149,
+        "vision_frames": 3,
         "total_frames": 152,
-        "ball_frames": 125
+        "ball_frames": 115
       }
     },
     {
@@ -1369,7 +1369,7 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_06.json",
-        "vision_frames": 57,
+        "vision_frames": 33,
         "total_frames": 96,
         "ball_frames": 57
       }
@@ -1608,7 +1608,7 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_07.json",
-        "vision_frames": 125,
+        "vision_frames": 81,
         "total_frames": 128,
         "ball_frames": 98
       }
@@ -1784,9 +1784,9 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_08.json",
-        "vision_frames": 69,
+        "vision_frames": 0,
         "total_frames": 96,
-        "ball_frames": 84
+        "ball_frames": 75
       }
     },
     {
@@ -1954,7 +1954,7 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_09.json",
-        "vision_frames": 52,
+        "vision_frames": 45,
         "total_frames": 96,
         "ball_frames": 41
       }
@@ -2151,7 +2151,7 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_10.json",
-        "vision_frames": 60,
+        "vision_frames": 33,
         "total_frames": 112,
         "ball_frames": 81
       }
