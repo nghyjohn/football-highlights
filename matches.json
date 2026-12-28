@@ -1,6 +1,6 @@
 {
   "team_site_title": "11v11 Match Highlights & Stats",
-  "subtitle": "Auto-zoomed, stabilized match highlights, goalkeeping reels & telemetry",
+  "subtitle": "Auto-zoomed, stabilized match highlights, goalkeeping reels & 3D tactical telemetry",
   "matches": [
     {
       "id": "20261227",
@@ -22,14 +22,14 @@
     {
       "id": "20261227",
       "date": "2026-12-27",
-      "title": "Goalkeeping Highlights — 11v11 Match",
-      "saves_count": 2,
+      "title": "Goalkeeping Highlights & 3D Tactical Review",
+      "saves_count": 3,
       "sweeps_count": 2,
-      "distributions_count": 8,
+      "distributions_count": 3,
       "conceded_count": 2,
-      "highlights_count": 14,
-      "duration_sec": 185,
-      "summary": "Behind-the-goal 1440p cropped reel featuring an explosive full-stretch diving save, double 1v1 rebound stop, sweeper sliding tackle, booming goal kicks, and 2 conceded goals for review."
+      "highlights_count": 10,
+      "duration_sec": 140,
+      "summary": "Dynamic GK + far-side threat tracked 1440p reel featuring a full-stretch right diving save, top-left one-handed fingertip save, double 1v1 stop, sweeper slide, left-footed kick, 2 conceded goals, and interactive 3D coaching breakdowns."
     }
   ]
 }

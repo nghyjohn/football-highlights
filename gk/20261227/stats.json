@@ -1,20 +1,21 @@
 {
   "id": "20261227",
   "date": "2026-12-27",
-  "title": "Goalkeeping Highlights \u2014 11v11 Match",
-  "subtitle": "Static Behind-the-Goal 4K30 Footage \u2022 1440p Native Optical Crop",
+  "title": "Goalkeeping Highlights & 3D Tactical Review",
+  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Interactive 3D Coaching Breakdown",
   "duration_sec": 5460,
-  "highlight_duration_sec": 184,
+  "highlight_duration_sec": 140,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261227/",
   "summary": {
-    "total_clips": 14,
-    "saves": 2,
+    "total_clips": 10,
+    "saves": 3,
     "claims": 0,
     "sweeps": 2,
-    "distributions": 8,
+    "distributions": 3,
     "conceded": 2,
-    "shots_on_target": 4,
-    "save_pct": 50.0,
+    "shots_on_target": 5,
+    "save_pct": 60.0,
+    "avg_rating": 7.9,
     "box_threats_faced": 58
   },
   "pressure_bins": [
@@ -142,11 +143,115 @@
       "end_str": "11:48",
       "duration": 13,
       "type": "distribution",
-      "title": "Box Control & Long Clearance",
-      "description": "Steps out to the right of the 6-yard box to collect a loose pass and launches a booming right-footed clearance high upfield.",
+      "title": "Box Sweep & Long Clearance",
+      "description": "Reads the loose through-ball into the right side of the box, sprints out decisively, controls under pressure, and launches a booming long clearance high upfield.",
       "filename": "GK_01_11m35s_DISTRIBUTION.mp4",
-      "size_mb": 25.9,
-      "size_4k_mb": 81.1
+      "size_mb": 25.8,
+      "size_4k_mb": 81.1,
+      "rating": "Good",
+      "rating_score": 8.0,
+      "coaching": {
+        "good": [
+          "Alert starting position off the goal line lets you read the ball into the right channel early.",
+          "Clean, decisive sprint to meet the ball first before the pressing forward can close the angle.",
+          "Gets solid elevation and distance on the clearance to relieve pressure immediately."
+        ],
+        "improve": [
+          "Take a quick shoulder scan toward the right flank before striking so you can pick out an unmarked midfielder or winger instead of a 50/50 aerial clearance.",
+          "Open your hips slightly earlier on the approach to strike through the center of the ball with less body drift toward the touchline."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "gk_path": [
+            [
+              0,
+              1.5
+            ],
+            [
+              4.5,
+              4.0
+            ],
+            [
+              9.5,
+              9.5
+            ],
+            [
+              10.5,
+              11.5
+            ]
+          ],
+          "ball_path": [
+            [
+              12,
+              24,
+              0.2
+            ],
+            [
+              11.0,
+              15.0,
+              0.1
+            ],
+            [
+              10.5,
+              11.5,
+              0.1
+            ],
+            [
+              6.0,
+              32.0,
+              6.5
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Pressing ST",
+              "path": [
+                [
+                  4,
+                  22
+                ],
+                [
+                  6.5,
+                  16.5
+                ],
+                [
+                  8.5,
+                  13.5
+                ],
+                [
+                  9.0,
+                  13.0
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "RB",
+              "path": [
+                [
+                  11,
+                  17
+                ],
+                [
+                  13.5,
+                  19
+                ],
+                [
+                  14.5,
+                  22
+                ],
+                [
+                  15.0,
+                  24
+                ]
+              ]
+            }
+          ],
+          "shot_cone": false,
+          "key_moment": "t=0.62 \u2022 Strikes clearance at 11.5m off line"
+        }
+      }
     },
     {
       "id": 2,
@@ -157,27 +262,117 @@
       "duration": 11,
       "type": "sweep",
       "title": "Sweeper Pass Under Pressure",
-      "description": "Sprints across the 6-yard box ahead of an onrushing attacker and calmly sweeps the ball cleanly upfield.",
+      "description": "Anticipates the through-ball across the 6-yard area, sprints out right ahead of an onrushing attacker, and calmly sweeps a clean pass out to relieve pressure.",
       "filename": "GK_02_12m49s_SWEEP.mp4",
       "size_mb": 21.9,
-      "size_4k_mb": 67.7
+      "size_4k_mb": 67.7,
+      "rating": "Good",
+      "rating_score": 8.3,
+      "coaching": {
+        "good": [
+          "Sharp anticipation to leave the line the instant the through-ball breaks past the defense.",
+          "Maintains composure under closing pressure instead of panicking or diving in recklessly.",
+          "Quick recovery stride straight back toward the center of the goal immediately after clearing."
+        ],
+        "improve": [
+          "Keep a slightly higher starting line (~3\u20134m off the goal line when the defense pushes up) so you cut the travel distance in half and arrive with more time on the ball.",
+          "Call loudly ('KEEPER!') early so nearby defenders peel wide to give you a clean passing lane."
+        ],
+        "scene3d": {
+          "camera": "tactical",
+          "gk_path": [
+            [
+              -0.5,
+              1.8
+            ],
+            [
+              1.5,
+              4.5
+            ],
+            [
+              4.8,
+              7.8
+            ],
+            [
+              1.5,
+              3.5
+            ]
+          ],
+          "ball_path": [
+            [
+              -4,
+              22,
+              0.2
+            ],
+            [
+              1.0,
+              13.0,
+              0.1
+            ],
+            [
+              5.0,
+              8.0,
+              0.1
+            ],
+            [
+              13.0,
+              21.0,
+              1.8
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Striker",
+              "path": [
+                [
+                  -1,
+                  19
+                ],
+                [
+                  1.8,
+                  13.5
+                ],
+                [
+                  4.2,
+                  9.5
+                ],
+                [
+                  5.2,
+                  8.8
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "CB",
+              "path": [
+                [
+                  -3.5,
+                  15
+                ],
+                [
+                  -2.0,
+                  12
+                ],
+                [
+                  -1.0,
+                  10
+                ],
+                [
+                  -2.5,
+                  13
+                ]
+              ]
+            }
+          ],
+          "shot_cone": false,
+          "key_moment": "t=0.60 \u2022 Beats striker to the ball at 8m"
+        }
+      }
     },
     {
       "id": 3,
-      "start": 1333,
-      "end": 1344,
-      "start_str": "22:13",
-      "end_str": "22:24",
-      "duration": 11,
-      "type": "distribution",
-      "title": "Composed Goal Kick Build-Up",
-      "description": "Quick ball placement on the right of the 6-yard box and a crisp low pass out to start the attack.",
-      "filename": "GK_03_22m13s_DISTRIBUTION.mp4",
-      "size_mb": 21.8,
-      "size_4k_mb": 70.3
-    },
-    {
-      "id": 4,
       "start": 1939,
       "end": 1956,
       "start_str": "32:19",
@@ -185,27 +380,138 @@
       "duration": 17,
       "type": "save",
       "title": "Double Brave 1v1 & Rebound Stop",
-      "description": "Sprints out right to slide-block the initial 1v1 chance, then scrambles back up and dives across the 6-yard box to smother the rebound.",
-      "filename": "GK_04_32m19s_SAVE.mp4",
-      "size_mb": 33.9,
-      "size_4k_mb": 105.7
+      "description": "Sprints out right to slide-block the initial 1v1 chance at the attacker's feet, then scrambles back up instantly and dives across the 6-yard box to smother the rebound.",
+      "filename": "GK_03_32m19s_SAVE.mp4",
+      "size_mb": 33.7,
+      "size_4k_mb": 105.7,
+      "rating": "Excellent",
+      "rating_score": 9.2,
+      "coaching": {
+        "good": [
+          "Fearless commitment to close down the right-channel 1v1 and make yourself big at the moment of contact.",
+          "Outstanding second-effort recovery speed \u2014 bouncing straight back off the turf to track the loose rebound across the box.",
+          "Maintains eye contact on the ball all the way through both actions instead of turning away."
+        ],
+        "improve": [
+          "On the initial right-side smother, try to drive the parry/block wider toward the touchline rather than back into the central 6-yard danger zone.",
+          "Use a split-second 'set' step just before the block (K-block / spread block) so your chest stays upright longer and you can adjust faster if the striker cuts back."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "gk_path": [
+            [
+              -0.5,
+              2.0
+            ],
+            [
+              5.5,
+              5.5
+            ],
+            [
+              3.5,
+              5.0
+            ],
+            [
+              0.5,
+              4.2
+            ]
+          ],
+          "ball_path": [
+            [
+              9.5,
+              17,
+              0.2
+            ],
+            [
+              6.2,
+              6.2,
+              0.2
+            ],
+            [
+              2.2,
+              6.0,
+              0.4
+            ],
+            [
+              0.5,
+              4.2,
+              0.2
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Striker 1",
+              "path": [
+                [
+                  10,
+                  18
+                ],
+                [
+                  7.0,
+                  8.0
+                ],
+                [
+                  6.2,
+                  6.5
+                ],
+                [
+                  5.5,
+                  6.0
+                ]
+              ]
+            },
+            {
+              "label": "Rebound ST",
+              "path": [
+                [
+                  -2,
+                  16
+                ],
+                [
+                  0.0,
+                  11.5
+                ],
+                [
+                  1.8,
+                  7.2
+                ],
+                [
+                  1.5,
+                  6.5
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "CB",
+              "path": [
+                [
+                  2,
+                  14
+                ],
+                [
+                  2.5,
+                  10
+                ],
+                [
+                  2.8,
+                  7.5
+                ],
+                [
+                  3.2,
+                  6.0
+                ]
+              ]
+            }
+          ],
+          "shot_cone": true,
+          "key_moment": "t=0.45 1v1 block -> t=0.82 rebound dive"
+        }
+      }
     },
     {
-      "id": 5,
-      "start": 2371,
-      "end": 2382,
-      "start_str": "39:31",
-      "end_str": "39:42",
-      "duration": 11,
-      "type": "distribution",
-      "title": "Left-Side Goal Kick Distribution",
-      "description": "Clean, composed restart from the left side of the 6-yard box to play out from the back.",
-      "filename": "GK_05_39m31s_DISTRIBUTION.mp4",
-      "size_mb": 21.8,
-      "size_4k_mb": 67.6
-    },
-    {
-      "id": 6,
+      "id": 4,
       "start": 2779,
       "end": 2793,
       "start_str": "46:19",
@@ -213,83 +519,767 @@
       "duration": 14,
       "type": "save",
       "title": "Full-Stretch Diving Save (Right)",
-      "description": "Explosive horizontal mid-air dive to the right, tipping a fierce close-range shot cleanly past the far post.",
-      "filename": "GK_06_46m19s_SAVE.mp4",
-      "size_mb": 27.5,
-      "size_4k_mb": 87.3
+      "description": "Low, balanced set stance as the strike comes in from the right channel, followed by an explosive horizontal mid-air dive tipping the fierce shot cleanly past the far post.",
+      "filename": "GK_04_46m19s_SAVE.mp4",
+      "size_mb": 27.4,
+      "size_4k_mb": 87.3,
+      "rating": "Excellent",
+      "rating_score": 9.5,
+      "coaching": {
+        "good": [
+          "Textbook low athletic set position right before the striker connects \u2014 feet shoulder-width, weight slightly forward on the balls of the feet.",
+          "Explosive lateral push-off achieving full horizontal extension with strong wrists to redirect the ball safely past the right post.",
+          "Immediate bounce-back recovery onto your feet in case of a follow-up."
+        ],
+        "improve": [
+          "Step slightly forward (15\u00b0 diagonal attack angle toward the ball) rather than purely parallel to the goal line \u2014 it cuts the shot angle even further and turns fingertips into a firm palm parry.",
+          "Keep the trailing (top) hand driving through alongside the bottom hand on mid-height drives for maximum stability against pace."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "gk_path": [
+            [
+              0.2,
+              2.5
+            ],
+            [
+              0.8,
+              2.8
+            ],
+            [
+              2.8,
+              2.7
+            ],
+            [
+              2.5,
+              2.5
+            ]
+          ],
+          "ball_path": [
+            [
+              6.0,
+              14.5,
+              0.3
+            ],
+            [
+              4.2,
+              8.2,
+              0.9
+            ],
+            [
+              2.9,
+              2.6,
+              1.1
+            ],
+            [
+              6.2,
+              -1.5,
+              0.6
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Shooter",
+              "path": [
+                [
+                  8.0,
+                  18
+                ],
+                [
+                  6.5,
+                  15.0
+                ],
+                [
+                  5.8,
+                  14.2
+                ],
+                [
+                  5.2,
+                  13.5
+                ]
+              ]
+            },
+            {
+              "label": "Far-Post ST",
+              "path": [
+                [
+                  -4.5,
+                  17
+                ],
+                [
+                  -4.0,
+                  12
+                ],
+                [
+                  -3.2,
+                  8.0
+                ],
+                [
+                  -2.8,
+                  7.0
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "CB",
+              "path": [
+                [
+                  2.5,
+                  16
+                ],
+                [
+                  3.5,
+                  14
+                ],
+                [
+                  4.0,
+                  13.2
+                ],
+                [
+                  3.8,
+                  12.5
+                ]
+              ]
+            }
+          ],
+          "shot_cone": true,
+          "key_moment": "t=0.55 \u2022 Full-stretch right parry past post"
+        }
+      }
     },
     {
-      "id": 7,
+      "id": 5,
       "start": 3178,
       "end": 3197,
       "start_str": "52:58",
       "end_str": "53:17",
       "duration": 19,
       "type": "conceded",
-      "title": "Corner Block & Goal Conceded (0\u20131)",
-      "description": "Sharp near-post lunge on the initial corner, then beaten low inside the left post into the side-netting on the follow-up strike.",
-      "filename": "GK_07_52m58s_CONCEDED.mp4",
-      "size_mb": 37.8,
-      "size_4k_mb": 117.4
+      "title": "Corner Lunge & Goal Conceded (0\u20131)",
+      "description": "Sharp near-post lunge to contest the initial corner delivery, pops back up, then beaten low inside the left post into the side-netting on the second-phase strike.",
+      "filename": "GK_05_52m58s_CONCEDED.mp4",
+      "size_mb": 37.5,
+      "size_4k_mb": 117.4,
+      "rating": "Needs Improvement",
+      "rating_score": 5.8,
+      "coaching": {
+        "good": [
+          "Quick reaction on the first phase near the left post and strong determination to reset immediately for the second ball.",
+          "Got down quickly to the low strike and nearly reached the bottom-left corner."
+        ],
+        "improve": [
+          "After the first corner phase rebounds out to the left edge of the box, reset 1\u20131.5m FURTHER OFF the goal line toward the shooter \u2014 staying deep on the line leaves the bottom-left corner wide open.",
+          "Avoid a slight weight shift back onto the heels during the reset; a crisp micro-hop ('set step') right as the striker plants their standing foot lets you explode down faster to the low near corner.",
+          "Communicate with the near-post defender to step out and block the second-phase shooting lane immediately."
+        ],
+        "scene3d": {
+          "camera": "striker",
+          "gk_path": [
+            [
+              -2.0,
+              1.2
+            ],
+            [
+              -2.8,
+              1.5
+            ],
+            [
+              -1.0,
+              1.4
+            ],
+            [
+              -2.9,
+              1.3
+            ]
+          ],
+          "ball_path": [
+            [
+              -10.0,
+              12.0,
+              0.4
+            ],
+            [
+              -6.5,
+              10.5,
+              0.2
+            ],
+            [
+              -3.2,
+              0.2,
+              0.3
+            ],
+            [
+              -3.3,
+              -1.8,
+              0.2
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Shooter",
+              "path": [
+                [
+                  -8.5,
+                  13
+                ],
+                [
+                  -7.2,
+                  11.2
+                ],
+                [
+                  -6.5,
+                  10.5
+                ],
+                [
+                  -5.8,
+                  9.5
+                ]
+              ]
+            },
+            {
+              "label": "Central ST",
+              "path": [
+                [
+                  0.5,
+                  11
+                ],
+                [
+                  0.8,
+                  8.5
+                ],
+                [
+                  1.0,
+                  7.0
+                ],
+                [
+                  1.2,
+                  6.5
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "LB",
+              "path": [
+                [
+                  -5.0,
+                  8
+                ],
+                [
+                  -4.8,
+                  8.5
+                ],
+                [
+                  -4.5,
+                  8.2
+                ],
+                [
+                  -4.2,
+                  7.8
+                ]
+              ]
+            }
+          ],
+          "shot_cone": true,
+          "key_moment": "t=0.68 \u2022 Low finish inside left post"
+        }
+      }
     },
     {
-      "id": 8,
+      "id": 6,
       "start": 3396,
       "end": 3408,
       "start_str": "56:36",
       "end_str": "56:48",
       "duration": 12,
       "type": "distribution",
-      "title": "Quick Restart Pass (Left)",
-      "description": "Retrieves the ball rapidly and plays a crisp, accurate pass out from the left edge of the 6-yard box.",
-      "filename": "GK_08_56m36s_DISTRIBUTION.mp4",
+      "title": "Quick Left-Side Goal Kick",
+      "description": "Retrieves the ball rapidly on the left, sets it cleanly on the 6-yard corner, and plays a crisp, composed restart pass out from the back.",
+      "filename": "GK_06_56m36s_DISTRIBUTION.mp4",
+      "size_mb": 23.6,
+      "size_4k_mb": 72.4,
+      "rating": "Good",
+      "rating_score": 7.8,
+      "coaching": {
+        "good": [
+          "Fast tempo retrieving and placing the ball keeps your team's rhythm high before opponents reorganize.",
+          "Calm, controlled footwork and balanced follow-through on the restart pass."
+        ],
+        "improve": [
+          "Lift your head earlier while placing the ball to spot both the short full-back option and the diagonal switch to the far wing.",
+          "Immediately after striking, recover back toward your central depth line (~3m off goal) in case the first pass gets intercepted."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "gk_path": [
+            [
+              -9.0,
+              1.0
+            ],
+            [
+              -5.5,
+              5.2
+            ],
+            [
+              -6.2,
+              3.8
+            ],
+            [
+              -4.8,
+              5.5
+            ]
+          ],
+          "ball_path": [
+            [
+              -9.2,
+              0.5,
+              0.1
+            ],
+            [
+              -5.5,
+              5.5,
+              0.1
+            ],
+            [
+              -5.5,
+              5.5,
+              0.1
+            ],
+            [
+              -12.0,
+              22.0,
+              1.5
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Pressing FW",
+              "path": [
+                [
+                  -3,
+                  18
+                ],
+                [
+                  -4.5,
+                  16.5
+                ],
+                [
+                  -6.0,
+                  16.0
+                ],
+                [
+                  -7.0,
+                  15.5
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "LB",
+              "path": [
+                [
+                  -11,
+                  14
+                ],
+                [
+                  -12,
+                  17
+                ],
+                [
+                  -12.5,
+                  20
+                ],
+                [
+                  -12.5,
+                  22
+                ]
+              ]
+            }
+          ],
+          "shot_cone": false,
+          "key_moment": "t=0.72 \u2022 Crisp goal kick restart from left"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "start": 3432,
+      "end": 3448,
+      "start_str": "57:12",
+      "end_str": "57:28",
+      "duration": 16,
+      "type": "sweep",
+      "title": "1v1 Sweeper Slide & Full-Box Recovery",
+      "description": "Charges all the way out to the left flank of the box for a brave sliding stop at the breakaway attacker's feet while an unmarked striker lurks centrally, then sprints full-width across the box to recover the loose ball on the right.",
+      "filename": "GK_07_57m12s_SWEEP.mp4",
+      "size_mb": 31.3,
+      "size_4k_mb": 97.5,
+      "rating": "Good (High Risk)",
+      "rating_score": 7.6,
+      "coaching": {
+        "good": [
+          "Tremendous courage and explosive sprint speed to shut down the wide-left breakaway before the attacker can cut inside.",
+          "Relentless work rate \u2014 scrambling immediately off the ground and sprinting 25+ meters across the entire box to rescue the second phase on the right."
+        ],
+        "improve": [
+          "TACTICAL KEY: Notice the unmarked red striker standing wide open in the center of the box (6\u20138m out) during the slide! When rushing out wide past the post, going to ground early leaves an empty net for a simple square cut-back.",
+          "Stay on your feet 1\u20132 steps longer as you close the wide-left attacker: force them toward the byline (narrowing their passing lane to the central striker) and only slide if they take a heavy touch you can cleanly win.",
+          "If the ball squirts loose behind you, sprint on a direct arc back to the center of the goal line first before chasing out wide unless you are 100% certain of winning the race."
+        ],
+        "scene3d": {
+          "camera": "tactical",
+          "gk_path": [
+            [
+              -0.5,
+              2.0
+            ],
+            [
+              -10.5,
+              9.5
+            ],
+            [
+              -4.0,
+              5.5
+            ],
+            [
+              11.5,
+              6.5
+            ]
+          ],
+          "ball_path": [
+            [
+              -11.5,
+              17.5,
+              0.2
+            ],
+            [
+              -10.8,
+              10.0,
+              0.2
+            ],
+            [
+              -3.0,
+              10.0,
+              0.3
+            ],
+            [
+              11.0,
+              8.0,
+              0.2
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Left Winger",
+              "path": [
+                [
+                  -11.5,
+                  18
+                ],
+                [
+                  -11.0,
+                  11.0
+                ],
+                [
+                  -10.2,
+                  9.5
+                ],
+                [
+                  -9.0,
+                  11.0
+                ]
+              ]
+            },
+            {
+              "label": "UNMARKED ST!",
+              "path": [
+                [
+                  0.5,
+                  14
+                ],
+                [
+                  0.8,
+                  9.5
+                ],
+                [
+                  1.0,
+                  8.2
+                ],
+                [
+                  2.5,
+                  9.0
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "LB Recover",
+              "path": [
+                [
+                  -7.0,
+                  17
+                ],
+                [
+                  -8.5,
+                  12.0
+                ],
+                [
+                  -7.5,
+                  9.0
+                ],
+                [
+                  -3.5,
+                  8.0
+                ]
+              ]
+            }
+          ],
+          "shot_cone": true,
+          "key_moment": "t=0.40 Slide wide left (open ST central!) -> t=0.85 Right recovery"
+        }
+      }
+    },
+    {
+      "id": 8,
+      "start": 3619,
+      "end": 3631,
+      "start_str": "60:19",
+      "end_str": "60:31",
+      "duration": 12,
+      "type": "save",
+      "title": "Top-Left One-Handed Fingertip Save",
+      "description": "Tracks the looping shot dipping toward the top-left corner, springs vertically off the left side, and gets a crucial one-handed left-glove deflection tipping it sharply wide of the post.",
+      "filename": "GK_08_60m19s_SAVE.mp4",
       "size_mb": 23.7,
-      "size_4k_mb": 72.4
+      "size_4k_mb": 75.0,
+      "rating": "Excellent",
+      "rating_score": 9.1,
+      "coaching": {
+        "good": [
+          "Great judgment reading the dipping flight of the ball and realizing it was dropping right under the top-left corner.",
+          "Clean vertical spring and full left-arm extension to get decisive fingertips onto the ball and redirect it safely away from the goal."
+        ],
+        "improve": [
+          "Use quick crossover footwork (instead of side-shuffling) when backpedaling/shifting toward the far-left post on high looping shots \u2014 it gets you under the flight faster so you can jump straighter and even catch or tip with the top hand over the bar.",
+          "When pushing high shots wide, aim slightly upward/outward over the crossbar or past the side-netting so the deflection can never drop back onto the 6-yard line."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "gk_path": [
+            [
+              -0.5,
+              2.2
+            ],
+            [
+              -2.2,
+              2.0
+            ],
+            [
+              -3.3,
+              1.5
+            ],
+            [
+              -3.8,
+              1.5
+            ]
+          ],
+          "ball_path": [
+            [
+              2.0,
+              19.0,
+              1.5
+            ],
+            [
+              -1.0,
+              10.5,
+              3.6
+            ],
+            [
+              -3.3,
+              1.5,
+              2.35
+            ],
+            [
+              -6.8,
+              -0.8,
+              0.5
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Shooter",
+              "path": [
+                [
+                  3.0,
+                  21
+                ],
+                [
+                  2.2,
+                  19.2
+                ],
+                [
+                  1.8,
+                  18.0
+                ],
+                [
+                  1.5,
+                  17.0
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "CB",
+              "path": [
+                [
+                  0.5,
+                  14
+                ],
+                [
+                  -0.5,
+                  12
+                ],
+                [
+                  -1.5,
+                  10
+                ],
+                [
+                  -2.0,
+                  9
+                ]
+              ]
+            }
+          ],
+          "shot_cone": true,
+          "key_moment": "t=0.52 \u2022 Left-glove fingertip tip at top-left corner"
+        }
+      }
     },
     {
       "id": 9,
-      "start": 3432,
-      "end": 3447,
-      "start_str": "57:12",
-      "end_str": "57:27",
-      "duration": 15,
-      "type": "sweep",
-      "title": "1v1 Sweeper-Keeper Sliding Stop",
-      "description": "Charges out to the left edge of the box for a brave sliding stop at the attacker's feet, then sprints back across goal to recover.",
-      "filename": "GK_09_57m12s_SWEEP.mp4",
-      "size_mb": 29.7,
-      "size_4k_mb": 91.5
-    },
-    {
-      "id": 10,
       "start": 3634,
       "end": 3646,
       "start_str": "60:34",
       "end_str": "60:46",
       "duration": 12,
       "type": "distribution",
-      "title": "Booming Long Goal Kick (Right)",
-      "description": "Clean run-up and driven right-footed long goal kick launching play deep into the opposition half.",
-      "filename": "GK_10_60m34s_DISTRIBUTION.mp4",
+      "title": "Left-Footed Clearance Kick (Right)",
+      "description": "Moves smoothly out to the right flank, plants the right standing foot, and strikes a clean left-footed clearance down the right channel.",
+      "filename": "GK_09_60m34s_DISTRIBUTION.mp4",
       "size_mb": 23.7,
-      "size_4k_mb": 75.1
+      "size_4k_mb": 75.1,
+      "rating": "Good",
+      "rating_score": 8.0,
+      "coaching": {
+        "good": [
+          "Strong two-footed comfort \u2014 using your left foot naturally on the right side lets you keep your body open to the pitch instead of turning into trouble.",
+          "Crisp contact and clean momentum through the strike."
+        ],
+        "improve": [
+          "Plant your right standing foot slightly firmer alongside the ball (less backward lean) to keep the trajectory flatter and more accurate to a teammate's chest/feet.",
+          "Check inside to the central midfielder before kicking \u2014 when the opponent shifts wide to press your right channel, the central pivot is often wide open."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "gk_path": [
+            [
+              11.0,
+              1.5
+            ],
+            [
+              10.0,
+              3.5
+            ],
+            [
+              9.0,
+              5.2
+            ],
+            [
+              6.5,
+              4.5
+            ]
+          ],
+          "ball_path": [
+            [
+              10.5,
+              4.0,
+              0.1
+            ],
+            [
+              9.2,
+              5.2,
+              0.1
+            ],
+            [
+              9.2,
+              5.2,
+              0.1
+            ],
+            [
+              13.5,
+              24.0,
+              3.2
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Pressing LW",
+              "path": [
+                [
+                  6.0,
+                  17
+                ],
+                [
+                  7.5,
+                  14
+                ],
+                [
+                  8.5,
+                  12
+                ],
+                [
+                  9.0,
+                  11.5
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "RB",
+              "path": [
+                [
+                  12.5,
+                  15
+                ],
+                [
+                  13.5,
+                  18
+                ],
+                [
+                  14.0,
+                  21
+                ],
+                [
+                  14.0,
+                  23
+                ]
+              ]
+            }
+          ],
+          "shot_cone": false,
+          "key_moment": "t=0.46 \u2022 Left-footed strike down right channel"
+        }
+      }
     },
     {
-      "id": 11,
-      "start": 3733,
-      "end": 3744,
-      "start_str": "62:13",
-      "end_str": "62:24",
-      "duration": 11,
-      "type": "distribution",
-      "title": "Calm Back-Pass Control & Pass",
-      "description": "Takes a composed first touch on a back-pass inside the box and fires an accurate forward pass upfield.",
-      "filename": "GK_11_62m13s_DISTRIBUTION.mp4",
-      "size_mb": 21.9,
-      "size_4k_mb": 67.2
-    },
-    {
-      "id": 12,
+      "id": 10,
       "start": 4159,
       "end": 4173,
       "start_str": "69:19",
@@ -297,38 +1287,135 @@
       "duration": 14,
       "type": "conceded",
       "title": "Close-Range Goal Conceded (0\u20132)",
-      "description": "Tracks the left-side box breakaway into a low dive, beaten by a sharp low finish into the left side of the net.",
-      "filename": "GK_12_69m19s_CONCEDED.mp4",
-      "size_mb": 27.7,
-      "size_4k_mb": 85.4
-    },
-    {
-      "id": 13,
-      "start": 4570,
-      "end": 4582,
-      "start_str": "76:10",
-      "end_str": "76:22",
-      "duration": 12,
-      "type": "distribution",
-      "title": "Long Goal Kick Launch (Left)",
-      "description": "Clean run-up from the left of the 6-yard box and booming right-footed long ball upfield.",
-      "filename": "GK_13_76m10s_DISTRIBUTION.mp4",
-      "size_mb": 23.8,
-      "size_4k_mb": 73.2
-    },
-    {
-      "id": 14,
-      "start": 4944,
-      "end": 4956,
-      "start_str": "82:24",
-      "end_str": "82:36",
-      "duration": 12,
-      "type": "distribution",
-      "title": "Late Booming Goal Kick",
-      "description": "Strong right-footed goal kick driving the ball high upfield in the closing minutes.",
-      "filename": "GK_14_82m24s_DISTRIBUTION.mp4",
-      "size_mb": 23.7,
-      "size_4k_mb": 74.3
+      "description": "Tracks the left-side box breakaway across goal into a low dive, beaten by a sharp close-range low finish inside the left corner of the net.",
+      "filename": "GK_10_69m19s_CONCEDED.mp4",
+      "size_mb": 27.8,
+      "size_4k_mb": 85.4,
+      "rating": "Needs Improvement",
+      "rating_score": 5.5,
+      "coaching": {
+        "good": [
+          "Good lateral tracking across the goal mouth to follow the build-up from center to left.",
+          "Quick commitment to get down low once the shot is struck."
+        ],
+        "improve": [
+          "ANGLE CLOSING: As the striker receives inside the left channel (8\u201310m out), advance 1.5\u20132m forward off the goal line along the ball-to-centerline bisector. Stepping out shrinks the visible goal width by ~30% and takes away the low near corner.",
+          "TIME YOUR SET STANCE: Aim to have both feet planted and balanced *before* the striker swings \u2014 still moving laterally as the ball is struck delays your downward collapse to the low corner.",
+          "Lead with your hands forward-and-down (attacking the ball) rather than falling slightly backward onto your hip."
+        ],
+        "scene3d": {
+          "camera": "striker",
+          "gk_path": [
+            [
+              0.5,
+              1.5
+            ],
+            [
+              -0.5,
+              1.6
+            ],
+            [
+              -1.3,
+              1.7
+            ],
+            [
+              -2.7,
+              1.4
+            ]
+          ],
+          "ball_path": [
+            [
+              -5.0,
+              13.5,
+              0.2
+            ],
+            [
+              -4.2,
+              9.2,
+              0.2
+            ],
+            [
+              -3.1,
+              0.1,
+              0.25
+            ],
+            [
+              -3.2,
+              -1.9,
+              0.2
+            ]
+          ],
+          "attackers": [
+            {
+              "label": "Striker",
+              "path": [
+                [
+                  -6.0,
+                  16
+                ],
+                [
+                  -5.0,
+                  12.5
+                ],
+                [
+                  -4.2,
+                  9.2
+                ],
+                [
+                  -3.8,
+                  8.0
+                ]
+              ]
+            },
+            {
+              "label": "Back-Post ST",
+              "path": [
+                [
+                  4.0,
+                  16
+                ],
+                [
+                  4.2,
+                  11.5
+                ],
+                [
+                  4.0,
+                  8.5
+                ],
+                [
+                  3.5,
+                  7.5
+                ]
+              ]
+            }
+          ],
+          "defenders": [
+            {
+              "label": "CB",
+              "path": [
+                [
+                  -2.0,
+                  13
+                ],
+                [
+                  -2.2,
+                  10.5
+                ],
+                [
+                  -2.5,
+                  9.5
+                ],
+                [
+                  -2.2,
+                  8.8
+                ]
+              ]
+            }
+          ],
+          "shot_cone": true,
+          "key_moment": "t=0.48 \u2022 Low finish inside bottom-left corner"
+        }
+      }
     }
   ]
 }

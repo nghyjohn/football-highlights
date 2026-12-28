@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Goalkeeping Highlights & Telemetry</title>
+<title>Goalkeeping Highlights & 3D Tactical Review</title>
 <style>
   :root {
     --bg: #0b1120; --card: #111827; --border: #1f2937;
@@ -16,7 +16,7 @@
     background: radial-gradient(circle at top, #0f2537 0%, var(--bg) 55%);
     color: var(--text); line-height: 1.5; padding: 20px 16px 64px;
   }
-  .container { max-width: 1120px; margin: 0 auto; }
+  .container { max-width: 1160px; margin: 0 auto; }
   .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
   .back-link {
     color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px;
@@ -91,6 +91,55 @@
   .player-desc { flex: 1 1 260px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
   .auto-next { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
 
+  /* 3D Tactical + Coaching Panel */
+  .tactical-grid {
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 18px;
+  }
+  @media (max-width: 900px) { .tactical-grid { grid-template-columns: 1fr; } }
+  .t3d-box {
+    background: #060d1b; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .t3d-head {
+    padding: 10px 14px; background: #0b1426; border-bottom: 1px solid #1e293b;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .t3d-title { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+  .cam-bar { display: flex; gap: 5px; flex-wrap: wrap; }
+  .cam-btn {
+    background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 7px;
+    padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+  }
+  .cam-btn.active, .cam-btn:hover { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+  #t3dCanvas { width: 100%; height: 310px; display: block; cursor: grab; touch-action: none; }
+  #t3dCanvas:active { cursor: grabbing; }
+  .t3d-ctrl {
+    padding: 9px 14px; background: #0b1426; border-top: 1px solid #1e293b;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .t3d-ctrl input[type=range] { flex: 1; accent-color: #38bdf8; }
+  .t3d-legend {
+    padding: 7px 14px; background: #080f1e; border-top: 1px solid #1e293b;
+    display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted);
+  }
+
+  .coach-box {
+    background: #0b1426; border: 1px solid #1e293b; border-radius: 14px; padding: 16px 18px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+  .coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rating-pill {
+    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  }
+  .r-excellent { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
+  .r-good { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
+  .r-improve { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
+  .coach-sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+  .coach-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: #cbd5e1; }
+  .coach-list li { padding-left: 16px; position: relative; line-height: 1.45; }
+  .coach-list.good li::before { content: "✓"; position: absolute; left: 0; color: #4ade80; font-weight: 800; }
+  .coach-list.imp li::before { content: "▲"; position: absolute; left: 0; color: #fbbf24; font-size: 10px; top: 2px; }
+
   .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
   .filter-btn {
     background: #1e293b; color: var(--muted); border: 1px solid #334155;
@@ -141,29 +190,16 @@
   </section>
 
   <section class="kpi-grid">
-    <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl">Saves / 1v1 Stops</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl">Verified Saves</div></div>
     <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl">Sweeper Clearances</div></div>
     <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl">Distributions / Kicks</div></div>
     <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl">Goals Conceded</div></div>
-    <div class="kpi"><div class="kpi-num" id="kThreats">–</div><div class="kpi-lbl">Box Threats Faced</div></div>
-  </section>
-
-  <section class="card">
-    <div class="card-title">
-      <span>Penalty-Box Pressure & Goalkeeping Timeline</span>
-      <div class="legend">
-        <span><span class="legend-dot" style="background:var(--save)"></span>Save</span>
-        <span><span class="legend-dot" style="background:var(--sweep)"></span>Sweep</span>
-        <span><span class="legend-dot" style="background:var(--dist)"></span>Distribution</span>
-        <span><span class="legend-dot" style="background:var(--conceded)"></span>Conceded</span>
-      </div>
-    </div>
-    <svg id="pressureChart" class="chart" viewBox="0 0 1040 190"></svg>
+    <div class="kpi"><div class="kpi-num" style="color:#38bdf8" id="kSavePct">–</div><div class="kpi-lbl">Save Rate / Avg Rating</div></div>
   </section>
 
   <section class="card" id="playerSection">
     <div class="card-title">
-      <span>Highlight Clips</span>
+      <span>Highlight Video & 3D Tactical Coaching Review</span>
       <span class="card-sub" id="clipCountSub"></span>
     </div>
 
@@ -184,20 +220,424 @@
       </div>
     </div>
 
+    <!-- Interactive 3D Tactical Model + Pro Goalkeeping Coaching Breakdown -->
+    <div class="tactical-grid">
+      <div class="t3d-box">
+        <div class="t3d-head">
+          <span class="t3d-title">🏟️ 3D Tactical Positioning & Shot-Angle Model</span>
+          <div class="cam-bar">
+            <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
+            <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker POV</button>
+            <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top View</button>
+            <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side Depth</button>
+          </div>
+        </div>
+        <canvas id="t3dCanvas" width="640" height="360"></canvas>
+        <div class="t3d-ctrl">
+          <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">⏸ Pause 3D</button>
+          <input type="range" id="t3dSlider" min="0" max="100" value="0" oninput="T3D.setTime(this.value/100)">
+        </div>
+        <div class="t3d-legend">
+          <span><span class="legend-dot" style="background:#ef4444"></span>Red Wedge: Open Shot Angle</span>
+          <span><span class="legend-dot" style="background:#22c55e"></span>Green Wedge: GK Coverage</span>
+          <span><span class="legend-dot" style="background:#facc15"></span>Gold Arc: 3D Ball Flight</span>
+        </div>
+      </div>
+
+      <div class="coach-box">
+        <div class="coach-head">
+          <strong style="font-size:14px;">🧤 Goalkeeping Analysis & Coaching</strong>
+          <span class="rating-pill r-good" id="cRating">–</span>
+        </div>
+        <div>
+          <div class="coach-sec-title" style="color:#4ade80;">What Worked Well</div>
+          <ul class="coach-list good" id="cGood"></ul>
+        </div>
+        <div>
+          <div class="coach-sec-title" style="color:#fbbf24;">How to Improve</div>
+          <ul class="coach-list imp" id="cImp"></ul>
+        </div>
+      </div>
+    </div>
+
     <div class="filters" id="filters"></div>
 
     <div style="overflow-x:auto;">
       <table class="hl-table">
         <thead>
-          <tr><th>#</th><th>Time</th><th>Category</th><th>Highlight</th><th>Length</th><th>Action</th></tr>
+          <tr><th>#</th><th>Time</th><th>Category</th><th>Highlight</th><th>Rating</th><th>Length</th><th>Action</th></tr>
         </thead>
         <tbody id="hlBody"></tbody>
       </table>
     </div>
   </section>
+
+  <section class="card">
+    <div class="card-title">
+      <span>Penalty-Box Pressure & Goalkeeping Timeline</span>
+      <div class="legend">
+        <span><span class="legend-dot" style="background:var(--save)"></span>Save</span>
+        <span><span class="legend-dot" style="background:var(--sweep)"></span>Sweep</span>
+        <span><span class="legend-dot" style="background:var(--dist)"></span>Distribution</span>
+        <span><span class="legend-dot" style="background:var(--conceded)"></span>Conceded</span>
+      </div>
+    </div>
+    <svg id="pressureChart" class="chart" viewBox="0 0 1040 190"></svg>
+  </section>
 </div>
 
 <script>
+
+/* ===== Lightweight Self-Contained 3D Tactical Pitch & Goalkeeper Engine ===== */
+const T3D = (() => {
+  const PRESETS = {
+    behind:   { yaw: 0.0,   pitch: 0.44, dist: 27, ty: 8.0 },
+    striker:  { yaw: Math.PI + 0.12, pitch: 0.36, dist: 24, ty: 5.5 },
+    tactical: { yaw: 0.0,   pitch: 1.26, dist: 31, ty: 10.5 },
+    side:     { yaw: 1.38,  pitch: 0.38, dist: 26, ty: 7.5 },
+  };
+  let canvas, ctx, scene = null;
+  let yaw = 0.0, pitch = 0.44, dist = 27, ty = 8.0;
+  let tVal = 0.55, playing = true, lastTs = 0, dragging = false, lx = 0, ly = 0;
+
+  function init(canvasEl) {
+    canvas = canvasEl;
+    ctx = canvas.getContext("2d");
+    canvas.addEventListener("pointerdown", e => {
+      dragging = true; lx = e.clientX; ly = e.clientY;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      yaw -= (e.clientX - lx) * 0.008;
+      pitch = Math.max(0.14, Math.min(1.48, pitch + (e.clientY - ly) * 0.007));
+      lx = e.clientX; ly = e.clientY;
+    });
+    canvas.addEventListener("pointerup", () => dragging = false);
+    canvas.addEventListener("wheel", e => {
+      e.preventDefault();
+      dist = Math.max(14, Math.min(46, dist + e.deltaY * 0.02));
+    }, { passive: false });
+    requestAnimationFrame(loop);
+  }
+
+  function setPreset(name) {
+    const p = PRESETS[name] || PRESETS.behind;
+    yaw = p.yaw; pitch = p.pitch; dist = p.dist; ty = p.ty;
+    document.querySelectorAll(".cam-btn").forEach(b => b.classList.toggle("active", b.dataset.cam === name));
+  }
+
+  function loadScene(sc) {
+    scene = sc || null;
+    tVal = 0.0;
+    playing = true;
+    updatePlayBtn();
+    setPreset((sc && sc.camera) || "behind");
+  }
+
+  function togglePlay() {
+    playing = !playing;
+    if (playing && tVal >= 0.99) tVal = 0.0;
+    updatePlayBtn();
+  }
+  function setTime(v) { tVal = Math.max(0, Math.min(1, v)); }
+  function updatePlayBtn() {
+    const b = document.getElementById("t3dPlayBtn");
+    if (b) b.textContent = playing ? "⏸ Pause 3D" : "▶ Play 3D";
+  }
+
+  function proj(x, y, z, W, H) {
+    // Camera orbits target (0, ty, 0.8)
+    const cx = Math.sin(yaw) * Math.cos(pitch) * dist;
+    const cy = ty - Math.cos(yaw) * Math.cos(pitch) * dist;
+    const cz = 0.8 + Math.sin(pitch) * dist;
+
+    // Forward vector from camera to target
+    let fx = -cx, fy = ty - cy, fz = 0.8 - cz;
+    const fl = Math.hypot(fx, fy, fz) || 1;
+    fx /= fl; fy /= fl; fz /= fl;
+
+    // Right vector = normalize(cross(forward, worldUp(0,0,1)))
+    let rx = fy, ry = -fx, rz = 0;
+    const rl = Math.hypot(rx, ry) || 1;
+    rx /= rl; ry /= rl;
+
+    // Camera up = cross(right, forward)
+    const ux = ry * fz - rz * fy;
+    const uy = rz * fx - rx * fz;
+    const uz = rx * fy - ry * fx;
+
+    const dx = x - cx, dy = y - cy, dz = z - cz;
+    const px = dx * rx + dy * ry + dz * rz;
+    const py = dx * ux + dy * uy + dz * uz;
+    const pz = dx * fx + dy * fy + dz * fz;
+    if (pz < 0.4) return null;
+    const fov = W * 0.78;
+    return { x: W * 0.5 + (px / pz) * fov, y: H * 0.54 - (py / pz) * fov, d: pz, s: fov / pz };
+  }
+
+  function interpPath(pts, t) {
+    if (!pts || !pts.length) return [0, 2, 0];
+    if (pts.length === 1) return pts[0].length === 3 ? pts[0] : [pts[0][0], pts[0][1], 0];
+    const seg = t * (pts.length - 1);
+    const i = Math.min(pts.length - 2, Math.floor(seg));
+    const u = seg - i;
+    const a = pts[i], b = pts[i + 1];
+    const az = a.length === 3 ? a[2] : 0, bz = b.length === 3 ? b[2] : 0;
+    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, az + (bz - az) * u];
+  }
+
+  function drawLine3D(a, b, W, H, stroke, lw = 1.5, dash = null) {
+    const p1 = proj(a[0], a[1], a[2], W, H);
+    const p2 = proj(b[0], b[1], b[2], W, H);
+    if (!p1 || !p2) return;
+    ctx.save();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPoly3D(pts, W, H, fill, stroke = null, lw = 1) {
+    const ps = pts.map(p => proj(p[0], p[1], p[2], W, H));
+    if (ps.some(p => !p)) return;
+    ctx.beginPath();
+    ctx.moveTo(ps[0].x, ps[0].y);
+    for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i].x, ps[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
+  }
+
+  function drawPlayer3D(x, y, color, shortsColor, label, isGK, W, H) {
+    const base = proj(x, y, 0, W, H);
+    const hip  = proj(x, y, 0.92, W, H);
+    const shld = proj(x, y, 1.52, W, H);
+    const head = proj(x, y, 1.76, W, H);
+    if (!base || !hip || !shld || !head) return;
+
+    // Ground shadow
+    const rSh = Math.max(3, 0.55 * base.s);
+    ctx.fillStyle = "rgba(0,0,0,0.42)";
+    ctx.beginPath(); ctx.ellipse(base.x, base.y, rSh, rSh * 0.42, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Legs
+    const lw = Math.max(2, 0.22 * base.s);
+    ctx.strokeStyle = shortsColor; ctx.lineWidth = lw; ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(hip.x - lw * 0.5, hip.y); ctx.lineTo(base.x - lw * 0.6, base.y);
+    ctx.moveTo(hip.x + lw * 0.5, hip.y); ctx.lineTo(base.x + lw * 0.6, base.y);
+    ctx.stroke();
+
+    // Torso
+    ctx.strokeStyle = color; ctx.lineWidth = Math.max(4, 0.48 * hip.s);
+    ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(shld.x, shld.y); ctx.stroke();
+
+    // Red GK gloves!
+    if (isGK) {
+      const armSpan = Math.max(6, 0.65 * shld.s);
+      ctx.strokeStyle = "#111827"; ctx.lineWidth = Math.max(2, 0.16 * shld.s);
+      ctx.beginPath();
+      ctx.moveTo(shld.x - armSpan, shld.y + armSpan * 0.2);
+      ctx.lineTo(shld.x, shld.y);
+      ctx.lineTo(shld.x + armSpan, shld.y + armSpan * 0.2);
+      ctx.stroke();
+      ctx.fillStyle = "#ef4444";
+      ctx.beginPath(); ctx.arc(shld.x - armSpan, shld.y + armSpan * 0.2, Math.max(2.5, 0.14 * shld.s), 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(shld.x + armSpan, shld.y + armSpan * 0.2, Math.max(2.5, 0.14 * shld.s), 0, Math.PI * 2); ctx.fill();
+    }
+
+    // Head
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath(); ctx.arc(head.x, head.y, Math.max(3, 0.18 * head.s), 0, Math.PI * 2); ctx.fill();
+
+    // Floating tag
+    if (label) {
+      ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+      const tw = ctx.measureText(label).width;
+      const lx = head.x - tw / 2 - 5, ly = head.y - Math.max(18, 0.35 * head.s) - 10;
+      ctx.fillStyle = isGK ? "rgba(34,197,94,0.9)" : (label.includes("UNMARKED") ? "rgba(239,68,68,0.95)" : "rgba(15,23,42,0.84)");
+      ctx.beginPath(); ctx.roundRect(lx, ly, tw + 10, 16, 5); ctx.fill();
+      ctx.fillStyle = isGK ? "#052e16" : "#f8fafc";
+      ctx.fillText(label, lx + 5, ly + 11.5);
+    }
+  }
+
+  function render() {
+    if (!canvas || !ctx) return;
+    const W = canvas.width, H = canvas.height;
+    // Sky-to-horizon gradient backdrop
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, "#091326");
+    bg.addColorStop(0.5, "#0f1e36");
+    bg.addColorStop(1, "#07101f");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+
+    // 3D Turf Pitch (x in [-22, 22], y in [-4, 34]) with mowed stripes
+    for (let y = -4; y < 34; y += 4) {
+      const col = ((y + 4) / 4) % 2 === 0 ? "#14532d" : "#166534";
+      drawPoly3D([[-22, y, 0], [22, y, 0], [22, y + 4, 0], [-22, y + 4, 0]], W, H, col);
+    }
+
+    // Pitch white lines (goal line, 6-yard box, 18-yard box, penalty spot, arc)
+    const lineCol = "rgba(255,255,255,0.72)";
+    drawLine3D([-22, 0, 0.02], [22, 0, 0.02], W, H, lineCol, 2);
+    // 6-yard box: width 18.32m (+/-9.16), depth 5.5m
+    drawLine3D([-9.16, 0, 0.02], [-9.16, 5.5, 0.02], W, H, lineCol, 1.5);
+    drawLine3D([9.16, 0, 0.02], [9.16, 5.5, 0.02], W, H, lineCol, 1.5);
+    drawLine3D([-9.16, 5.5, 0.02], [9.16, 5.5, 0.02], W, H, lineCol, 1.5);
+    // 18-yard penalty area: width 40.32m (+/-20.16), depth 16.5m
+    drawLine3D([-20.16, 0, 0.02], [-20.16, 16.5, 0.02], W, H, lineCol, 1.6);
+    drawLine3D([20.16, 0, 0.02], [20.16, 16.5, 0.02], W, H, lineCol, 1.6);
+    drawLine3D([-20.16, 16.5, 0.02], [20.16, 16.5, 0.02], W, H, lineCol, 1.6);
+    // Penalty spot (0, 11)
+    const pSpot = proj(0, 11, 0.03, W, H);
+    if (pSpot) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pSpot.x, pSpot.y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+    // Penalty arc (r=9.15 around (0,11) for y >= 16.5)
+    for (let a = -0.92; a < 0.92; a += 0.12) {
+      const x1 = Math.sin(a) * 9.15, y1 = 11 + Math.cos(a) * 9.15;
+      const x2 = Math.sin(a + 0.12) * 9.15, y2 = 11 + Math.cos(a + 0.12) * 9.15;
+      if (y1 >= 16.4 && y2 >= 16.4) drawLine3D([x1, y1, 0.02], [x2, y2, 0.02], W, H, lineCol, 1.4);
+    }
+
+    // 3D Goal Frame (7.32m wide: -3.66..+3.66, 2.44m high, 2.2m deep) + Net mesh
+    const gw = 3.66, gh = 2.44, gd = -2.2;
+    drawPoly3D([[-gw, 0, 0], [gw, 0, 0], [gw, gd, 0], [-gw, gd, 0]], W, H, "rgba(15,23,42,0.35)");
+    // Net grid lines (back & roof & sides)
+    const netCol = "rgba(226,232,240,0.22)";
+    for (let x = -gw; x <= gw + 0.01; x += 0.915) {
+      drawLine3D([x, 0, gh], [x, gd, gh * 0.85], W, H, netCol, 1);
+      drawLine3D([x, gd, gh * 0.85], [x, gd, 0], W, H, netCol, 1);
+    }
+    for (let z = 0.5; z < gh; z += 0.6) {
+      drawLine3D([-gw, gd, z], [gw, gd, z], W, H, netCol, 1);
+      drawLine3D([-gw, 0, z], [-gw, gd, z * 0.88], W, H, netCol, 1);
+      drawLine3D([gw, 0, z], [gw, gd, z * 0.88], W, H, netCol, 1);
+    }
+    // White posts & crossbar
+    drawLine3D([-gw, 0, 0], [-gw, 0, gh], W, H, "#f8fafc", 3.5);
+    drawLine3D([gw, 0, 0], [gw, 0, gh], W, H, "#f8fafc", 3.5);
+    drawLine3D([-gw, 0, gh], [gw, 0, gh], W, H, "#f8fafc", 3.5);
+    drawLine3D([-gw, gd, 0], [-gw, gd, gh * 0.85], W, H, "#cbd5e1", 2);
+    drawLine3D([gw, gd, 0], [gw, gd, gh * 0.85], W, H, "#cbd5e1", 2);
+    drawLine3D([-gw, gd, gh * 0.85], [gw, gd, gh * 0.85], W, H, "#cbd5e1", 2);
+
+    if (!scene) return;
+
+    const gk = interpPath(scene.gk_path, tVal);
+    const ball = interpPath(scene.ball_path, tVal);
+
+    // Optional 3D Shot-Angle Cone from primary ball/shooter to both goalposts + GK coverage zone!
+    if (scene.shot_cone && scene.attackers && scene.attackers.length) {
+      const sh = interpPath(scene.attackers[0].path, tVal);
+      if (sh[1] > 1.5) {
+        drawPoly3D([[sh[0], sh[1], 0.04], [-gw, 0, 0.04], [gw, 0, 0.04]], W, H, "rgba(239,68,68,0.14)", "rgba(248,113,113,0.45)", 1.2);
+        // GK blocking shadow wedge (projected ~1.4m effective diving reach on goal line)
+        const reach = 1.45;
+        const dGK = Math.max(0.8, Math.hypot(sh[0] - gk[0], sh[1] - gk[1]));
+        const perpX = -(sh[1] - gk[1]) / dGK, perpY = (sh[0] - gk[0]) / dGK;
+        const pL = [gk[0] + perpX * reach, gk[1] + perpY * reach];
+        const pR = [gk[0] - perpX * reach, gk[1] - perpY * reach];
+        const projToLine = p => {
+          const dy = sh[1] - p[1];
+          if (Math.abs(dy) < 0.2) return p[0];
+          const k = sh[1] / dy;
+          return Math.max(-gw, Math.min(gw, sh[0] + (p[0] - sh[0]) * k));
+        };
+        const gx1 = projToLine(pL), gx2 = projToLine(pR);
+        drawPoly3D([[gk[0], gk[1], 0.06], [gx1, 0, 0.06], [gx2, 0, 0.06]], W, H, "rgba(34,197,94,0.28)", "rgba(74,222,128,0.65)", 1.2);
+      }
+    }
+
+    // Draw movement trails on turf
+    const drawTrail = (pts, col) => {
+      for (let i = 0; i < pts.length - 1; i++) {
+        drawLine3D([pts[i][0], pts[i][1], 0.05], [pts[i + 1][0], pts[i + 1][1], 0.05], W, H, col, 2, [5, 4]);
+      }
+    };
+    drawTrail(scene.gk_path, "rgba(56,189,248,0.75)");
+    (scene.attackers || []).forEach(a => drawTrail(a.path, "rgba(248,113,113,0.55)"));
+
+    // Draw 3D Ball trajectory arc (full curve in gold)
+    for (let s = 0; s < 24; s++) {
+      const a = interpPath(scene.ball_path, s / 24);
+      const b = interpPath(scene.ball_path, (s + 1) / 24);
+      drawLine3D(a, b, W, H, "rgba(250,204,21,0.75)", 2.2);
+    }
+
+    // Depth-sort all 3D entities (GK, Attackers, Defenders, Ball) so closer renders on top
+    const ents = [];
+    const pushEnt = (x, y, z, fn) => {
+      const p = proj(x, y, z, W, H);
+      if (p) ents.push({ d: p.d, fn });
+    };
+    pushEnt(gk[0], gk[1], 0.9, () => drawPlayer3D(gk[0], gk[1], "#111827", "#cbd5e1", "GK (You)", true, W, H));
+    (scene.attackers || []).forEach(a => {
+      const pos = interpPath(a.path, tVal);
+      pushEnt(pos[0], pos[1], 0.9, () => drawPlayer3D(pos[0], pos[1], "#ef4444", "#7f1d1d", a.label, false, W, H));
+    });
+    (scene.defenders || []).forEach(df => {
+      const pos = interpPath(df.path, tVal);
+      pushEnt(pos[0], pos[1], 0.9, () => drawPlayer3D(pos[0], pos[1], "#e2e8f0", "#334155", df.label, false, W, H));
+    });
+    pushEnt(ball[0], ball[1], ball[2], () => {
+      const bs = proj(ball[0], ball[1], 0.03, W, H);
+      const bp = proj(ball[0], ball[1], ball[2], W, H);
+      if (bs) {
+        ctx.fillStyle = "rgba(0,0,0,0.45)";
+        ctx.beginPath(); ctx.ellipse(bs.x, bs.y, Math.max(2.5, 0.22 * bs.s), Math.max(1.5, 0.1 * bs.s), 0, 0, Math.PI * 2); ctx.fill();
+      }
+      if (bp) {
+        if (ball[2] > 0.3 && bs) {
+          ctx.strokeStyle = "rgba(250,204,21,0.45)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(bs.x, bs.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
+        }
+        const br = Math.max(4.5, 0.22 * bp.s);
+        ctx.fillStyle = "#fef08a";
+        ctx.beginPath(); ctx.arc(bp.x, bp.y, br, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    });
+
+    ents.sort((a, b) => b.d - a.d);
+    ents.forEach(e => e.fn());
+
+    // HUD hint
+    ctx.fillStyle = "rgba(15,23,42,0.72)";
+    ctx.beginPath(); ctx.roundRect(10, 10, 224, 24, 7); ctx.fill();
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("Drag to Orbit 3D • Scroll to Zoom", 19, 25.5);
+
+    if (scene.key_moment) {
+      ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
+      const kw = ctx.measureText(scene.key_moment).width;
+      ctx.fillStyle = "rgba(15,23,42,0.78)";
+      ctx.beginPath(); ctx.roundRect(10, H - 34, kw + 20, 24, 7); ctx.fill();
+      ctx.fillStyle = "#fde047";
+      ctx.fillText(scene.key_moment, 20, H - 18.5);
+    }
+  }
+
+  function loop(ts) {
+    const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
+    lastTs = ts;
+    if (playing && scene) {
+      tVal += dt * 0.22;
+      if (tVal > 1.0) tVal = 0.0;
+      const sl = document.getElementById("t3dSlider");
+      if (sl) sl.value = Math.round(tVal * 100);
+    }
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  return { init, loadScene, setPreset, togglePlay, setTime };
+})();
+
+
 let DATA = null;
 let filtered = [];
 let currentIdx = -1;
@@ -216,6 +656,7 @@ const TYPE_META = {
 
 function init(d) {
   DATA = d;
+  T3D.init(document.getElementById("t3dCanvas"));
   document.title = d.title || "Goalkeeping Highlights";
   document.getElementById("hDate").textContent = `${d.date} • 91 MIN BEHIND-THE-GOAL FOOTAGE`;
   const hm = Math.floor((d.highlight_duration_sec || 0) / 60);
@@ -228,7 +669,7 @@ function init(d) {
   document.getElementById("kSweeps").textContent = d.summary.sweeps;
   document.getElementById("kDist").textContent = d.summary.distributions;
   document.getElementById("kConc").textContent = d.summary.conceded;
-  document.getElementById("kThreats").textContent = d.summary.box_threats_faced;
+  document.getElementById("kSavePct").textContent = `${d.summary.save_pct}% • ${d.summary.avg_rating}/10`;
 
   const qp = document.getElementById("quickPills");
   d.highlights.filter(h => h.type === "save" || h.type === "sweep" || h.type === "conceded").forEach(h => {
@@ -332,6 +773,13 @@ function setFilter(k) {
   updateNav();
 }
 
+function ratingClass(r) {
+  const s = (r || "").toLowerCase();
+  if (s.includes("excellent")) return "r-excellent";
+  if (s.includes("improve") || s.includes("review")) return "r-improve";
+  return "r-good";
+}
+
 function renderTable() {
   const tb = document.getElementById("hlBody");
   tb.innerHTML = "";
@@ -346,11 +794,25 @@ function renderTable() {
       <td class="mono">${h.start_str}–${h.end_str}</td>
       <td><span class="badge badge-${h.type}">${meta.label}</span></td>
       <td><strong>${h.title}</strong><div style="font-size:12px;color:#94a3b8;margin-top:2px;">${h.description}</div></td>
+      <td><span class="rating-pill ${ratingClass(h.rating)}" style="font-size:11px;padding:2px 8px;">${h.rating} (${h.rating_score})</span></td>
       <td class="mono">${h.duration}s</td>
       <td><span class="btn-sm">▶ Play</span></td>
     `;
     tb.appendChild(tr);
   });
+}
+
+function renderCoaching(h) {
+  const c = h.coaching || {};
+  const pill = document.getElementById("cRating");
+  pill.className = "rating-pill " + ratingClass(h.rating);
+  pill.textContent = `${h.rating || "Reviewed"} • ${h.rating_score || "–"}/10`;
+
+  const gEl = document.getElementById("cGood");
+  gEl.innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
+  const iEl = document.getElementById("cImp");
+  iEl.innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
+  T3D.loadScene(c.scene3d || null);
 }
 
 function playById(id, autoplay) {
@@ -364,6 +826,7 @@ function playById(id, autoplay) {
   const meta = TYPE_META[h.type] || { label: h.type };
   document.getElementById("pTitle").innerHTML = `#${String(h.id).padStart(2,"0")} • ${h.start_str} — ${h.title} <span class="badge badge-${h.type}" style="margin-left:6px;">${meta.label}</span>`;
   document.getElementById("pDesc").textContent = h.description;
+  renderCoaching(h);
   if (history.replaceState) history.replaceState(null, "", `#clip=${h.id}`);
   renderTable();
   updateNav();
