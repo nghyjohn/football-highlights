@@ -1068,7 +1068,7 @@ function renderCoaching(h) {
   const m = h.mocap || {};
   const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
   document.getElementById("mocapMeta").textContent =
-    `🎥 30fps ALL FRAMES (0 skipped): Vision GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + 15fps 6-tile players + player-masked 30fps ball (${m.ball_frames || 0}f)`;
+    `🎥 3D-Calibrated Fisheye (7.32×2.44m goal, 4.3px RMSE) • 30fps ALL FRAMES: Vision GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + 2× Zoomed 4K ROI Ball (${m.ball_frames || 0}f)`;
   document.getElementById("cGood").innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
   document.getElementById("cImp").innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
   fetchMocap(h, mc => T3D.loadClip(mc, c.scene3d || null, h.duration));
