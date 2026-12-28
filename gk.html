@@ -16,7 +16,7 @@
     background: radial-gradient(circle at top, #0f2537 0%, var(--bg) 55%);
     color: var(--text); line-height: 1.5; padding: 20px 16px 64px;
   }
-  .container { max-width: 1180px; margin: 0 auto; }
+  .container { max-width: 1540px; margin: 0 auto; }
   .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
   .back-link {
     color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px;
@@ -56,69 +56,80 @@
   }
   .card-sub { font-size: 12px; color: var(--muted); font-weight: 500; }
 
-  .player-wrap { background: #020617; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
-  video { width: 100%; max-height: 500px; display: block; background: #000; }
-  .player-bar {
-    padding: 11px 16px; display: flex; flex-wrap: wrap; justify-content: space-between;
-    align-items: center; gap: 10px; border-top: 1px solid #1e293b; font-size: 13px; background: #080f1e;
+  /* Side-by-Side Video + 3D Comparison Grid */
+  .compare-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; margin-bottom: 16px;
   }
-  .player-title { font-weight: 700; font-size: 14px; }
+  @media (max-width: 980px) { .compare-grid { grid-template-columns: 1fr; } }
+
+  .player-wrap {
+    background: #020617; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
+    display: flex; flex-direction: column;
+  }
+  .player-bar {
+    padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between;
+    align-items: center; gap: 8px; border-bottom: 1px solid #1e293b; font-size: 13px; background: #0b1426;
+  }
+  .player-title { font-weight: 700; font-size: 13.5px; }
+  video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; object-fit: contain; }
   .q-toggle { display: inline-flex; background: #0f172a; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
-  .q-btn { background: transparent; color: var(--muted); border: none; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .q-btn { background: transparent; color: var(--muted); border: none; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
   .q-btn.active { background: #22c55e; color: #052e16; }
 
   .player-nav-row {
-    padding: 11px 16px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
-    border-top: 1px solid #1e293b; background: #0d1629;
+    padding: 11px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+    border-top: 1px solid #1e293b; background: #0d1629; margin-top: auto;
   }
-  .nav-buttons { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-buttons { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
   .nav-btn {
     background: #1e293b; color: var(--text); border: 1px solid #334155; border-radius: 8px;
-    padding: 7px 13px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    padding: 6px 12px; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
   }
   .nav-btn:hover:not(:disabled) { background: #334155; border-color: #64748b; }
   .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-  .nav-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
-  .player-desc { flex: 1 1 260px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
-  .auto-next { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
+  .nav-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; }
+  .player-desc { flex: 1 1 200px; color: #cbd5e1; font-size: 12.5px; line-height: 1.42; }
+  .auto-next { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
 
-  /* 3D Real Video MoCap + Coaching Panel */
-  .tactical-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 18px; }
-  @media (max-width: 920px) { .tactical-grid { grid-template-columns: 1fr; } }
+  /* 3D Real Video MoCap Box (matched 16:9 height alongside Video!) */
   .t3d-box { background: #060d1b; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
   .t3d-head {
-    padding: 10px 14px; background: #0b1426; border-bottom: 1px solid #1e293b;
+    padding: 9px 14px; background: #0b1426; border-bottom: 1px solid #1e293b;
     display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
   }
   .t3d-title { font-size: 13px; font-weight: 700; color: #e2e8f0; }
-  .cam-bar { display: flex; gap: 5px; flex-wrap: wrap; }
+  .cam-bar { display: flex; gap: 4px; flex-wrap: wrap; }
   .cam-btn, .spd-btn {
     background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 7px;
     padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
   }
   .cam-btn.active, .cam-btn:hover, .spd-btn.active, .spd-btn:hover { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
-  #t3dCanvas { width: 100%; height: 370px; display: block; cursor: grab; touch-action: none; }
+  #t3dCanvas { width: 100%; aspect-ratio: 16 / 9; height: auto; display: block; cursor: grab; touch-action: none; }
   #t3dCanvas:active { cursor: grabbing; }
   .bio-hud {
-    padding: 8px 14px; background: #091325; border-top: 1px solid #1e293b;
-    display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: #93c5fd; font-variant-numeric: tabular-nums;
+    padding: 7px 14px; background: #091325; border-top: 1px solid #1e293b;
+    display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: #93c5fd; font-variant-numeric: tabular-nums;
   }
   .bio-hud strong { color: #e2e8f0; }
   .t3d-ctrl {
-    padding: 9px 14px; background: #0b1426; border-top: 1px solid #1e293b;
+    padding: 8px 14px; background: #0b1426; border-top: 1px solid #1e293b;
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   }
-  .t3d-ctrl input[type=range] { flex: 1 1 130px; accent-color: #38bdf8; }
+  .t3d-ctrl input[type=range] { flex: 1 1 110px; accent-color: #38bdf8; }
   .t3d-opts {
     padding: 8px 14px; background: #080f1e; border-top: 1px solid #1e293b;
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted);
+    margin-top: auto;
   }
   .t3d-opts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #cbd5e1; font-weight: 600; }
 
+  /* Full-width 2-Column Biomechanical Coaching Panel below the Side-by-Side Pair */
   .coach-box {
-    background: #0b1426; border: 1px solid #1e293b; border-radius: 14px; padding: 16px 18px;
-    display: flex; flex-direction: column; gap: 12px;
+    background: #0b1426; border: 1px solid #1e293b; border-radius: 14px; padding: 15px 18px;
+    display: flex; flex-direction: column; gap: 11px; margin-bottom: 18px;
   }
+  .coach-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 780px) { .coach-cols { grid-template-columns: 1fr; } }
   .coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
   .mocap-meta { font-size: 11px; color: #86efac; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); padding: 5px 10px; border-radius: 8px; }
   .rating-pill { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
@@ -191,72 +202,75 @@
 
   <section class="card" id="playerSection">
     <div class="card-title">
-      <span>Highlight Video & Real Video-Tracked 3D Skeleton (Synced 1:1)</span>
+      <span>Side-by-Side Comparison: Highlight Clip & 30fps All-Frame 3D Skeleton (Synced 1:1)</span>
       <span class="card-sub" id="clipCountSub"></span>
     </div>
 
-    <div class="player-wrap">
-      <video id="player" controls playsinline preload="metadata"></video>
-      <div class="player-bar">
-        <span class="player-title" id="pTitle">Select a highlight clip</span>
-        <button class="btn-sm" id="copyClipBtn">🔗 Copy Clip Link</button>
-      </div>
-      <div class="player-nav-row">
-        <div class="nav-buttons">
-          <button class="nav-btn" id="prevBtn">← Prev</button>
-          <span class="nav-counter" id="navCounter">1 / 1</span>
-          <button class="nav-btn" id="nextBtn">Next →</button>
+    <!-- Side-by-Side 50/50 Split: Video Left | Real 30fps 3D Skeleton Right -->
+    <div class="compare-grid">
+      <div class="player-wrap">
+        <div class="player-bar">
+          <span class="player-title" id="pTitle">Select a highlight clip</span>
+          <button class="btn-sm" id="copyClipBtn">🔗 Copy Clip Link</button>
         </div>
-        <div class="player-desc" id="pDesc">Play or scrub the video above — the 3D skeleton, attackers, defenders & ball below track the real footage 1:1!</div>
-        <label class="auto-next"><input type="checkbox" id="autoNext" checked> Auto-next</label>
+        <video id="player" controls playsinline preload="metadata"></video>
+        <div class="player-nav-row">
+          <div class="nav-buttons">
+            <button class="nav-btn" id="prevBtn">← Prev</button>
+            <span class="nav-counter" id="navCounter">1 / 1</span>
+            <button class="nav-btn" id="nextBtn">Next →</button>
+          </div>
+          <div class="player-desc" id="pDesc">Play or scrub the video — the 30fps 3D skeleton, players & ball on the right stay synced 1:1!</div>
+          <label class="auto-next"><input type="checkbox" id="autoNext" checked> Auto-next</label>
+        </div>
       </div>
-    </div>
 
-    <!-- Real Video-Tracked 15-Joint Apple Vision 3D Skeleton + Coaching -->
-    <div class="tactical-grid">
       <div class="t3d-box">
         <div class="t3d-head">
-          <span class="t3d-title">🦴 Real Video-Tracked 3D Skeleton (Apple Vision + Homography)</span>
+          <span class="t3d-title">🦴 30fps 3D Skeleton (All Frames)</span>
           <div class="cam-bar">
             <button class="cam-btn" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK Skeleton</button>
             <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
             <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker POV</button>
             <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top View</button>
-            <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side Biomech</button>
+            <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side</button>
           </div>
         </div>
-        <canvas id="t3dCanvas" width="720" height="405"></canvas>
-        <div class="bio-hud" id="bioHud">Loading real video MoCap…</div>
+        <canvas id="t3dCanvas" width="768" height="432"></canvas>
+        <div class="bio-hud" id="bioHud">Loading 30fps video MoCap…</div>
         <div class="t3d-ctrl">
           <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">▶ Play</button>
           <input type="range" id="t3dSlider" min="0" max="1000" value="0" oninput="T3D.setSliderFrac(this.value/1000)">
           <div style="display:flex;gap:4px;">
             <button class="spd-btn" data-spd="0.25" onclick="T3D.setSpeed(0.25)">0.25×</button>
-            <button class="spd-btn active" data-spd="0.5" onclick="T3D.setSpeed(0.5)">0.5×</button>
-            <button class="spd-btn" data-spd="1" onclick="T3D.setSpeed(1)">1×</button>
+            <button class="spd-btn" data-spd="0.5" onclick="T3D.setSpeed(0.5)">0.5×</button>
+            <button class="spd-btn active" data-spd="1" onclick="T3D.setSpeed(1)">1×</button>
           </div>
         </div>
         <div class="t3d-opts">
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <label><input type="checkbox" checked onchange="T3D.setSync(this.checked)"> 🔗 Sync 1:1 to Video</label>
-            <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> ★ Ideal Coach Ghost</label>
-            <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> Joint Angles</label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <label><input type="checkbox" checked onchange="T3D.setSync(this.checked)"> 🔗 Sync 1:1</label>
+            <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> ★ Coach Ghost</label>
+            <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> Angles</label>
           </div>
-          <div style="display:flex;gap:9px;flex-wrap:wrap;">
-            <span><span class="legend-dot" style="background:#34d399"></span>Left</span>
-            <span><span class="legend-dot" style="background:#60a5fa"></span>Right</span>
-            <span><span class="legend-dot" style="background:#ef4444"></span>ATT/Gloves</span>
-            <span><span class="legend-dot" style="background:#facc15"></span>Tracked Ball</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span><span class="legend-dot" style="background:#34d399"></span>L</span>
+            <span><span class="legend-dot" style="background:#60a5fa"></span>R</span>
+            <span><span class="legend-dot" style="background:#ef4444"></span>ATT</span>
+            <span><span class="legend-dot" style="background:#facc15"></span>Ball</span>
           </div>
         </div>
       </div>
+    </div>
 
-      <div class="coach-box">
-        <div class="coach-head">
-          <strong style="font-size:14px;">🧤 Biomechanical & Tactical Coaching</strong>
-          <span class="rating-pill r-good" id="cRating">–</span>
-        </div>
-        <div class="mocap-meta" id="mocapMeta">Tracking data extracted directly from 4K video</div>
+    <!-- Biomechanical & Tactical Coaching Breakdown (2-column below side-by-side pair) -->
+    <div class="coach-box">
+      <div class="coach-head">
+        <strong style="font-size:14px;">🧤 Biomechanical & Tactical Coaching</strong>
+        <span class="mocap-meta" id="mocapMeta">30fps ALL-FRAME MoCap extracted directly from 4K video</span>
+        <span class="rating-pill r-good" id="cRating">–</span>
+      </div>
+      <div class="coach-cols">
         <div>
           <div class="coach-sec-title" style="color:#4ade80;">What Worked Well</div>
           <ul class="coach-list good" id="cGood"></ul>
@@ -397,7 +411,7 @@ const T3D = (() => {
   let canvas, ctx, mocap = null, coachingScene = null, clipDuration = 12.0;
   let yaw = 0.0, pitch = 0.42, dist = 24.0, followGK = false, camTx = 0, camTy = 7.5;
   let curTx = 0, curTy = 5, curTz = 1.0;
-  let tSec = 0.0, playing = true, speed = 0.5, syncVideo = true, lastTs = 0;
+  let tSec = 0.0, playing = true, speed = 1.0, syncVideo = true, lastTs = 0;
   let dragging = false, lx = 0, ly = 0;
   let showGhost = true, showAngles = true;
 
@@ -430,9 +444,15 @@ const T3D = (() => {
   }
   function setSpeed(s) {
     speed = s;
+    const vid = document.getElementById("player");
+    if (vid && syncVideo) vid.playbackRate = s;
     document.querySelectorAll(".spd-btn").forEach(b => b.classList.toggle("active", parseFloat(b.dataset.spd) === s));
   }
-  function setSync(v) { syncVideo = v; }
+  function setSync(v) {
+    syncVideo = v;
+    const vid = document.getElementById("player");
+    if (vid && syncVideo) vid.playbackRate = speed;
+  }
   function setGhost(v) { showGhost = v; }
   function setAngles(v) { showAngles = v; }
   function togglePlay() {
@@ -467,6 +487,8 @@ const T3D = (() => {
       ? Math.max(durSec || 10, mcData.frames[mcData.frames.length - 1].t)
       : (durSec || 12);
     tSec = 0.0;
+    const vid = document.getElementById("player");
+    if (vid && syncVideo) vid.playbackRate = speed;
     setPreset((coachSc && coachSc.camera) || "behind");
   }
 
@@ -588,7 +610,7 @@ const T3D = (() => {
   function sampleMocap(t) {
     if (!mocap || !mocap.frames || !mocap.frames.length) return null;
     const frs = mocap.frames;
-    const fps = mocap.fps || 8;
+    const fps = mocap.fps || 30;
     const fExact = Math.max(0, Math.min(frs.length - 1.0001, t * fps));
     const i0 = Math.floor(fExact);
     const i1 = Math.min(frs.length - 1, i0 + 1);
@@ -614,24 +636,25 @@ const T3D = (() => {
     // Interpolate real tracked players by persistent track ID + compute real velocity (vx, vy)
     const mapB = {};
     B.p.forEach(p => mapB[p[0]] = p);
-    const prevF = frs[Math.max(0, i0 - 1)];
+    const prevF = frs[Math.max(0, i0 - Math.max(1, Math.round(fps / 10)))];
     const mapP = {};
     prevF.p.forEach(p => mapP[p[0]] = p);
 
+    const dtVel = Math.max(0.03, (B.t - prevF.t) || (1 / fps));
     const players = A.p.map(pa => {
       const id = pa[0], team = pa[1];
       const pb = mapB[id] || pa;
       const pp = mapP[id] || pa;
       const px = pa[2] + (pb[2] - pa[2]) * u;
       const py = pa[3] + (pb[3] - pa[3]) * u;
-      const vx = (pb[2] - pp[2]) * (fps * 0.5);
-      const vy = (pb[3] - pp[3]) * (fps * 0.5);
+      const vx = (pb[2] - pp[2]) / dtVel;
+      const vy = (pb[3] - pp[3]) / dtVel;
       return { id, team, x: px, y: py, vx, vy };
     });
 
-    // Real tracked ball (interpolated only when both adjacent frames have a real ball detection!)
+    // Real tracked ball (interpolated ONLY within a continuous 30fps ballistic segment!)
     let ball = null;
-    if (A.b && B.b && Math.hypot(B.b[0]-A.b[0], B.b[1]-A.b[1]) < 9.0) {
+    if (A.b && B.b && Math.hypot(B.b[0]-A.b[0], B.b[1]-A.b[1]) < 4.5) {
       ball = [
         A.b[0] + (B.b[0] - A.b[0]) * u,
         A.b[1] + (B.b[1] - A.b[1]) * u,
@@ -705,11 +728,12 @@ const T3D = (() => {
       drawLine3D([frs[k].g[0], frs[k].g[1], 0.04], [frs[k+1].g[0], frs[k+1].g[1], 0.04], W, H, col, k <= samp.i0 ? 2.2 : 1.2);
     }
 
-    // Draw fading recent 2.5-second REAL tracked ball trail!
-    const bStart = Math.max(0, samp.i0 - 20);
+    // Draw fading recent 1.8-second REAL tracked ball trail!
+    const fpsNow = mocap.fps || 30;
+    const bStart = Math.max(0, samp.i0 - Math.round(fpsNow * 1.8));
     for (let k = bStart; k < samp.i0; k++) {
       const b1 = frs[k].b, b2 = frs[k+1].b;
-      if (b1 && b2 && Math.hypot(b2[0]-b1[0], b2[1]-b1[1]) < 9.0) {
+      if (b1 && b2 && Math.hypot(b2[0]-b1[0], b2[1]-b1[1]) < 4.5) {
         const alpha = 0.25 + 0.70 * ((k - bStart) / Math.max(1, samp.i0 - bStart));
         drawLine3D(b1, b2, W, H, `rgba(250,204,21,${alpha.toFixed(2)})`, 2.4);
       }
@@ -816,22 +840,23 @@ const T3D = (() => {
 
     const hudEl = document.getElementById("bioHud");
     if (hudEl) {
+      const fpsTag = (mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps";
       hudEl.innerHTML = `
-        <span style="color:#4ade80;"><strong>🎥 VIDEO-TRACKED</strong> (${tSec.toFixed(1)}s)</span>
+        <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (${tSec.toFixed(2)}s)</span>
         <span><strong>Off Line:</strong> ${gy.toFixed(1)}m</span>
         <span><strong>Knee:</strong> ${kneeDeg}°</span>
-        <span><strong>Body Tilt:</strong> ${bodyTilt}°</span>
-        <span><strong>Hand Reach:</strong> ${maxHandZ.toFixed(2)}m</span>
-        <span><strong>Tracked:</strong> ${nAtt} ATT / ${nDef} DEF</span>
-        ${covPct ? `<span><strong>Goal Cov:</strong> ${covPct}%</span>` : ""}
+        <span><strong>Tilt:</strong> ${bodyTilt}°</span>
+        <span><strong>Hand Z:</strong> ${maxHandZ.toFixed(2)}m</span>
+        <span><strong>Players:</strong> ${nAtt} ATT / ${nDef} DEF</span>
+        ${covPct ? `<span><strong>Cov:</strong> ${covPct}%</span>` : ""}
       `;
     }
 
     // Top-left badge
     ctx.fillStyle = "rgba(15,23,42,0.78)";
-    ctx.beginPath(); ctx.roundRect(10, 10, 275, 22, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(10, 10, 295, 22, 6); ctx.fill();
     ctx.fillStyle = "#86efac"; ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("LIVE VIDEO MOCAP • Drag Orbit • Scroll Zoom", 18, 24.5);
+    ctx.fillText("30FPS ALL-FRAME MOCAP • Drag Orbit • Scroll Zoom", 18, 24.5);
 
     const banner = ghostNote ? ("★ " + ghostNote) : (coachingScene && coachingScene.key_moment ? coachingScene.key_moment : "");
     if (banner) {
@@ -1043,7 +1068,7 @@ function renderCoaching(h) {
   const m = h.mocap || {};
   const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
   document.getElementById("mocapMeta").textContent =
-    `🎥 Real Video MoCap: Apple Vision GK skeleton (${m.vision_frames || 0}/${m.total_frames || 0} frames, ${pct}%) + C multi-player & ball tracker @ 8fps`;
+    `🎥 30fps ALL FRAMES (0 skipped): Vision GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + 15fps 6-tile players + player-masked 30fps ball (${m.ball_frames || 0}f)`;
   document.getElementById("cGood").innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
   document.getElementById("cImp").innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
   fetchMocap(h, mc => T3D.loadClip(mc, c.scene3d || null, h.duration));
