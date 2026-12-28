@@ -1,21 +1,22 @@
 {
   "id": "20261227",
   "date": "2026-12-27",
-  "title": "Goalkeeping Highlights & 3D Tactical Review",
-  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Interactive 3D Coaching Breakdown",
+  "title": "Goalkeeping Highlights & 3D Skeleton Biomechanics",
+  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 15-Joint 3D Human Skeleton & Multi-Player Tactics",
   "duration_sec": 5460,
   "highlight_duration_sec": 140,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261227/",
   "summary": {
     "total_clips": 10,
-    "saves": 3,
+    "saves": 2,
     "claims": 0,
     "sweeps": 2,
     "distributions": 3,
+    "reviews": 1,
     "conceded": 2,
-    "shots_on_target": 5,
-    "save_pct": 60.0,
-    "avg_rating": 7.9,
+    "shots_on_target": 4,
+    "save_pct": 50.0,
+    "avg_rating": 7.5,
     "box_threats_faced": 58
   },
   "pressure_bins": [
@@ -143,113 +144,207 @@
       "end_str": "11:48",
       "duration": 13,
       "type": "distribution",
-      "title": "Box Sweep & Long Clearance",
-      "description": "Reads the loose through-ball into the right side of the box, sprints out decisively, controls under pressure, and launches a booming long clearance high upfield.",
+      "title": "Box Scoop Catch, Forward Carry & Long Punt",
+      "description": "Steps right inside the box to cleanly scoop-collect the ball in both hands, carries forward several strides toward the edge of the penalty area, and launches a booming long punt high upfield.",
       "filename": "GK_01_11m35s_DISTRIBUTION.mp4",
       "size_mb": 25.8,
       "size_4k_mb": 81.1,
       "rating": "Good",
-      "rating_score": 8.0,
+      "rating_score": 8.2,
       "coaching": {
         "good": [
-          "Alert starting position off the goal line lets you read the ball into the right channel early.",
-          "Clean, decisive sprint to meet the ball first before the pressing forward can close the angle.",
-          "Gets solid elevation and distance on the clearance to relieve pressure immediately."
+          "Clean, secure low scoop collection inside the right side of the box \u2014 drops body behind the ball with both hands rather than reaching awkwardly.",
+          "Smart use of the full penalty area: carries the ball forward 5\u20136 meters toward the edge of the 18-yard line to gain extra distance and push your defensive line up.",
+          "Strong, crisp elevation on the long punt to flip field position."
         ],
         "improve": [
-          "Take a quick shoulder scan toward the right flank before striking so you can pick out an unmarked midfielder or winger instead of a 50/50 aerial clearance.",
-          "Open your hips slightly earlier on the approach to strike through the center of the ball with less body drift toward the touchline."
+          "Keep your chin up earlier during the forward carry (steps 2\u20134) to scan the wide midfielders/wingers before committing to a high punt \u2014 a driven side-volley or quick throw to an unmarked full-back keeps possession higher.",
+          "Keep your kicking-side torso slightly more over the ball at impact to drive a flatter trajectory with less hang-time (giving opposition defenders less time to set under it)."
         ],
         "scene3d": {
-          "camera": "behind",
-          "gk_path": [
-            [
-              0,
-              1.5
-            ],
-            [
-              4.5,
-              4.0
-            ],
-            [
-              9.5,
-              9.5
-            ],
-            [
-              10.5,
-              11.5
-            ]
+          "camera": "gk_closeup",
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": 0.0,
+              "y": 1.8,
+              "face": 0.1,
+              "pose": "set_stance",
+              "phase": "Low Set Stance"
+            },
+            {
+              "t": 0.25,
+              "x": 3.2,
+              "y": 3.5,
+              "face": 0.45,
+              "pose": "sprint",
+              "phase": "Shift Right to Ball"
+            },
+            {
+              "t": 0.42,
+              "x": 5.5,
+              "y": 5.2,
+              "face": 0.35,
+              "pose": "scoop_catch",
+              "phase": "Low Scoop Catch in Box"
+            },
+            {
+              "t": 0.68,
+              "x": 6.8,
+              "y": 11.5,
+              "face": 0.08,
+              "pose": "carry_run",
+              "phase": "Carry Forward to Box Edge"
+            },
+            {
+              "t": 0.84,
+              "x": 7.0,
+              "y": 14.5,
+              "face": 0.05,
+              "pose": "punt_kick",
+              "phase": "Drop & Long Punt"
+            },
+            {
+              "t": 1.0,
+              "x": 6.5,
+              "y": 14.0,
+              "face": 0.0,
+              "pose": "idle_alert",
+              "phase": "Follow-Through & Scan"
+            }
           ],
-          "ball_path": [
-            [
-              12,
-              24,
-              0.2
-            ],
-            [
-              11.0,
-              15.0,
-              0.1
-            ],
-            [
-              10.5,
-              11.5,
-              0.1
-            ],
-            [
-              6.0,
-              32.0,
-              6.5
-            ]
+          "ghost": {
+            "t_min": 0.72,
+            "t_max": 0.94,
+            "x": 6.2,
+            "y": 14.2,
+            "face": -0.25,
+            "pose": "punt_kick",
+            "note": "Ideal: Torso slightly more over ball for flatter driven side-volley to open winger"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": 8.5,
+              "y": 18.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.42,
+              "x": 5.5,
+              "y": 5.4,
+              "z": 0.25
+            },
+            {
+              "t": 0.68,
+              "x": 6.8,
+              "y": 11.8,
+              "z": 1.05
+            },
+            {
+              "t": 0.82,
+              "x": 7.0,
+              "y": 14.9,
+              "z": 0.65
+            },
+            {
+              "t": 1.0,
+              "x": 4.5,
+              "y": 31.0,
+              "z": 6.2
+            }
           ],
           "attackers": [
             {
               "label": "Pressing ST",
-              "path": [
-                [
-                  4,
-                  22
-                ],
-                [
-                  6.5,
-                  16.5
-                ],
-                [
-                  8.5,
-                  13.5
-                ],
-                [
-                  9.0,
-                  13.0
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 4.5,
+                  "y": 20.0,
+                  "face": 3.0,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.45,
+                  "x": 6.0,
+                  "y": 14.5,
+                  "face": 3.0,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.85,
+                  "x": 6.8,
+                  "y": 17.0,
+                  "face": 3.1,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 1.0,
+                  "x": 6.5,
+                  "y": 19.0,
+                  "face": 0.0,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "defenders": [
             {
-              "label": "RB",
-              "path": [
-                [
-                  11,
-                  17
-                ],
-                [
-                  13.5,
-                  19
-                ],
-                [
-                  14.5,
-                  22
-                ],
-                [
-                  15.0,
-                  24
-                ]
+              "label": "RB (Open)",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 11.5,
+                  "y": 14.0,
+                  "face": 0.1,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.5,
+                  "x": 13.5,
+                  "y": 18.5,
+                  "face": 0.0,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": 14.5,
+                  "y": 24.5,
+                  "face": 0.0,
+                  "pose": "sprint"
+                }
+              ]
+            },
+            {
+              "label": "CB",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -2.5,
+                  "y": 12.0,
+                  "face": 0.2,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.6,
+                  "x": -3.0,
+                  "y": 16.5,
+                  "face": 0.0,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": -3.0,
+                  "y": 21.0,
+                  "face": 0.0,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "shot_cone": false,
-          "key_moment": "t=0.62 \u2022 Strikes clearance at 11.5m off line"
+          "key_moment": "Scoop catch (5m) -> 6m forward carry -> Long punt at box edge"
         }
       }
     },
@@ -262,7 +357,7 @@
       "duration": 11,
       "type": "sweep",
       "title": "Sweeper Pass Under Pressure",
-      "description": "Anticipates the through-ball across the 6-yard area, sprints out right ahead of an onrushing attacker, and calmly sweeps a clean pass out to relieve pressure.",
+      "description": "Anticipates the through-ball across the 6-yard area, sprints out right ahead of an onrushing attacker, and calmly sweeps a clean right-footed pass out to relieve pressure.",
       "filename": "GK_02_12m49s_SWEEP.mp4",
       "size_mb": 21.9,
       "size_4k_mb": 67.7,
@@ -270,104 +365,158 @@
       "rating_score": 8.3,
       "coaching": {
         "good": [
-          "Sharp anticipation to leave the line the instant the through-ball breaks past the defense.",
-          "Maintains composure under closing pressure instead of panicking or diving in recklessly.",
-          "Quick recovery stride straight back toward the center of the goal immediately after clearing."
+          "Sharp trigger read \u2014 leaves the goal line the instant the through-ball penetrates behind the back line.",
+          "Balanced footwork on arrival allows a clean, controlled first-time sweep pass instead of a wild slice.",
+          "Immediate recovery back toward the central goal line after releasing the ball."
         ],
         "improve": [
-          "Keep a slightly higher starting line (~3\u20134m off the goal line when the defense pushes up) so you cut the travel distance in half and arrive with more time on the ball.",
-          "Call loudly ('KEEPER!') early so nearby defenders peel wide to give you a clean passing lane."
+          "Hold a higher starting line (~3.5\u20134m off goal when the back four pushes up) \u2014 as the Ideal Ghost shows, starting 2m higher cuts your sprint distance and gives you extra time to pick a teammate.",
+          "Open your hips ~20\u00b0 earlier on the last two strides so your plant foot points straight toward your right-back passing target."
         ],
         "scene3d": {
-          "camera": "tactical",
-          "gk_path": [
-            [
-              -0.5,
-              1.8
-            ],
-            [
-              1.5,
-              4.5
-            ],
-            [
-              4.8,
-              7.8
-            ],
-            [
-              1.5,
-              3.5
-            ]
+          "camera": "behind",
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": -0.5,
+              "y": 1.6,
+              "face": 0.05,
+              "pose": "set_stance",
+              "phase": "Starting Line (Deep)"
+            },
+            {
+              "t": 0.35,
+              "x": 1.8,
+              "y": 4.8,
+              "face": 0.55,
+              "pose": "sprint",
+              "phase": "Sprint Out to Intercept"
+            },
+            {
+              "t": 0.6,
+              "x": 4.8,
+              "y": 7.8,
+              "face": 0.65,
+              "pose": "kick_right",
+              "phase": "First-Time Sweep Pass"
+            },
+            {
+              "t": 0.8,
+              "x": 3.0,
+              "y": 5.2,
+              "face": -2.4,
+              "pose": "sprint",
+              "phase": "Recovery Arc"
+            },
+            {
+              "t": 1.0,
+              "x": 0.5,
+              "y": 3.0,
+              "face": 0.15,
+              "pose": "set_stance",
+              "phase": "Reset Central"
+            }
           ],
-          "ball_path": [
-            [
-              -4,
-              22,
-              0.2
-            ],
-            [
-              1.0,
-              13.0,
-              0.1
-            ],
-            [
-              5.0,
-              8.0,
-              0.1
-            ],
-            [
-              13.0,
-              21.0,
-              1.8
-            ]
+          "ghost": {
+            "t_min": 0.0,
+            "t_max": 0.38,
+            "x": 0.2,
+            "y": 4.0,
+            "face": 0.25,
+            "pose": "set_stance",
+            "note": "Ideal: Higher starting position (~4m off line) cuts sprint distance in half"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": -4.0,
+              "y": 21.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.35,
+              "x": 1.0,
+              "y": 13.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.6,
+              "x": 5.0,
+              "y": 8.0,
+              "z": 0.15
+            },
+            {
+              "t": 1.0,
+              "x": 14.0,
+              "y": 22.0,
+              "z": 1.4
+            }
           ],
           "attackers": [
             {
-              "label": "Striker",
-              "path": [
-                [
-                  -1,
-                  19
-                ],
-                [
-                  1.8,
-                  13.5
-                ],
-                [
-                  4.2,
-                  9.5
-                ],
-                [
-                  5.2,
-                  8.8
-                ]
+              "label": "Pressing ST",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -1.0,
+                  "y": 18.5,
+                  "face": 2.7,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.55,
+                  "x": 4.0,
+                  "y": 9.8,
+                  "face": 2.6,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.75,
+                  "x": 5.2,
+                  "y": 8.5,
+                  "face": 2.0,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 1.0,
+                  "x": 6.5,
+                  "y": 11.0,
+                  "face": 0.5,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "defenders": [
             {
               "label": "CB",
-              "path": [
-                [
-                  -3.5,
-                  15
-                ],
-                [
-                  -2.0,
-                  12
-                ],
-                [
-                  -1.0,
-                  10
-                ],
-                [
-                  -2.5,
-                  13
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -3.5,
+                  "y": 15.0,
+                  "face": 2.5,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.6,
+                  "x": -1.0,
+                  "y": 10.5,
+                  "face": 1.8,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 1.0,
+                  "x": -2.5,
+                  "y": 14.0,
+                  "face": 0.2,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "shot_cone": false,
-          "key_moment": "t=0.60 \u2022 Beats striker to the ball at 8m"
+          "key_moment": "Beats striker at 8m -> Clean sweep pass -> Central recovery"
         }
       }
     },
@@ -378,135 +527,262 @@
       "start_str": "32:19",
       "end_str": "32:36",
       "duration": 17,
-      "type": "save",
-      "title": "Double Brave 1v1 & Rebound Stop",
-      "description": "Sprints out right to slide-block the initial 1v1 chance at the attacker's feet, then scrambles back up instantly and dives across the 6-yard box to smother the rebound.",
-      "filename": "GK_03_32m19s_SAVE.mp4",
+      "type": "review",
+      "title": "Box Trick Under Pressure \u2014 CB Last-Moment Save",
+      "description": "Receives a back-pass inside the box and attempts a dribble trick to beat the pressing forward, loses balance on the right side leaving the net open, and is rescued as the center-back slides in to block the striker's shot at the last moment.",
+      "filename": "GK_03_32m19s_REVIEW.mp4",
       "size_mb": 33.7,
       "size_4k_mb": 105.7,
-      "rating": "Excellent",
-      "rating_score": 9.2,
+      "rating": "Needs Improvement",
+      "rating_score": 4.8,
       "coaching": {
         "good": [
-          "Fearless commitment to close down the right-channel 1v1 and make yourself big at the moment of contact.",
-          "Outstanding second-effort recovery speed \u2014 bouncing straight back off the turf to track the loose rebound across the box.",
-          "Maintains eye contact on the ball all the way through both actions instead of turning away."
+          "Positive instinct to scramble straight back off the turf and dive across to help contest the follow-up shot instead of giving up.",
+          "Good awareness to receive the back-pass outside the line of the goalposts initially (so a miscontrol won't roll straight into your own net)."
         ],
         "improve": [
-          "On the initial right-side smother, try to drive the parry/block wider toward the touchline rather than back into the central 6-yard danger zone.",
-          "Use a split-second 'set' step just before the block (K-block / spread block) so your chest stays upright longer and you can adjust faster if the striker cuts back."
+          "DECISION-MAKING RULE: Inside the penalty box with a pressing striker < 3m away and an unmarked second striker (#3) lurking centrally, NEVER attempt a turn/dribble trick. Take a clean first-time clearance wide or into touch.",
+          "BODY MECHANICS: Turning across the attacker's momentum puts your center of mass off-axis, causing the slip/tumble at 32:28 and exposing an empty 7.32m goal.",
+          "Credit your CB for the heroic last-second goal-line block \u2014 use the Ideal Ghost to see the safe first-time right-touchline clearance angle."
         ],
         "scene3d": {
           "camera": "behind",
-          "gk_path": [
-            [
-              -0.5,
-              2.0
-            ],
-            [
-              5.5,
-              5.5
-            ],
-            [
-              3.5,
-              5.0
-            ],
-            [
-              0.5,
-              4.2
-            ]
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": -1.5,
+              "y": 2.2,
+              "face": -0.25,
+              "pose": "set_stance",
+              "phase": "Receive Back-Pass"
+            },
+            {
+              "t": 0.28,
+              "x": 1.2,
+              "y": 5.5,
+              "face": 0.35,
+              "pose": "sprint",
+              "phase": "Control in Center-Right"
+            },
+            {
+              "t": 0.44,
+              "x": 4.8,
+              "y": 6.8,
+              "face": 1.2,
+              "pose": "dribble_trick",
+              "phase": "Risky Dribble Trick!"
+            },
+            {
+              "t": 0.56,
+              "x": 6.2,
+              "y": 6.0,
+              "face": 2.1,
+              "pose": "tumble",
+              "phase": "Closed Down & Tumble"
+            },
+            {
+              "t": 0.72,
+              "x": 3.8,
+              "y": 5.2,
+              "face": -1.6,
+              "pose": "sprint",
+              "phase": "Desperate Recovery"
+            },
+            {
+              "t": 0.84,
+              "x": 1.8,
+              "y": 4.4,
+              "face": -0.8,
+              "pose": "dive_left",
+              "phase": "Late Dive (CB Blocks!)"
+            },
+            {
+              "t": 1.0,
+              "x": 1.2,
+              "y": 4.2,
+              "face": -0.3,
+              "pose": "idle_alert",
+              "phase": "Rescued by CB"
+            }
           ],
-          "ball_path": [
-            [
-              9.5,
-              17,
-              0.2
-            ],
-            [
-              6.2,
-              6.2,
-              0.2
-            ],
-            [
-              2.2,
-              6.0,
-              0.4
-            ],
-            [
-              0.5,
-              4.2,
-              0.2
-            ]
+          "ghost": {
+            "t_min": 0.36,
+            "t_max": 0.58,
+            "x": 3.5,
+            "y": 6.2,
+            "face": 0.85,
+            "pose": "kick_right",
+            "note": "Ideal: First-time clearance wide toward touchline before striker closes down!"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": -7.5,
+              "y": 11.5,
+              "z": 0.15
+            },
+            {
+              "t": 0.32,
+              "x": 1.8,
+              "y": 6.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.46,
+              "x": 5.2,
+              "y": 6.6,
+              "z": 0.15
+            },
+            {
+              "t": 0.58,
+              "x": 4.5,
+              "y": 7.5,
+              "z": 0.2
+            },
+            {
+              "t": 0.75,
+              "x": 0.4,
+              "y": 8.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.84,
+              "x": -0.4,
+              "y": 3.8,
+              "z": 0.35
+            },
+            {
+              "t": 1.0,
+              "x": -6.5,
+              "y": 9.0,
+              "z": 0.25
+            }
           ],
           "attackers": [
             {
-              "label": "Striker 1",
-              "path": [
-                [
-                  10,
-                  18
-                ],
-                [
-                  7.0,
-                  8.0
-                ],
-                [
-                  6.2,
-                  6.5
-                ],
-                [
-                  5.5,
-                  6.0
-                ]
+              "label": "Pressing FW",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 2.0,
+                  "y": 14.5,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.44,
+                  "x": 4.5,
+                  "y": 8.2,
+                  "face": 2.6,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.56,
+                  "x": 5.8,
+                  "y": 6.8,
+                  "face": 2.4,
+                  "pose": "slide_block"
+                },
+                {
+                  "t": 1.0,
+                  "x": 5.0,
+                  "y": 7.5,
+                  "face": -1.5,
+                  "pose": "idle_alert"
+                }
               ]
             },
             {
-              "label": "Rebound ST",
-              "path": [
-                [
-                  -2,
-                  16
-                ],
-                [
-                  0.0,
-                  11.5
-                ],
-                [
-                  1.8,
-                  7.2
-                ],
-                [
-                  1.5,
-                  6.5
-                ]
+              "label": "Shooter #3",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -2.0,
+                  "y": 14.0,
+                  "face": 3.0,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.56,
+                  "x": 0.0,
+                  "y": 10.5,
+                  "face": 3.1,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.75,
+                  "x": 0.4,
+                  "y": 8.2,
+                  "face": 3.1,
+                  "pose": "shoot_right"
+                },
+                {
+                  "t": 1.0,
+                  "x": 0.2,
+                  "y": 7.5,
+                  "face": 3.1,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "defenders": [
             {
-              "label": "CB",
-              "path": [
-                [
-                  2,
-                  14
-                ],
-                [
-                  2.5,
-                  10
-                ],
-                [
-                  2.8,
-                  7.5
-                ],
-                [
-                  3.2,
-                  6.0
-                ]
+              "label": "CB (HERO SAVE!)",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -6.5,
+                  "y": 11.5,
+                  "face": 1.5,
+                  "pose": "kick_right"
+                },
+                {
+                  "t": 0.55,
+                  "x": -3.5,
+                  "y": 8.5,
+                  "face": 2.2,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.78,
+                  "x": -0.8,
+                  "y": 4.2,
+                  "face": 1.4,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.85,
+                  "x": -0.4,
+                  "y": 3.8,
+                  "face": 1.2,
+                  "pose": "cb_slide_save"
+                },
+                {
+                  "t": 1.0,
+                  "x": -1.8,
+                  "y": 5.0,
+                  "face": -0.5,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "shot_cone": true,
-          "key_moment": "t=0.45 1v1 block -> t=0.82 rebound dive"
+          "danger_arrow": {
+            "t_min": 0.6,
+            "t_max": 0.85,
+            "from": [
+              0.4,
+              8.2
+            ],
+            "to": [
+              -0.4,
+              0.2
+            ],
+            "label": "OPEN GOAL SHOT!"
+          },
+          "key_moment": "Trick lost (32:28) -> Empty net strike -> CB last-moment block (32:32)"
         }
       }
     },
@@ -519,7 +795,7 @@
       "duration": 14,
       "type": "save",
       "title": "Full-Stretch Diving Save (Right)",
-      "description": "Low, balanced set stance as the strike comes in from the right channel, followed by an explosive horizontal mid-air dive tipping the fierce shot cleanly past the far post.",
+      "description": "Balanced low set stance as the strike comes in from the right channel, followed by an explosive horizontal mid-air dive tipping the fierce shot cleanly past the far post.",
       "filename": "GK_04_46m19s_SAVE.mp4",
       "size_mb": 27.4,
       "size_4k_mb": 87.3,
@@ -527,125 +803,177 @@
       "rating_score": 9.5,
       "coaching": {
         "good": [
-          "Textbook low athletic set position right before the striker connects \u2014 feet shoulder-width, weight slightly forward on the balls of the feet.",
-          "Explosive lateral push-off achieving full horizontal extension with strong wrists to redirect the ball safely past the right post.",
-          "Immediate bounce-back recovery onto your feet in case of a follow-up."
+          "Textbook pre-shot biomechanics: low center of mass (~0.82m), knees flexed ~36\u00b0, weight balanced forward on the balls of your feet at the exact instant of contact.",
+          "Explosive lateral drive off the right leg achieves full horizontal body extension with firm wrists redirecting the shot wide past the right post.",
+          "Fast, clean hip-roll landing and immediate bounce-back onto your feet."
         ],
         "improve": [
-          "Step slightly forward (15\u00b0 diagonal attack angle toward the ball) rather than purely parallel to the goal line \u2014 it cuts the shot angle even further and turns fingertips into a firm palm parry.",
-          "Keep the trailing (top) hand driving through alongside the bottom hand on mid-height drives for maximum stability against pace."
+          "Angle your push-off step ~15\u00b0 FORWARD diagonally (shown by the Ideal Ghost) instead of purely parallel to the goal line \u2014 attacking the ball cuts the shooting angle further and turns fingertips into a stronger palm parry.",
+          "Keep the top (left) hand driving closely behind the bottom hand on mid-height shots for extra wrist reinforcement against deflected pace."
         ],
         "scene3d": {
-          "camera": "behind",
-          "gk_path": [
-            [
-              0.2,
-              2.5
-            ],
-            [
-              0.8,
-              2.8
-            ],
-            [
-              2.8,
-              2.7
-            ],
-            [
-              2.5,
-              2.5
-            ]
+          "camera": "gk_closeup",
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": -0.2,
+              "y": 2.4,
+              "face": 0.2,
+              "pose": "set_stance",
+              "phase": "Balanced Low Set Stance"
+            },
+            {
+              "t": 0.36,
+              "x": 0.6,
+              "y": 2.6,
+              "face": 0.32,
+              "pose": "set_stance",
+              "phase": "Micro-Hop & Read Strike"
+            },
+            {
+              "t": 0.56,
+              "x": 2.8,
+              "y": 2.6,
+              "face": 0.25,
+              "pose": "dive_right",
+              "phase": "Full-Stretch Right Parry!"
+            },
+            {
+              "t": 0.78,
+              "x": 3.1,
+              "y": 2.5,
+              "face": 0.25,
+              "pose": "tumble",
+              "phase": "Clean Roll Landing"
+            },
+            {
+              "t": 1.0,
+              "x": 2.2,
+              "y": 2.6,
+              "face": 0.15,
+              "pose": "set_stance",
+              "phase": "Fast Recovery Stance"
+            }
           ],
-          "ball_path": [
-            [
-              6.0,
-              14.5,
-              0.3
-            ],
-            [
-              4.2,
-              8.2,
-              0.9
-            ],
-            [
-              2.9,
-              2.6,
-              1.1
-            ],
-            [
-              6.2,
-              -1.5,
-              0.6
-            ]
+          "ghost": {
+            "t_min": 0.44,
+            "t_max": 0.68,
+            "x": 2.6,
+            "y": 3.6,
+            "face": 0.3,
+            "pose": "dive_right",
+            "note": "Ideal: Attack ball at 15\u00b0 forward diagonal to cut extra angle"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": 7.5,
+              "y": 17.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.38,
+              "x": 5.8,
+              "y": 13.8,
+              "z": 0.25
+            },
+            {
+              "t": 0.56,
+              "x": 3.1,
+              "y": 2.6,
+              "z": 1.05
+            },
+            {
+              "t": 1.0,
+              "x": 7.5,
+              "y": -2.0,
+              "z": 0.4
+            }
           ],
           "attackers": [
             {
               "label": "Shooter",
-              "path": [
-                [
-                  8.0,
-                  18
-                ],
-                [
-                  6.5,
-                  15.0
-                ],
-                [
-                  5.8,
-                  14.2
-                ],
-                [
-                  5.2,
-                  13.5
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 8.0,
+                  "y": 17.5,
+                  "face": 2.9,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.38,
+                  "x": 5.8,
+                  "y": 13.8,
+                  "face": 2.9,
+                  "pose": "shoot_right"
+                },
+                {
+                  "t": 1.0,
+                  "x": 5.0,
+                  "y": 12.2,
+                  "face": 2.9,
+                  "pose": "idle_alert"
+                }
               ]
             },
             {
               "label": "Far-Post ST",
-              "path": [
-                [
-                  -4.5,
-                  17
-                ],
-                [
-                  -4.0,
-                  12
-                ],
-                [
-                  -3.2,
-                  8.0
-                ],
-                [
-                  -2.8,
-                  7.0
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -4.5,
+                  "y": 16.5,
+                  "face": 3.0,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.56,
+                  "x": -3.2,
+                  "y": 8.5,
+                  "face": 3.1,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": -2.8,
+                  "y": 6.5,
+                  "face": 2.8,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "defenders": [
             {
               "label": "CB",
-              "path": [
-                [
-                  2.5,
-                  16
-                ],
-                [
-                  3.5,
-                  14
-                ],
-                [
-                  4.0,
-                  13.2
-                ],
-                [
-                  3.8,
-                  12.5
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 2.5,
+                  "y": 15.5,
+                  "face": 2.6,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.5,
+                  "x": 3.8,
+                  "y": 12.8,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": 3.5,
+                  "y": 11.0,
+                  "face": 2.9,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "shot_cone": true,
-          "key_moment": "t=0.55 \u2022 Full-stretch right parry past post"
+          "key_moment": "Low set stance -> Explosive horizontal right parry (46:26)"
         }
       }
     },
@@ -666,125 +994,183 @@
       "rating_score": 5.8,
       "coaching": {
         "good": [
-          "Quick reaction on the first phase near the left post and strong determination to reset immediately for the second ball.",
-          "Got down quickly to the low strike and nearly reached the bottom-left corner."
+          "Sharp reaction on the first near-post phase and strong determination to reset immediately for the second ball.",
+          "Good commitment getting down quickly toward the bottom-left corner."
         ],
         "improve": [
-          "After the first corner phase rebounds out to the left edge of the box, reset 1\u20131.5m FURTHER OFF the goal line toward the shooter \u2014 staying deep on the line leaves the bottom-left corner wide open.",
-          "Avoid a slight weight shift back onto the heels during the reset; a crisp micro-hop ('set step') right as the striker plants their standing foot lets you explode down faster to the low near corner.",
-          "Communicate with the near-post defender to step out and block the second-phase shooting lane immediately."
+          "DEPTH OFF LINE (See Ideal Ghost): After the first corner clears out to the left edge of the box, advance 1.5m FURTHER OFF the goal line toward the shooter. Staying deep at 1.2m leaves ~30% more bottom-left corner exposed.",
+          "SET TIMING: Avoid rock-back weight on the heels during the reset; plant both feet with a crisp micro-hop *before* the striker swings so your hips collapse straight down faster.",
+          "Direct the near-post defender loudly to step out and shut down the second-phase shooting lane."
         ],
         "scene3d": {
           "camera": "striker",
-          "gk_path": [
-            [
-              -2.0,
-              1.2
-            ],
-            [
-              -2.8,
-              1.5
-            ],
-            [
-              -1.0,
-              1.4
-            ],
-            [
-              -2.9,
-              1.3
-            ]
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": -2.0,
+              "y": 1.1,
+              "face": -0.55,
+              "pose": "set_stance",
+              "phase": "Guard Near Post (Corner)"
+            },
+            {
+              "t": 0.25,
+              "x": -2.8,
+              "y": 1.3,
+              "face": -0.6,
+              "pose": "dive_left",
+              "phase": "First-Phase Lunge"
+            },
+            {
+              "t": 0.5,
+              "x": -1.2,
+              "y": 1.3,
+              "face": -0.45,
+              "pose": "set_stance",
+              "phase": "Deep Reset (Too Close to Line)"
+            },
+            {
+              "t": 0.72,
+              "x": -2.9,
+              "y": 1.2,
+              "face": -0.45,
+              "pose": "dive_left",
+              "phase": "Beaten Low Inside Left Post"
+            },
+            {
+              "t": 1.0,
+              "x": -3.1,
+              "y": 0.6,
+              "face": -0.8,
+              "pose": "tumble",
+              "phase": "Ball in Side-Netting"
+            }
           ],
-          "ball_path": [
-            [
-              -10.0,
-              12.0,
-              0.4
-            ],
-            [
-              -6.5,
-              10.5,
-              0.2
-            ],
-            [
-              -3.2,
-              0.2,
-              0.3
-            ],
-            [
-              -3.3,
-              -1.8,
-              0.2
-            ]
+          "ghost": {
+            "t_min": 0.44,
+            "t_max": 0.76,
+            "x": -2.3,
+            "y": 2.9,
+            "face": -0.55,
+            "pose": "set_stance",
+            "note": "Ideal: Step 1.5m forward off line on reset to shrink bottom-left angle!"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": -11.0,
+              "y": 2.0,
+              "z": 1.8
+            },
+            {
+              "t": 0.26,
+              "x": -3.5,
+              "y": 3.0,
+              "z": 0.5
+            },
+            {
+              "t": 0.56,
+              "x": -6.5,
+              "y": 10.5,
+              "z": 0.15
+            },
+            {
+              "t": 0.73,
+              "x": -3.3,
+              "y": 0.0,
+              "z": 0.28
+            },
+            {
+              "t": 1.0,
+              "x": -3.4,
+              "y": -1.8,
+              "z": 0.2
+            }
           ],
           "attackers": [
             {
               "label": "Shooter",
-              "path": [
-                [
-                  -8.5,
-                  13
-                ],
-                [
-                  -7.2,
-                  11.2
-                ],
-                [
-                  -6.5,
-                  10.5
-                ],
-                [
-                  -5.8,
-                  9.5
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -8.5,
+                  "y": 13.0,
+                  "face": 2.6,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.56,
+                  "x": -6.5,
+                  "y": 10.5,
+                  "face": 2.7,
+                  "pose": "shoot_right"
+                },
+                {
+                  "t": 1.0,
+                  "x": -5.5,
+                  "y": 9.0,
+                  "face": 2.8,
+                  "pose": "idle_alert"
+                }
               ]
             },
             {
               "label": "Central ST",
-              "path": [
-                [
-                  0.5,
-                  11
-                ],
-                [
-                  0.8,
-                  8.5
-                ],
-                [
-                  1.0,
-                  7.0
-                ],
-                [
-                  1.2,
-                  6.5
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 0.5,
+                  "y": 10.0,
+                  "face": 3.1,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.65,
+                  "x": 1.0,
+                  "y": 7.0,
+                  "face": 3.1,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": 1.2,
+                  "y": 6.0,
+                  "face": 2.6,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "defenders": [
             {
               "label": "LB",
-              "path": [
-                [
-                  -5.0,
-                  8
-                ],
-                [
-                  -4.8,
-                  8.5
-                ],
-                [
-                  -4.5,
-                  8.2
-                ],
-                [
-                  -4.2,
-                  7.8
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -4.8,
+                  "y": 7.0,
+                  "face": 2.5,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.6,
+                  "x": -4.5,
+                  "y": 8.0,
+                  "face": 2.6,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": -4.2,
+                  "y": 7.5,
+                  "face": 2.8,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "shot_cone": true,
-          "key_moment": "t=0.68 \u2022 Low finish inside left post"
+          "key_moment": "Deep reset (1.3m) -> Low strike beats dive inside left post (53:11)"
         }
       }
     },
@@ -797,7 +1183,7 @@
       "duration": 12,
       "type": "distribution",
       "title": "Quick Left-Side Goal Kick",
-      "description": "Retrieves the ball rapidly on the left, sets it cleanly on the 6-yard corner, and plays a crisp, composed restart pass out from the back.",
+      "description": "Retrieves the ball rapidly on the left, places it cleanly on the 6-yard corner, and plays a crisp, composed restart pass out from the back.",
       "filename": "GK_06_56m36s_DISTRIBUTION.mp4",
       "size_mb": 23.6,
       "size_4k_mb": 72.4,
@@ -805,103 +1191,150 @@
       "rating_score": 7.8,
       "coaching": {
         "good": [
-          "Fast tempo retrieving and placing the ball keeps your team's rhythm high before opponents reorganize.",
-          "Calm, controlled footwork and balanced follow-through on the restart pass."
+          "Fast tempo retrieving and setting the ball keeps your team on the front foot.",
+          "Balanced plant foot and controlled follow-through on the goal kick."
         ],
         "improve": [
-          "Lift your head earlier while placing the ball to spot both the short full-back option and the diagonal switch to the far wing.",
-          "Immediately after striking, recover back toward your central depth line (~3m off goal) in case the first pass gets intercepted."
+          "Scan the central pivot and far flank before backing up so you can choose between short build-up and diagonal switch.",
+          "Recover back immediately toward the central goal depth line (see Ideal Ghost) once the pass leaves your foot."
         ],
         "scene3d": {
           "camera": "behind",
-          "gk_path": [
-            [
-              -9.0,
-              1.0
-            ],
-            [
-              -5.5,
-              5.2
-            ],
-            [
-              -6.2,
-              3.8
-            ],
-            [
-              -4.8,
-              5.5
-            ]
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": -9.0,
+              "y": 1.0,
+              "face": 0.55,
+              "pose": "sprint",
+              "phase": "Fast Ball Retrieval"
+            },
+            {
+              "t": 0.35,
+              "x": -5.6,
+              "y": 5.3,
+              "face": 0.2,
+              "pose": "scoop_catch",
+              "phase": "Place Ball on 6-Yard Line"
+            },
+            {
+              "t": 0.55,
+              "x": -6.3,
+              "y": 3.4,
+              "face": -0.15,
+              "pose": "sprint",
+              "phase": "Approach Run-Up"
+            },
+            {
+              "t": 0.76,
+              "x": -5.5,
+              "y": 5.3,
+              "face": -0.25,
+              "pose": "kick_right",
+              "phase": "Crisp Goal Kick Pass"
+            },
+            {
+              "t": 1.0,
+              "x": -4.2,
+              "y": 4.2,
+              "face": 0.1,
+              "pose": "idle_alert",
+              "phase": "Begin Recovery"
+            }
           ],
-          "ball_path": [
-            [
-              -9.2,
-              0.5,
-              0.1
-            ],
-            [
-              -5.5,
-              5.5,
-              0.1
-            ],
-            [
-              -5.5,
-              5.5,
-              0.1
-            ],
-            [
-              -12.0,
-              22.0,
-              1.5
-            ]
+          "ghost": {
+            "t_min": 0.8,
+            "t_max": 1.0,
+            "x": -1.5,
+            "y": 3.2,
+            "face": 0.05,
+            "pose": "set_stance",
+            "note": "Ideal: Sprint straight back to central depth line after striking"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": -9.2,
+              "y": 0.8,
+              "z": 0.15
+            },
+            {
+              "t": 0.35,
+              "x": -5.5,
+              "y": 5.5,
+              "z": 0.15
+            },
+            {
+              "t": 0.75,
+              "x": -5.5,
+              "y": 5.5,
+              "z": 0.15
+            },
+            {
+              "t": 1.0,
+              "x": -12.5,
+              "y": 22.5,
+              "z": 1.35
+            }
           ],
           "attackers": [
             {
               "label": "Pressing FW",
-              "path": [
-                [
-                  -3,
-                  18
-                ],
-                [
-                  -4.5,
-                  16.5
-                ],
-                [
-                  -6.0,
-                  16.0
-                ],
-                [
-                  -7.0,
-                  15.5
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -3.0,
+                  "y": 18.0,
+                  "face": 2.9,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.75,
+                  "x": -6.0,
+                  "y": 16.0,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": -8.0,
+                  "y": 16.5,
+                  "face": 2.6,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "defenders": [
             {
-              "label": "LB",
-              "path": [
-                [
-                  -11,
-                  14
-                ],
-                [
-                  -12,
-                  17
-                ],
-                [
-                  -12.5,
-                  20
-                ],
-                [
-                  -12.5,
-                  22
-                ]
+              "label": "LB Target",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -11.0,
+                  "y": 14.0,
+                  "face": 3.0,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.75,
+                  "x": -12.5,
+                  "y": 19.5,
+                  "face": 3.0,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 1.0,
+                  "x": -12.5,
+                  "y": 22.5,
+                  "face": 0.2,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "shot_cone": false,
-          "key_moment": "t=0.72 \u2022 Crisp goal kick restart from left"
+          "key_moment": "Quick retrieval -> Clean 6-yard placement -> Crisp restart pass"
         }
       }
     },
@@ -914,7 +1347,7 @@
       "duration": 16,
       "type": "sweep",
       "title": "1v1 Sweeper Slide & Full-Box Recovery",
-      "description": "Charges all the way out to the left flank of the box for a brave sliding stop at the breakaway attacker's feet while an unmarked striker lurks centrally, then sprints full-width across the box to recover the loose ball on the right.",
+      "description": "Charges all the way out to the left flank of the box for a brave sliding stop at the breakaway attacker's feet while an unmarked striker (#38) stands wide open centrally, then sprints full-width across the box to recover the loose ball on the right.",
       "filename": "GK_07_57m12s_SWEEP.mp4",
       "size_mb": 31.3,
       "size_4k_mb": 97.5,
@@ -922,125 +1355,219 @@
       "rating_score": 7.6,
       "coaching": {
         "good": [
-          "Tremendous courage and explosive sprint speed to shut down the wide-left breakaway before the attacker can cut inside.",
-          "Relentless work rate \u2014 scrambling immediately off the ground and sprinting 25+ meters across the entire box to rescue the second phase on the right."
+          "Explosive acceleration and courage to challenge the left-wing breakaway aggressively.",
+          "Relentless second-effort recovery \u2014 popping straight back up and sprinting 22+ meters across the full box to contest the loose ball on the right."
         ],
         "improve": [
-          "TACTICAL KEY: Notice the unmarked red striker standing wide open in the center of the box (6\u20138m out) during the slide! When rushing out wide past the post, going to ground early leaves an empty net for a simple square cut-back.",
-          "Stay on your feet 1\u20132 steps longer as you close the wide-left attacker: force them toward the byline (narrowing their passing lane to the central striker) and only slide if they take a heavy touch you can cleanly win.",
-          "If the ball squirts loose behind you, sprint on a direct arc back to the center of the goal line first before chasing out wide unless you are 100% certain of winning the race."
+          "TACTICAL & BIOMECH KEY (Watch Red Cut-Back Arrow + Ideal Ghost!): While you slide on the far left at 57:18, striker #38 stands COMPLETELY UNMARKED 8m in front of an empty goal. Going to ground early removes your ability to recover if the winger squares the ball.",
+          "STAY UPRIGHT 1\u20132 STRIDES LONGER: Slow into a compact K-block / jockey stance (Ideal Ghost) slightly closer to the left post \u2014 this forces the winger wide to a zero-angle byline AND keeps your hands/feet alive to intercept the cut-back to #38!",
+          "On recovery after a wide challenge, curve your sprint through the center of the goal mouth before chasing out to the opposite wing."
         ],
         "scene3d": {
           "camera": "tactical",
-          "gk_path": [
-            [
-              -0.5,
-              2.0
-            ],
-            [
-              -10.5,
-              9.5
-            ],
-            [
-              -4.0,
-              5.5
-            ],
-            [
-              11.5,
-              6.5
-            ]
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": -0.5,
+              "y": 2.2,
+              "face": -0.35,
+              "pose": "set_stance",
+              "phase": "Read Left Breakaway"
+            },
+            {
+              "t": 0.28,
+              "x": -7.2,
+              "y": 7.2,
+              "face": -0.9,
+              "pose": "sprint",
+              "phase": "Full Sprint Out Wide Left"
+            },
+            {
+              "t": 0.42,
+              "x": -10.8,
+              "y": 9.5,
+              "face": -0.8,
+              "pose": "slide_block",
+              "phase": "Slide Tackle (Net Empty!)"
+            },
+            {
+              "t": 0.56,
+              "x": -9.5,
+              "y": 8.0,
+              "face": 1.35,
+              "pose": "tumble",
+              "phase": "Scramble Off Turf"
+            },
+            {
+              "t": 0.78,
+              "x": 2.5,
+              "y": 5.5,
+              "face": 1.45,
+              "pose": "sprint",
+              "phase": "Full-Box Sprint Recovery"
+            },
+            {
+              "t": 1.0,
+              "x": 11.2,
+              "y": 6.8,
+              "face": 1.2,
+              "pose": "sprint",
+              "phase": "Contest Loose Ball Right"
+            }
           ],
-          "ball_path": [
-            [
-              -11.5,
-              17.5,
-              0.2
-            ],
-            [
-              -10.8,
-              10.0,
-              0.2
-            ],
-            [
-              -3.0,
-              10.0,
-              0.3
-            ],
-            [
-              11.0,
-              8.0,
-              0.2
-            ]
+          "ghost": {
+            "t_min": 0.32,
+            "t_max": 0.55,
+            "x": -6.5,
+            "y": 5.2,
+            "face": -0.75,
+            "pose": "set_stance",
+            "note": "Ideal: Stay upright in jockey/K-block stance closer to post \u2014 blocks shot AND cut-back to #38!"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": -11.5,
+              "y": 17.5,
+              "z": 0.15
+            },
+            {
+              "t": 0.42,
+              "x": -10.8,
+              "y": 9.8,
+              "z": 0.15
+            },
+            {
+              "t": 0.65,
+              "x": -3.5,
+              "y": 10.5,
+              "z": 0.25
+            },
+            {
+              "t": 1.0,
+              "x": 11.5,
+              "y": 8.2,
+              "z": 0.15
+            }
           ],
           "attackers": [
             {
-              "label": "Left Winger",
-              "path": [
-                [
-                  -11.5,
-                  18
-                ],
-                [
-                  -11.0,
-                  11.0
-                ],
-                [
-                  -10.2,
-                  9.5
-                ],
-                [
-                  -9.0,
-                  11.0
-                ]
+              "label": "Left Winger #12",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -11.8,
+                  "y": 18.0,
+                  "face": 3.0,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.42,
+                  "x": -10.8,
+                  "y": 10.2,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.6,
+                  "x": -9.5,
+                  "y": 10.5,
+                  "face": 1.6,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 1.0,
+                  "x": -7.5,
+                  "y": 11.5,
+                  "face": 1.3,
+                  "pose": "sprint"
+                }
               ]
             },
             {
-              "label": "UNMARKED ST!",
-              "path": [
-                [
-                  0.5,
-                  14
-                ],
-                [
-                  0.8,
-                  9.5
-                ],
-                [
-                  1.0,
-                  8.2
-                ],
-                [
-                  2.5,
-                  9.0
-                ]
+              "label": "UNMARKED ST #38!",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 1.2,
+                  "y": 14.5,
+                  "face": 3.1,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.42,
+                  "x": 1.5,
+                  "y": 8.2,
+                  "face": -1.6,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.72,
+                  "x": 1.8,
+                  "y": 7.5,
+                  "face": 0.8,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 1.0,
+                  "x": 3.5,
+                  "y": 9.0,
+                  "face": 1.2,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "defenders": [
             {
               "label": "LB Recover",
-              "path": [
-                [
-                  -7.0,
-                  17
-                ],
-                [
-                  -8.5,
-                  12.0
-                ],
-                [
-                  -7.5,
-                  9.0
-                ],
-                [
-                  -3.5,
-                  8.0
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -7.5,
+                  "y": 17.5,
+                  "face": 2.9,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.45,
+                  "x": -8.2,
+                  "y": 11.2,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.75,
+                  "x": -5.0,
+                  "y": 8.2,
+                  "face": 1.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": -1.5,
+                  "y": 7.5,
+                  "face": 1.4,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "shot_cone": true,
-          "key_moment": "t=0.40 Slide wide left (open ST central!) -> t=0.85 Right recovery"
+          "danger_arrow": {
+            "t_min": 0.34,
+            "t_max": 0.62,
+            "from": [
+              -10.5,
+              10.0
+            ],
+            "to": [
+              1.5,
+              8.2
+            ],
+            "label": "CUT-BACK DANGER TO #38!"
+          },
+          "key_moment": "Wide left slide (57:18) with #38 unmarked central -> 25m sprint recovery"
         }
       }
     },
@@ -1053,7 +1580,7 @@
       "duration": 12,
       "type": "save",
       "title": "Top-Left One-Handed Fingertip Save",
-      "description": "Tracks the looping shot dipping toward the top-left corner, springs vertically off the left side, and gets a crucial one-handed left-glove deflection tipping it sharply wide of the post.",
+      "description": "Tracks the looping shot dipping toward the top-left corner, springs vertically off the left side, and gets a decisive one-handed left-glove deflection tipping it sharply wide of the post.",
       "filename": "GK_08_60m19s_SAVE.mp4",
       "size_mb": 23.7,
       "size_4k_mb": 75.0,
@@ -1061,103 +1588,156 @@
       "rating_score": 9.1,
       "coaching": {
         "good": [
-          "Great judgment reading the dipping flight of the ball and realizing it was dropping right under the top-left corner.",
-          "Clean vertical spring and full left-arm extension to get decisive fingertips onto the ball and redirect it safely away from the goal."
+          "Excellent aerial trajectory read \u2014 recognizing early that the looping strike was dipping right under the top-left angle.",
+          "Clean vertical drive with full left-arm extension (hand reaching ~2.45m) to get decisive glove contact and deflect it safely past the left post."
         ],
         "improve": [
-          "Use quick crossover footwork (instead of side-shuffling) when backpedaling/shifting toward the far-left post on high looping shots \u2014 it gets you under the flight faster so you can jump straighter and even catch or tip with the top hand over the bar.",
-          "When pushing high shots wide, aim slightly upward/outward over the crossbar or past the side-netting so the deflection can never drop back onto the 6-yard line."
+          "FOOTWORK EFFICIENCY: Use rapid crossover steps (hips turned toward the left post, Ideal Ghost) rather than side-shuffling when tracking a high looping shot \u2014 crossover footwork covers the final 2m faster so you can plant vertically and drive even higher.",
+          "On balls dipping right under the bar, pushing slightly upward/over the crossbar (top-hand tip) guarantees the deflection can never drop back into the 6-yard box."
         ],
         "scene3d": {
-          "camera": "behind",
-          "gk_path": [
-            [
-              -0.5,
-              2.2
-            ],
-            [
-              -2.2,
-              2.0
-            ],
-            [
-              -3.3,
-              1.5
-            ],
-            [
-              -3.8,
-              1.5
-            ]
+          "camera": "gk_closeup",
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": -0.5,
+              "y": 2.4,
+              "face": 0.05,
+              "pose": "set_stance",
+              "phase": "Track Dipping Shot"
+            },
+            {
+              "t": 0.34,
+              "x": -2.4,
+              "y": 1.8,
+              "face": -0.45,
+              "pose": "sprint",
+              "phase": "Shift to Left Post"
+            },
+            {
+              "t": 0.56,
+              "x": -3.4,
+              "y": 1.2,
+              "face": -0.25,
+              "pose": "reach_high_left",
+              "phase": "Left-Glove Fingertip Save!"
+            },
+            {
+              "t": 0.8,
+              "x": -3.8,
+              "y": 1.2,
+              "face": -0.35,
+              "pose": "set_stance",
+              "phase": "Safe Landing"
+            },
+            {
+              "t": 1.0,
+              "x": -3.5,
+              "y": 1.5,
+              "face": -0.5,
+              "pose": "idle_alert",
+              "phase": "Ball Cleared Wide"
+            }
           ],
-          "ball_path": [
-            [
-              2.0,
-              19.0,
-              1.5
-            ],
-            [
-              -1.0,
-              10.5,
-              3.6
-            ],
-            [
-              -3.3,
-              1.5,
-              2.35
-            ],
-            [
-              -6.8,
-              -0.8,
-              0.5
-            ]
+          "ghost": {
+            "t_min": 0.25,
+            "t_max": 0.52,
+            "x": -3.1,
+            "y": 1.0,
+            "face": -0.6,
+            "pose": "reach_high_left",
+            "note": "Ideal: Crossover step gets you under the flight earlier for higher vertical spring"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": 2.0,
+              "y": 19.0,
+              "z": 1.4
+            },
+            {
+              "t": 0.28,
+              "x": -0.8,
+              "y": 10.5,
+              "z": 3.55
+            },
+            {
+              "t": 0.56,
+              "x": -3.5,
+              "y": 1.2,
+              "z": 2.38
+            },
+            {
+              "t": 0.78,
+              "x": -5.6,
+              "y": -0.4,
+              "z": 0.9
+            },
+            {
+              "t": 1.0,
+              "x": -7.4,
+              "y": -1.2,
+              "z": 0.2
+            }
           ],
           "attackers": [
             {
               "label": "Shooter",
-              "path": [
-                [
-                  3.0,
-                  21
-                ],
-                [
-                  2.2,
-                  19.2
-                ],
-                [
-                  1.8,
-                  18.0
-                ],
-                [
-                  1.5,
-                  17.0
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 2.2,
+                  "y": 19.2,
+                  "face": 3.1,
+                  "pose": "shoot_right"
+                },
+                {
+                  "t": 0.56,
+                  "x": 1.6,
+                  "y": 16.5,
+                  "face": 3.1,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 1.0,
+                  "x": 1.2,
+                  "y": 15.5,
+                  "face": 3.0,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "defenders": [
             {
               "label": "CB",
-              "path": [
-                [
-                  0.5,
-                  14
-                ],
-                [
-                  -0.5,
-                  12
-                ],
-                [
-                  -1.5,
-                  10
-                ],
-                [
-                  -2.0,
-                  9
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 0.5,
+                  "y": 13.5,
+                  "face": 3.0,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.56,
+                  "x": -1.5,
+                  "y": 9.5,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": -2.2,
+                  "y": 8.5,
+                  "face": 2.7,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "shot_cone": true,
-          "key_moment": "t=0.52 \u2022 Left-glove fingertip tip at top-left corner"
+          "key_moment": "60:25.0 \u2022 Full left-arm vertical extension tips top-corner shot wide"
         }
       }
     },
@@ -1170,111 +1750,158 @@
       "duration": 12,
       "type": "distribution",
       "title": "Left-Footed Clearance Kick (Right)",
-      "description": "Moves smoothly out to the right flank, plants the right standing foot, and strikes a clean left-footed clearance down the right channel.",
+      "description": "Moves smoothly out to the right flank, plants the right standing foot beside the ball, and strikes a clean left-footed clearance down the right channel.",
       "filename": "GK_09_60m34s_DISTRIBUTION.mp4",
       "size_mb": 23.7,
       "size_4k_mb": 75.1,
       "rating": "Good",
-      "rating_score": 8.0,
+      "rating_score": 8.1,
       "coaching": {
         "good": [
-          "Strong two-footed comfort \u2014 using your left foot naturally on the right side lets you keep your body open to the pitch instead of turning into trouble.",
-          "Crisp contact and clean momentum through the strike."
+          "Great two-footed composure \u2014 striking with your LEFT foot from the right flank keeps your hips open to the entire pitch rather than turning back toward your own goal.",
+          "Smooth approach rhythm and solid connection through the ball."
         ],
         "improve": [
-          "Plant your right standing foot slightly firmer alongside the ball (less backward lean) to keep the trajectory flatter and more accurate to a teammate's chest/feet.",
-          "Check inside to the central midfielder before kicking \u2014 when the opponent shifts wide to press your right channel, the central pivot is often wide open."
+          "Plant your right standing foot ~15cm closer alongside the ball with slightly less backward torso lean (Ideal Ghost) to keep the pass flatter and more accurate to your right winger.",
+          "Take a quick glance inside to the central midfielder before striking \u2014 when opponents press wide right, the central pivot is often free."
         ],
         "scene3d": {
-          "camera": "behind",
-          "gk_path": [
-            [
-              11.0,
-              1.5
-            ],
-            [
-              10.0,
-              3.5
-            ],
-            [
-              9.0,
-              5.2
-            ],
-            [
-              6.5,
-              4.5
-            ]
+          "camera": "gk_closeup",
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": 11.2,
+              "y": 1.6,
+              "face": -0.35,
+              "pose": "sprint",
+              "phase": "Approach From Right"
+            },
+            {
+              "t": 0.35,
+              "x": 9.8,
+              "y": 4.2,
+              "face": 0.15,
+              "pose": "sprint",
+              "phase": "Plant Right Foot"
+            },
+            {
+              "t": 0.5,
+              "x": 9.2,
+              "y": 5.2,
+              "face": 0.25,
+              "pose": "kick_left",
+              "phase": "LEFT-FOOT Strike!"
+            },
+            {
+              "t": 0.78,
+              "x": 7.5,
+              "y": 4.6,
+              "face": -1.4,
+              "pose": "sprint",
+              "phase": "Recover Toward Goal"
+            },
+            {
+              "t": 1.0,
+              "x": 4.5,
+              "y": 3.5,
+              "face": 0.05,
+              "pose": "set_stance",
+              "phase": "Back in Position"
+            }
           ],
-          "ball_path": [
-            [
-              10.5,
-              4.0,
-              0.1
-            ],
-            [
-              9.2,
-              5.2,
-              0.1
-            ],
-            [
-              9.2,
-              5.2,
-              0.1
-            ],
-            [
-              13.5,
-              24.0,
-              3.2
-            ]
+          "ghost": {
+            "t_min": 0.42,
+            "t_max": 0.62,
+            "x": 9.1,
+            "y": 5.1,
+            "face": 0.15,
+            "pose": "kick_left",
+            "note": "Ideal: Upright torso over right plant foot for flatter driven left-foot pass"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": 10.6,
+              "y": 4.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.48,
+              "x": 9.2,
+              "y": 5.3,
+              "z": 0.15
+            },
+            {
+              "t": 0.75,
+              "x": 11.8,
+              "y": 15.5,
+              "z": 2.9
+            },
+            {
+              "t": 1.0,
+              "x": 14.0,
+              "y": 25.0,
+              "z": 1.6
+            }
           ],
           "attackers": [
             {
               "label": "Pressing LW",
-              "path": [
-                [
-                  6.0,
-                  17
-                ],
-                [
-                  7.5,
-                  14
-                ],
-                [
-                  8.5,
-                  12
-                ],
-                [
-                  9.0,
-                  11.5
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 6.0,
+                  "y": 16.5,
+                  "face": 2.6,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.5,
+                  "x": 8.4,
+                  "y": 11.5,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": 9.2,
+                  "y": 12.0,
+                  "face": 0.3,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "defenders": [
             {
-              "label": "RB",
-              "path": [
-                [
-                  12.5,
-                  15
-                ],
-                [
-                  13.5,
-                  18
-                ],
-                [
-                  14.0,
-                  21
-                ],
-                [
-                  14.0,
-                  23
-                ]
+              "label": "RB Target",
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 12.8,
+                  "y": 15.5,
+                  "face": 0.0,
+                  "pose": "idle_alert"
+                },
+                {
+                  "t": 0.55,
+                  "x": 13.8,
+                  "y": 19.5,
+                  "face": 0.0,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": 14.2,
+                  "y": 24.5,
+                  "face": 0.0,
+                  "pose": "sprint"
+                }
               ]
             }
           ],
           "shot_cone": false,
-          "key_moment": "t=0.46 \u2022 Left-footed strike down right channel"
+          "key_moment": "60:39.5 \u2022 Right foot planted -> Clean left-footed strike down right flank"
         }
       }
     },
@@ -1295,125 +1922,177 @@
       "rating_score": 5.5,
       "coaching": {
         "good": [
-          "Good lateral tracking across the goal mouth to follow the build-up from center to left.",
-          "Quick commitment to get down low once the shot is struck."
+          "Good visual tracking across the goal mouth following the play from center into the left channel.",
+          "Quick downward commitment once the ball is struck."
         ],
         "improve": [
-          "ANGLE CLOSING: As the striker receives inside the left channel (8\u201310m out), advance 1.5\u20132m forward off the goal line along the ball-to-centerline bisector. Stepping out shrinks the visible goal width by ~30% and takes away the low near corner.",
-          "TIME YOUR SET STANCE: Aim to have both feet planted and balanced *before* the striker swings \u2014 still moving laterally as the ball is struck delays your downward collapse to the low corner.",
-          "Lead with your hands forward-and-down (attacking the ball) rather than falling slightly backward onto your hip."
+          "ANGLE CLOSING (Switch to Striker POV + Ideal Ghost!): Staying deep at 1.6m off the line gives the striker a huge target on the left corner. Advancing 1.8m forward off the line along the ball-to-centerline bisector cuts exposed goal area by ~30%!",
+          "PRE-SHOT SET TIMING: Still shuffling laterally as the striker's leg swings delays your downward collapse \u2014 freeze into a balanced set stance 0.2s *before* contact.",
+          "BIOMECHANICS: Drive your chest and hands slightly FORWARD toward the ball on the low collapse instead of falling back onto your left hip."
         ],
         "scene3d": {
           "camera": "striker",
-          "gk_path": [
-            [
-              0.5,
-              1.5
-            ],
-            [
-              -0.5,
-              1.6
-            ],
-            [
-              -1.3,
-              1.7
-            ],
-            [
-              -2.7,
-              1.4
-            ]
+          "gk_keys": [
+            {
+              "t": 0.0,
+              "x": 0.5,
+              "y": 1.5,
+              "face": -0.25,
+              "pose": "set_stance",
+              "phase": "Track From Center"
+            },
+            {
+              "t": 0.36,
+              "x": -1.1,
+              "y": 1.6,
+              "face": -0.4,
+              "pose": "sprint",
+              "phase": "Still Shuffling at Strike!"
+            },
+            {
+              "t": 0.56,
+              "x": -2.7,
+              "y": 1.4,
+              "face": -0.45,
+              "pose": "dive_left",
+              "phase": "Low Dive (Deep on Line)"
+            },
+            {
+              "t": 0.8,
+              "x": -3.0,
+              "y": 1.1,
+              "face": -0.6,
+              "pose": "tumble",
+              "phase": "Ball Hits Left Net"
+            },
+            {
+              "t": 1.0,
+              "x": -2.8,
+              "y": -0.6,
+              "face": -0.9,
+              "pose": "idle_alert",
+              "phase": "Retrieve From Net"
+            }
           ],
-          "ball_path": [
-            [
-              -5.0,
-              13.5,
-              0.2
-            ],
-            [
-              -4.2,
-              9.2,
-              0.2
-            ],
-            [
-              -3.1,
-              0.1,
-              0.25
-            ],
-            [
-              -3.2,
-              -1.9,
-              0.2
-            ]
+          "ghost": {
+            "t_min": 0.3,
+            "t_max": 0.62,
+            "x": -1.9,
+            "y": 3.4,
+            "face": -0.48,
+            "pose": "set_stance",
+            "note": "Ideal: Advance 1.8m off goal line + set feet BEFORE strike to close low left angle!"
+          },
+          "ball_keys": [
+            {
+              "t": 0.0,
+              "x": -5.5,
+              "y": 15.0,
+              "z": 0.15
+            },
+            {
+              "t": 0.38,
+              "x": -4.2,
+              "y": 9.2,
+              "z": 0.15
+            },
+            {
+              "t": 0.56,
+              "x": -3.1,
+              "y": 0.0,
+              "z": 0.22
+            },
+            {
+              "t": 1.0,
+              "x": -3.2,
+              "y": -1.9,
+              "z": 0.18
+            }
           ],
           "attackers": [
             {
               "label": "Striker",
-              "path": [
-                [
-                  -6.0,
-                  16
-                ],
-                [
-                  -5.0,
-                  12.5
-                ],
-                [
-                  -4.2,
-                  9.2
-                ],
-                [
-                  -3.8,
-                  8.0
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -6.0,
+                  "y": 16.0,
+                  "face": 2.9,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.38,
+                  "x": -4.2,
+                  "y": 9.2,
+                  "face": 3.0,
+                  "pose": "shoot_right"
+                },
+                {
+                  "t": 1.0,
+                  "x": -3.5,
+                  "y": 7.5,
+                  "face": 2.8,
+                  "pose": "idle_alert"
+                }
               ]
             },
             {
               "label": "Back-Post ST",
-              "path": [
-                [
-                  4.0,
-                  16
-                ],
-                [
-                  4.2,
-                  11.5
-                ],
-                [
-                  4.0,
-                  8.5
-                ],
-                [
-                  3.5,
-                  7.5
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": 4.2,
+                  "y": 15.5,
+                  "face": 3.1,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.56,
+                  "x": 3.8,
+                  "y": 8.5,
+                  "face": 3.1,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": 3.4,
+                  "y": 7.2,
+                  "face": 2.8,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "defenders": [
             {
               "label": "CB",
-              "path": [
-                [
-                  -2.0,
-                  13
-                ],
-                [
-                  -2.2,
-                  10.5
-                ],
-                [
-                  -2.5,
-                  9.5
-                ],
-                [
-                  -2.2,
-                  8.8
-                ]
+              "keys": [
+                {
+                  "t": 0.0,
+                  "x": -2.0,
+                  "y": 13.0,
+                  "face": 2.8,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 0.45,
+                  "x": -2.4,
+                  "y": 9.4,
+                  "face": 2.9,
+                  "pose": "sprint"
+                },
+                {
+                  "t": 1.0,
+                  "x": -2.2,
+                  "y": 8.5,
+                  "face": 3.0,
+                  "pose": "idle_alert"
+                }
               ]
             }
           ],
           "shot_cone": true,
-          "key_moment": "t=0.48 \u2022 Low finish inside bottom-left corner"
+          "key_moment": "69:25 \u2022 Deep positioning (1.6m) + late set -> Low left finish"
         }
       }
     }

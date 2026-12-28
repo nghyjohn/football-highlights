@@ -1,6 +1,6 @@
 {
   "team_site_title": "11v11 Match Highlights & Stats",
-  "subtitle": "Auto-zoomed, stabilized match highlights, goalkeeping reels & 3D tactical telemetry",
+  "subtitle": "Auto-zoomed, stabilized match highlights, goalkeeping reels & 3D skeleton biomechanics",
   "matches": [
     {
       "id": "20261227",
@@ -22,14 +22,14 @@
     {
       "id": "20261227",
       "date": "2026-12-27",
-      "title": "Goalkeeping Highlights & 3D Tactical Review",
-      "saves_count": 3,
+      "title": "Goalkeeping Highlights & 3D Skeleton Biomechanics",
+      "saves_count": 2,
       "sweeps_count": 2,
       "distributions_count": 3,
       "conceded_count": 2,
       "highlights_count": 10,
       "duration_sec": 140,
-      "summary": "Dynamic GK + far-side threat tracked 1440p reel featuring a full-stretch right diving save, top-left one-handed fingertip save, double 1v1 stop, sweeper slide, left-footed kick, 2 conceded goals, and interactive 3D coaching breakdowns."
+      "summary": "Dynamic GK + far-side threat tracked 1440p reel with 15-joint 3D human skeleton biomechanics, Ideal Coach Ghost pose comparison, slow-mo controls, and full multi-player tactical animations."
     }
   ]
 }

@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Goalkeeping Highlights & 3D Tactical Review</title>
+<title>Goalkeeping Highlights & 3D Skeleton Biomechanics</title>
 <style>
   :root {
     --bg: #0b1120; --card: #111827; --border: #1f2937;
     --text: #f1f5f9; --muted: #94a3b8;
-    --save: #22c55e; --sweep: #38bdf8; --claim: #a855f7; --dist: #eab308; --conceded: #ef4444;
+    --save: #22c55e; --sweep: #38bdf8; --claim: #a855f7; --dist: #eab308; --review: #f97316; --conceded: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -16,7 +16,7 @@
     background: radial-gradient(circle at top, #0f2537 0%, var(--bg) 55%);
     color: var(--text); line-height: 1.5; padding: 20px 16px 64px;
   }
-  .container { max-width: 1160px; margin: 0 auto; }
+  .container { max-width: 1180px; margin: 0 auto; }
   .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
   .back-link {
     color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px;
@@ -36,13 +36,11 @@
   .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
   .hero-sub { color: #cbd5e1; font-size: 14px; margin-bottom: 16px; }
   .quick-pills { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
-  .q-pill {
-    padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
-    transition: transform 0.14s;
-  }
+  .q-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.14s; }
   .q-pill:hover { transform: translateY(-1px); }
   .q-pill.save { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.38); }
   .q-pill.sweep { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.38); }
+  .q-pill.review { background: rgba(249,115,22,0.16); color: #fdba74; border: 1px solid rgba(249,115,22,0.40); }
   .q-pill.conceded { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.38); }
 
   .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 20px; }
@@ -51,10 +49,7 @@
   .kpi-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-  .card {
-    background: var(--card); border: 1px solid var(--border);
-    border-radius: 16px; padding: 20px 22px; margin-bottom: 20px;
-  }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 20px; }
   .card-title {
     font-size: 15px; font-weight: 700; margin-bottom: 14px;
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
@@ -70,10 +65,7 @@
   }
   .player-title { font-weight: 700; font-size: 14px; }
   .q-toggle { display: inline-flex; background: #0f172a; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
-  .q-btn {
-    background: transparent; color: var(--muted); border: none; padding: 5px 11px;
-    font-size: 12px; font-weight: 700; cursor: pointer;
-  }
+  .q-btn { background: transparent; color: var(--muted); border: none; padding: 5px 11px; font-size: 12px; font-weight: 700; cursor: pointer; }
   .q-btn.active { background: #22c55e; color: #052e16; }
 
   .player-nav-row {
@@ -91,11 +83,9 @@
   .player-desc { flex: 1 1 260px; color: #cbd5e1; font-size: 13px; line-height: 1.45; }
   .auto-next { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
 
-  /* 3D Tactical + Coaching Panel */
-  .tactical-grid {
-    display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 18px;
-  }
-  @media (max-width: 900px) { .tactical-grid { grid-template-columns: 1fr; } }
+  /* 3D Human Skeleton Biomechanics + Coaching Panel */
+  .tactical-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 920px) { .tactical-grid { grid-template-columns: 1fr; } }
   .t3d-box {
     background: #060d1b; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden;
     display: flex; flex-direction: column;
@@ -106,31 +96,36 @@
   }
   .t3d-title { font-size: 13px; font-weight: 700; color: #e2e8f0; }
   .cam-bar { display: flex; gap: 5px; flex-wrap: wrap; }
-  .cam-btn {
+  .cam-btn, .spd-btn {
     background: #1e293b; color: #94a3b8; border: 1px solid #334155; border-radius: 7px;
-    padding: 4px 9px; font-size: 11px; font-weight: 600; cursor: pointer;
+    padding: 4px 8px; font-size: 11px; font-weight: 600; cursor: pointer;
   }
-  .cam-btn.active, .cam-btn:hover { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
-  #t3dCanvas { width: 100%; height: 310px; display: block; cursor: grab; touch-action: none; }
+  .cam-btn.active, .cam-btn:hover, .spd-btn.active, .spd-btn:hover { background: #38bdf8; color: #082f49; border-color: #38bdf8; }
+  #t3dCanvas { width: 100%; height: 360px; display: block; cursor: grab; touch-action: none; }
   #t3dCanvas:active { cursor: grabbing; }
+  .bio-hud {
+    padding: 8px 14px; background: #091325; border-top: 1px solid #1e293b;
+    display: flex; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: #93c5fd;
+    font-variant-numeric: tabular-nums;
+  }
+  .bio-hud strong { color: #e2e8f0; }
   .t3d-ctrl {
     padding: 9px 14px; background: #0b1426; border-top: 1px solid #1e293b;
-    display: flex; align-items: center; gap: 10px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
   }
-  .t3d-ctrl input[type=range] { flex: 1; accent-color: #38bdf8; }
-  .t3d-legend {
+  .t3d-ctrl input[type=range] { flex: 1 1 130px; accent-color: #38bdf8; }
+  .t3d-opts {
     padding: 7px 14px; background: #080f1e; border-top: 1px solid #1e293b;
-    display: flex; flex-wrap: wrap; gap: 12px; font-size: 11px; color: var(--muted);
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted);
   }
+  .t3d-opts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #cbd5e1; font-weight: 600; }
 
   .coach-box {
     background: #0b1426; border: 1px solid #1e293b; border-radius: 14px; padding: 16px 18px;
     display: flex; flex-direction: column; gap: 12px;
   }
   .coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .rating-pill {
-    padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800;
-  }
+  .rating-pill { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
   .r-excellent { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
   .r-good { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
   .r-improve { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
@@ -162,6 +157,7 @@
   .badge-sweep { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
   .badge-claim { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
   .badge-distribution { background: rgba(234,179,8,0.16); color: #fde047; border: 1px solid rgba(234,179,8,0.35); }
+  .badge-review { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid rgba(249,115,22,0.45); }
   .badge-conceded { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
 
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: #cbd5e1; }
@@ -191,15 +187,15 @@
 
   <section class="kpi-grid">
     <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl">Verified Saves</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl">Sweeper Clearances</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl">Distributions / Kicks</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl">Goals Conceded</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:#38bdf8" id="kSavePct">–</div><div class="kpi-lbl">Save Rate / Avg Rating</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl">Sweeper Actions</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl">Distributions</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl">Conceded / Review</div></div>
+    <div class="kpi"><div class="kpi-num" style="color:#38bdf8" id="kSavePct">–</div><div class="kpi-lbl">Save Rate • Avg Rating</div></div>
   </section>
 
   <section class="card" id="playerSection">
     <div class="card-title">
-      <span>Highlight Video & 3D Tactical Coaching Review</span>
+      <span>Highlight Video & 15-Joint 3D Human Skeleton Biomechanics</span>
       <span class="card-sub" id="clipCountSub"></span>
     </div>
 
@@ -220,33 +216,47 @@
       </div>
     </div>
 
-    <!-- Interactive 3D Tactical Model + Pro Goalkeeping Coaching Breakdown -->
+    <!-- 15-Joint 3D Human Skeleton Biomechanics + Pro Coaching Panel -->
     <div class="tactical-grid">
       <div class="t3d-box">
         <div class="t3d-head">
-          <span class="t3d-title">🏟️ 3D Tactical Positioning & Shot-Angle Model</span>
+          <span class="t3d-title">🦴 15-Joint 3D Skeleton & Multi-Player Tactics</span>
           <div class="cam-bar">
-            <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
+            <button class="cam-btn active" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK Skeleton</button>
+            <button class="cam-btn" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
             <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker POV</button>
             <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top View</button>
-            <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side Depth</button>
+            <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side Biomech</button>
           </div>
         </div>
-        <canvas id="t3dCanvas" width="640" height="360"></canvas>
+        <canvas id="t3dCanvas" width="720" height="405"></canvas>
+        <div class="bio-hud" id="bioHud">Loading live biomechanics…</div>
         <div class="t3d-ctrl">
-          <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">⏸ Pause 3D</button>
+          <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">⏸ Pause</button>
           <input type="range" id="t3dSlider" min="0" max="100" value="0" oninput="T3D.setTime(this.value/100)">
+          <div style="display:flex;gap:4px;">
+            <button class="spd-btn" data-spd="0.25" onclick="T3D.setSpeed(0.25)">0.25×</button>
+            <button class="spd-btn active" data-spd="0.5" onclick="T3D.setSpeed(0.5)">0.5×</button>
+            <button class="spd-btn" data-spd="1" onclick="T3D.setSpeed(1)">1×</button>
+          </div>
         </div>
-        <div class="t3d-legend">
-          <span><span class="legend-dot" style="background:#ef4444"></span>Red Wedge: Open Shot Angle</span>
-          <span><span class="legend-dot" style="background:#22c55e"></span>Green Wedge: GK Coverage</span>
-          <span><span class="legend-dot" style="background:#facc15"></span>Gold Arc: 3D Ball Flight</span>
+        <div class="t3d-opts">
+          <div style="display:flex;gap:14px;flex-wrap:wrap;">
+            <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> ★ Ideal Coach Ghost</label>
+            <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> Joint Angles & CoM</label>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <span><span class="legend-dot" style="background:#34d399"></span>Left Limbs</span>
+            <span><span class="legend-dot" style="background:#60a5fa"></span>Right Limbs</span>
+            <span><span class="legend-dot" style="background:#ef4444"></span>Gloves/Attackers</span>
+            <span><span class="legend-dot" style="background:#fde047"></span>Ideal Ghost</span>
+          </div>
         </div>
       </div>
 
       <div class="coach-box">
         <div class="coach-head">
-          <strong style="font-size:14px;">🧤 Goalkeeping Analysis & Coaching</strong>
+          <strong style="font-size:14px;">🧤 Biomechanical & Tactical Coaching</strong>
           <span class="rating-pill r-good" id="cRating">–</span>
         </div>
         <div>
@@ -279,6 +289,7 @@
         <span><span class="legend-dot" style="background:var(--save)"></span>Save</span>
         <span><span class="legend-dot" style="background:var(--sweep)"></span>Sweep</span>
         <span><span class="legend-dot" style="background:var(--dist)"></span>Distribution</span>
+        <span><span class="legend-dot" style="background:var(--review)"></span>Self-Review</span>
         <span><span class="legend-dot" style="background:var(--conceded)"></span>Conceded</span>
       </div>
     </div>
@@ -288,17 +299,236 @@
 
 <script>
 
-/* ===== Lightweight Self-Contained 3D Tactical Pitch & Goalkeeper Engine ===== */
+/* ===== 15-Joint Articulated 3D Human Skeleton Biomechanics & Multi-Player Tactical Engine ===== */
 const T3D = (() => {
   const PRESETS = {
-    behind:   { yaw: 0.0,   pitch: 0.44, dist: 27, ty: 8.0 },
-    striker:  { yaw: Math.PI + 0.12, pitch: 0.36, dist: 24, ty: 5.5 },
-    tactical: { yaw: 0.0,   pitch: 1.26, dist: 31, ty: 10.5 },
-    side:     { yaw: 1.38,  pitch: 0.38, dist: 26, ty: 7.5 },
+    gk_closeup: { yaw: 0.22,  pitch: 0.30, dist: 10.5, followGK: true },
+    behind:     { yaw: 0.0,   pitch: 0.42, dist: 25.0, followGK: false, tx: 0, ty: 7.5 },
+    striker:    { yaw: Math.PI + 0.14, pitch: 0.34, dist: 22.0, followGK: false, tx: 0, ty: 5.5 },
+    tactical:   { yaw: 0.0,   pitch: 1.24, dist: 29.0, followGK: false, tx: 0, ty: 10.0 },
+    side:       { yaw: 1.42,  pitch: 0.28, dist: 15.0, followGK: true },
   };
+
+  // 15 anatomical joints in local player coordinates (x: right, y: forward, z: up in meters)
+  const BONES = [
+    ["pelvis","spine","torso"], ["spine","chest","torso"], ["chest","neck","torso"], ["neck","head","torso"],
+    ["chest","l_shld","left"],  ["l_shld","l_elbow","left"],  ["l_elbow","l_hand","left"],
+    ["chest","r_shld","right"], ["r_shld","r_elbow","right"], ["r_elbow","r_hand","right"],
+    ["pelvis","l_hip","left"],  ["l_hip","l_knee","left"],    ["l_knee","l_foot","left"],
+    ["pelvis","r_hip","right"], ["r_hip","r_knee","right"],   ["r_knee","r_foot","right"],
+  ];
+  const JOINT_NAMES = [
+    "pelvis","spine","chest","neck","head",
+    "l_shld","l_elbow","l_hand","r_shld","r_elbow","r_hand",
+    "l_hip","l_knee","l_foot","r_hip","r_knee","r_foot"
+  ];
+
+  // Pose generator: returns 17-joint dict in local coords (facing +Y, right +X, up +Z)
+  function poseJoints(pose, phase) {
+    const cyc = Math.sin(phase * Math.PI * 12);
+    const cyc2 = Math.cos(phase * Math.PI * 12);
+    const bnc = Math.sin(phase * Math.PI * 8) * 0.025;
+
+    // Base upright standing reference
+    const base = {
+      pelvis:[0,0,0.96], spine:[0,0.02,1.22], chest:[0,0.04,1.46], neck:[0,0.05,1.57], head:[0,0.06,1.72],
+      l_shld:[-0.22,0.03,1.44], l_elbow:[-0.30,0.08,1.16], l_hand:[-0.28,0.20,0.94],
+      r_shld:[ 0.22,0.03,1.44], r_elbow:[ 0.30,0.08,1.16], r_hand:[ 0.28,0.20,0.94],
+      l_hip:[-0.12,0,0.94], l_knee:[-0.14,0.05,0.50], l_foot:[-0.15,0.00,0.05],
+      r_hip:[ 0.12,0,0.94], r_knee:[ 0.14,0.05,0.50], r_foot:[ 0.15,0.00,0.05],
+    };
+
+    if (pose === "set_stance") {
+      return {
+        pelvis:[0,-0.04,0.80+bnc], spine:[0,0.07,1.03+bnc], chest:[0,0.18,1.24+bnc], neck:[0,0.23,1.34+bnc], head:[0,0.26,1.48+bnc],
+        l_shld:[-0.23,0.17,1.22+bnc], l_elbow:[-0.35,0.28,0.98+bnc], l_hand:[-0.27,0.50,0.96+bnc],
+        r_shld:[ 0.23,0.17,1.22+bnc], r_elbow:[ 0.35,0.28,0.98+bnc], r_hand:[ 0.27,0.50,0.96+bnc],
+        l_hip:[-0.14,-0.04,0.78+bnc], l_knee:[-0.26,0.18,0.44], l_foot:[-0.34,0.02,0.05],
+        r_hip:[ 0.14,-0.04,0.78+bnc], r_knee:[ 0.26,0.18,0.44], r_foot:[ 0.34,0.02,0.05],
+      };
+    }
+    if (pose === "idle_alert") {
+      return {
+        pelvis:[0,0,0.90+bnc], spine:[0,0.05,1.15+bnc], chest:[0,0.10,1.38+bnc], neck:[0,0.12,1.49+bnc], head:[0,0.14,1.64+bnc],
+        l_shld:[-0.22,0.09,1.36+bnc], l_elbow:[-0.32,0.18,1.10+bnc], l_hand:[-0.26,0.34,1.02+bnc],
+        r_shld:[ 0.22,0.09,1.36+bnc], r_elbow:[ 0.32,0.18,1.10+bnc], r_hand:[ 0.26,0.34,1.02+bnc],
+        l_hip:[-0.12,0,0.88+bnc], l_knee:[-0.18,0.10,0.47], l_foot:[-0.22,0.02,0.05],
+        r_hip:[ 0.12,0,0.88+bnc], r_knee:[ 0.18,0.10,0.47], r_foot:[ 0.22,0.02,0.05],
+      };
+    }
+    if (pose === "sprint" || pose === "carry_run") {
+      const s = cyc;
+      const liftL = Math.max(0, s) * 0.22, liftR = Math.max(0, -s) * 0.22;
+      const armL = pose === "carry_run" ? [-0.14,0.42,1.12] : [-0.26, 0.08 - s*0.35, 1.06 + Math.abs(s)*0.12];
+      const armR = pose === "carry_run" ? [ 0.14,0.42,1.12] : [ 0.26, 0.08 + s*0.35, 1.06 + Math.abs(s)*0.12];
+      const elbL = pose === "carry_run" ? [-0.28,0.22,1.05] : [-0.28, 0.02 - s*0.24, 1.15];
+      const elbR = pose === "carry_run" ? [ 0.28,0.22,1.05] : [ 0.28, 0.02 + s*0.24, 1.15];
+      return {
+        pelvis:[0,0,0.91 + Math.abs(cyc2)*0.05], spine:[0,0.10,1.16], chest:[0,0.20,1.39], neck:[0,0.25,1.50], head:[0,0.29,1.64],
+        l_shld:[-0.22,0.19,1.37], l_elbow:elbL, l_hand:armL,
+        r_shld:[ 0.22,0.19,1.37], r_elbow:elbR, r_hand:armR,
+        l_hip:[-0.12,0,0.89], l_knee:[-0.14, s*0.32 + 0.08, 0.48 + liftL*0.6], l_foot:[-0.14, s*0.48 - 0.08, 0.06 + liftL],
+        r_hip:[ 0.12,0,0.89], r_knee:[ 0.14,-s*0.32 + 0.08, 0.48 + liftR*0.6], r_foot:[ 0.14,-s*0.48 - 0.08, 0.06 + liftR],
+      };
+    }
+    if (pose === "scoop_catch") {
+      return {
+        pelvis:[0,-0.08,0.58], spine:[0,0.12,0.78], chest:[0,0.34,0.96], neck:[0,0.44,1.05], head:[0,0.50,1.18],
+        l_shld:[-0.22,0.32,0.94], l_elbow:[-0.24,0.44,0.62], l_hand:[-0.11,0.52,0.28],
+        r_shld:[ 0.22,0.32,0.94], r_elbow:[ 0.24,0.44,0.62], r_hand:[ 0.11,0.52,0.28],
+        l_hip:[-0.14,-0.08,0.56], l_knee:[-0.20,0.26,0.36], l_foot:[-0.24,0.18,0.05],
+        r_hip:[ 0.14,-0.08,0.56], r_knee:[ 0.26,-0.02,0.12], r_foot:[ 0.34,-0.32,0.05],
+      };
+    }
+    if (pose === "punt_kick" || pose === "kick_right" || pose === "shoot_right") {
+      const hi = pose === "punt_kick" ? 0.35 : (pose === "shoot_right" ? 0.28 : 0.18);
+      return {
+        pelvis:[0,0,0.93], spine:[-0.06,-0.06,1.18], chest:[-0.12,-0.12,1.42], neck:[-0.14,-0.12,1.53], head:[-0.15,-0.10,1.68],
+        l_shld:[-0.34,-0.10,1.40], l_elbow:[-0.54,0.10,1.26], l_hand:[-0.64,0.34,1.22],
+        r_shld:[ 0.10,-0.12,1.40], r_elbow:[ 0.26,-0.24,1.16], r_hand:[ 0.34,-0.16,0.96],
+        l_hip:[-0.12,0,0.91], l_knee:[-0.14,0.08,0.48], l_foot:[-0.16,0.02,0.05],
+        r_hip:[ 0.12,0.04,0.91], r_knee:[ 0.14,0.44,0.62 + hi*0.6], r_foot:[ 0.12,0.82,0.48 + hi],
+      };
+    }
+    if (pose === "kick_left") {
+      // Plant RIGHT foot firmly, swing LEFT leg powerfully through ball!
+      return {
+        pelvis:[0,0,0.93], spine:[0.07,-0.05,1.18], chest:[0.13,-0.11,1.42], neck:[0.15,-0.11,1.53], head:[0.16,-0.09,1.68],
+        l_shld:[-0.09,-0.12,1.40], l_elbow:[-0.26,-0.24,1.16], l_hand:[-0.34,-0.16,0.96],
+        r_shld:[ 0.35,-0.10,1.40], r_elbow:[ 0.56,0.12,1.26], r_hand:[ 0.66,0.36,1.24],
+        r_hip:[ 0.12,0,0.91], r_knee:[ 0.15,0.08,0.48], r_foot:[ 0.17,0.02,0.05],
+        l_hip:[-0.12,0.04,0.91], l_knee:[-0.14,0.46,0.68], l_foot:[-0.10,0.86,0.62],
+      };
+    }
+    if (pose === "dive_right" || pose === "dive_left") {
+      const s = pose === "dive_right" ? 1 : -1;
+      // Full horizontal airborne diving extension (s=+1 right, s=-1 left)
+      return {
+        pelvis:[-0.10*s, 0.02, 0.72], spine:[0.16*s, 0.05, 0.78], chest:[0.42*s, 0.08, 0.85], neck:[0.54*s, 0.09, 0.89], head:[0.68*s, 0.10, 0.94],
+        l_shld:[0.40*s, 0.08, 0.85 + 0.18*s], l_elbow:[0.74*s, 0.14, 0.92 + 0.14*s], l_hand:[1.08*s, 0.22, 0.98 + 0.10*s],
+        r_shld:[0.40*s, 0.08, 0.85 - 0.18*s], r_elbow:[0.74*s, 0.16, 0.92 - 0.10*s], r_hand:[1.12*s, 0.24, 1.00 - 0.04*s],
+        l_hip:[-0.12*s, 0.00, 0.72 + 0.10*s], l_knee:[-0.50*s, 0.08, 0.56 + 0.10*s], l_foot:[-0.90*s,-0.02, 0.36 + 0.06*s],
+        r_hip:[-0.12*s, 0.00, 0.72 - 0.10*s], r_knee:[-0.48*s,-0.04, 0.48 - 0.06*s], r_foot:[-0.86*s,-0.10, 0.26 - 0.04*s],
+      };
+    }
+    if (pose === "reach_high_left") {
+      // Explosive vertical jump with LEFT arm stretched straight overhead (~2.45m!)
+      return {
+        pelvis:[-0.08,0.02,1.28], spine:[-0.12,0.03,1.54], chest:[-0.16,0.04,1.78], neck:[-0.18,0.04,1.89], head:[-0.20,0.05,2.04],
+        l_shld:[-0.36,0.04,1.82], l_elbow:[-0.48,0.08,2.14], l_hand:[-0.56,0.12,2.46],
+        r_shld:[ 0.06,0.04,1.72], r_elbow:[ 0.24,0.12,1.50], r_hand:[ 0.30,0.22,1.34],
+        l_hip:[-0.18,0.00,1.24], l_knee:[-0.20,0.08,0.82], l_foot:[-0.22,0.02,0.38],
+        r_hip:[ 0.04,0.02,1.24], r_knee:[ 0.14,0.34,1.02], r_foot:[ 0.10,0.14,0.62],
+      };
+    }
+    if (pose === "slide_block" || pose === "cb_slide_save") {
+      // Full-commitment sliding tackle/block (lead leg extended low, trail leg tucked)
+      return {
+        pelvis:[0,-0.10,0.22], spine:[0,-0.32,0.38], chest:[0,-0.52,0.56], neck:[0,-0.60,0.66], head:[0,-0.66,0.80],
+        l_shld:[-0.22,-0.50,0.56], l_elbow:[-0.42,-0.44,0.36], l_hand:[-0.54,-0.32,0.14],
+        r_shld:[ 0.22,-0.50,0.56], r_elbow:[ 0.44,-0.30,0.62], r_hand:[ 0.56,-0.12,0.72],
+        l_hip:[-0.12,-0.08,0.20], l_knee:[-0.24,0.22,0.16], l_foot:[-0.16,-0.02,0.08],
+        r_hip:[ 0.12,-0.08,0.20], r_knee:[ 0.14,0.34,0.16], r_foot:[ 0.16,0.80,0.12],
+      };
+    }
+    if (pose === "dribble_trick") {
+      const tw = Math.sin(phase * Math.PI * 10) * 0.22;
+      return {
+        pelvis:[tw*0.4,0,0.82], spine:[tw*0.6,0.08,1.06], chest:[tw*0.8,0.16,1.28], neck:[tw*0.8,0.20,1.39], head:[tw*0.7,0.22,1.54],
+        l_shld:[-0.22+tw*0.8,0.16,1.26], l_elbow:[-0.44+tw,0.18,1.04], l_hand:[-0.56+tw,0.28,0.98],
+        r_shld:[ 0.22+tw*0.8,0.16,1.26], r_elbow:[ 0.44+tw,0.18,1.04], r_hand:[ 0.56+tw,0.28,0.98],
+        l_hip:[-0.13,0,0.80], l_knee:[-0.22,0.18,0.44], l_foot:[-0.28,0.04,0.05],
+        r_hip:[ 0.13,0,0.80], r_knee:[ 0.18,0.26,0.42], r_foot:[ 0.04+tw,0.32,0.10],
+      };
+    }
+    if (pose === "tumble") {
+      return {
+        pelvis:[0,0,0.24], spine:[0.22,-0.08,0.34], chest:[0.44,-0.12,0.48], neck:[0.52,-0.12,0.58], head:[0.60,-0.10,0.70],
+        l_shld:[0.38,-0.24,0.48], l_elbow:[0.42,-0.32,0.26], l_hand:[0.34,-0.16,0.08],
+        r_shld:[0.48, 0.02,0.48], r_elbow:[0.64, 0.18,0.34], r_hand:[0.72, 0.32,0.12],
+        l_hip:[-0.08,-0.04,0.22], l_knee:[-0.36,0.16,0.22], l_foot:[-0.64,0.08,0.08],
+        r_hip:[ 0.06, 0.06,0.22], r_knee:[-0.26,0.32,0.18], r_foot:[-0.52,0.22,0.08],
+      };
+    }
+    return base;
+  }
+
+  function lerpPose(pA, pB, u) {
+    const out = {};
+    for (const k of JOINT_NAMES) {
+      const a = pA[k], b = pB[k];
+      out[k] = [a[0]+(b[0]-a[0])*u, a[1]+(b[1]-a[1])*u, a[2]+(b[2]-a[2])*u];
+    }
+    return out;
+  }
+
+  function toWorldJoints(localJ, wx, wy, face) {
+    const cf = Math.cos(face), sf = Math.sin(face);
+    const out = {};
+    for (const k of JOINT_NAMES) {
+      const [lx, ly, lz] = localJ[k];
+      // Rotate local (x=right, y=forward) by yaw `face` around Z (face=0 -> +Y)
+      out[k] = [wx + lx * cf + ly * sf, wy - lx * sf + ly * cf, lz];
+    }
+    return out;
+  }
+
+  function evalTrack(keys, t) {
+    if (!keys || !keys.length) return { x:0, y:2, face:0, pose:"idle_alert", phase:"", joints:poseJoints("idle_alert", t) };
+    if (t <= keys[0].t) return { ...keys[0], joints: poseJoints(keys[0].pose, t) };
+    const last = keys[keys.length - 1];
+    if (t >= last.t) return { ...last, joints: poseJoints(last.pose, t) };
+    let i = 0;
+    while (i < keys.length - 2 && keys[i + 1].t < t) i++;
+    const a = keys[i], b = keys[i + 1];
+    const span = Math.max(1e-4, b.t - a.t);
+    const u = Math.max(0, Math.min(1, (t - a.t) / span));
+    // Smoothstep for natural acceleration/deceleration
+    const us = u * u * (3 - 2 * u);
+    // Shortest-angle yaw interpolation
+    let df = b.face - a.face;
+    while (df > Math.PI) df -= Math.PI * 2;
+    while (df < -Math.PI) df += Math.PI * 2;
+    const jA = poseJoints(a.pose, t);
+    const jB = poseJoints(b.pose, t);
+    // Keep pose A until final 35% of segment so key action poses hold crisply, then blend
+    const blendU = u < 0.55 ? 0 : (u - 0.55) / 0.45;
+    return {
+      x: a.x + (b.x - a.x) * us,
+      y: a.y + (b.y - a.y) * us,
+      face: a.face + df * us,
+      pose: blendU > 0.5 ? b.pose : a.pose,
+      phase: a.phase || "",
+      joints: lerpPose(jA, jB, blendU),
+    };
+  }
+
+  function evalBall(keys, t) {
+    if (!keys || !keys.length) return [0, 10, 0.15];
+    if (t <= keys[0].t) return [keys[0].x, keys[0].y, keys[0].z];
+    const last = keys[keys.length - 1];
+    if (t >= last.t) return [last.x, last.y, last.z];
+    let i = 0;
+    while (i < keys.length - 2 && keys[i + 1].t < t) i++;
+    const a = keys[i], b = keys[i + 1];
+    const u = (t - a.t) / Math.max(1e-4, b.t - a.t);
+    // Parabolic arch boost for aerial balls
+    const midAir = Math.max(a.z, b.z) > 1.0 ? Math.sin(u * Math.PI) * 0.55 : 0;
+    return [a.x + (b.x - a.x) * u, a.y + (b.y - a.y) * u, Math.max(0.12, a.z + (b.z - a.z) * u + midAir)];
+  }
+
+  function vecAngleDeg(a, b, c) {
+    const v1 = [a[0]-b[0], a[1]-b[1], a[2]-b[2]];
+    const v2 = [c[0]-b[0], c[1]-b[1], c[2]-b[2]];
+    const dot = v1[0]*v2[0] + v1[1]*v2[1] + v1[2]*v2[2];
+    const m1 = Math.hypot(...v1) || 1, m2 = Math.hypot(...v2) || 1;
+    return Math.round(Math.acos(Math.max(-1, Math.min(1, dot / (m1 * m2)))) * 180 / Math.PI);
+  }
+
   let canvas, ctx, scene = null;
-  let yaw = 0.0, pitch = 0.44, dist = 27, ty = 8.0;
-  let tVal = 0.55, playing = true, lastTs = 0, dragging = false, lx = 0, ly = 0;
+  let yaw = 0.22, pitch = 0.30, dist = 10.5, followGK = true, camTx = 0, camTy = 7.5;
+  let tVal = 0.0, playing = true, speed = 0.5, lastTs = 0, dragging = false, lx = 0, ly = 0;
+  let showGhost = true, showAngles = true;
 
   function init(canvasEl) {
     canvas = canvasEl;
@@ -310,90 +540,73 @@ const T3D = (() => {
     canvas.addEventListener("pointermove", e => {
       if (!dragging) return;
       yaw -= (e.clientX - lx) * 0.008;
-      pitch = Math.max(0.14, Math.min(1.48, pitch + (e.clientY - ly) * 0.007));
+      pitch = Math.max(0.10, Math.min(1.48, pitch + (e.clientY - ly) * 0.007));
       lx = e.clientX; ly = e.clientY;
     });
     canvas.addEventListener("pointerup", () => dragging = false);
     canvas.addEventListener("wheel", e => {
       e.preventDefault();
-      dist = Math.max(14, Math.min(46, dist + e.deltaY * 0.02));
+      dist = Math.max(5.5, Math.min(44, dist + e.deltaY * 0.018));
     }, { passive: false });
     requestAnimationFrame(loop);
   }
 
   function setPreset(name) {
     const p = PRESETS[name] || PRESETS.behind;
-    yaw = p.yaw; pitch = p.pitch; dist = p.dist; ty = p.ty;
+    yaw = p.yaw; pitch = p.pitch; dist = p.dist; followGK = !!p.followGK;
+    if (!followGK) { camTx = p.tx || 0; camTy = p.ty || 7.5; }
     document.querySelectorAll(".cam-btn").forEach(b => b.classList.toggle("active", b.dataset.cam === name));
+  }
+
+  function setSpeed(s) {
+    speed = s;
+    document.querySelectorAll(".spd-btn").forEach(b => b.classList.toggle("active", parseFloat(b.dataset.spd) === s));
+  }
+  function setGhost(v) { showGhost = v; }
+  function setAngles(v) { showAngles = v; }
+  function togglePlay() { playing = !playing; if (playing && tVal >= 0.99) tVal = 0; updatePlayBtn(); }
+  function setTime(v) { tVal = Math.max(0, Math.min(1, v)); }
+  function updatePlayBtn() {
+    const b = document.getElementById("t3dPlayBtn");
+    if (b) b.textContent = playing ? "⏸ Pause" : "▶ Play";
   }
 
   function loadScene(sc) {
     scene = sc || null;
-    tVal = 0.0;
-    playing = true;
-    updatePlayBtn();
-    setPreset((sc && sc.camera) || "behind");
+    tVal = 0.0; playing = true; updatePlayBtn();
+    setPreset((sc && sc.camera) || "gk_closeup");
   }
 
-  function togglePlay() {
-    playing = !playing;
-    if (playing && tVal >= 0.99) tVal = 0.0;
-    updatePlayBtn();
-  }
-  function setTime(v) { tVal = Math.max(0, Math.min(1, v)); }
-  function updatePlayBtn() {
-    const b = document.getElementById("t3dPlayBtn");
-    if (b) b.textContent = playing ? "⏸ Pause 3D" : "▶ Play 3D";
-  }
+  let curTx = 0, curTy = 5, curTz = 1.0;
 
   function proj(x, y, z, W, H) {
-    // Camera orbits target (0, ty, 0.8)
-    const cx = Math.sin(yaw) * Math.cos(pitch) * dist;
-    const cy = ty - Math.cos(yaw) * Math.cos(pitch) * dist;
-    const cz = 0.8 + Math.sin(pitch) * dist;
+    const cx = curTx + Math.sin(yaw) * Math.cos(pitch) * dist;
+    const cy = curTy - Math.cos(yaw) * Math.cos(pitch) * dist;
+    const cz = curTz + Math.sin(pitch) * dist;
 
-    // Forward vector from camera to target
-    let fx = -cx, fy = ty - cy, fz = 0.8 - cz;
+    let fx = curTx - cx, fy = curTy - cy, fz = curTz - cz;
     const fl = Math.hypot(fx, fy, fz) || 1;
     fx /= fl; fy /= fl; fz /= fl;
 
-    // Right vector = normalize(cross(forward, worldUp(0,0,1)))
-    let rx = fy, ry = -fx, rz = 0;
+    let rx = fy, ry = -fx;
     const rl = Math.hypot(rx, ry) || 1;
     rx /= rl; ry /= rl;
 
-    // Camera up = cross(right, forward)
-    const ux = ry * fz - rz * fy;
-    const uy = rz * fx - rx * fz;
-    const uz = rx * fy - ry * fx;
+    const ux = ry * fz, uy = -rx * fz, uz = rx * fy - ry * fx;
 
     const dx = x - cx, dy = y - cy, dz = z - cz;
-    const px = dx * rx + dy * ry + dz * rz;
+    const px = dx * rx + dy * ry;
     const py = dx * ux + dy * uy + dz * uz;
     const pz = dx * fx + dy * fy + dz * fz;
-    if (pz < 0.4) return null;
-    const fov = W * 0.78;
+    if (pz < 0.35) return null;
+    const fov = W * 0.80;
     return { x: W * 0.5 + (px / pz) * fov, y: H * 0.54 - (py / pz) * fov, d: pz, s: fov / pz };
   }
 
-  function interpPath(pts, t) {
-    if (!pts || !pts.length) return [0, 2, 0];
-    if (pts.length === 1) return pts[0].length === 3 ? pts[0] : [pts[0][0], pts[0][1], 0];
-    const seg = t * (pts.length - 1);
-    const i = Math.min(pts.length - 2, Math.floor(seg));
-    const u = seg - i;
-    const a = pts[i], b = pts[i + 1];
-    const az = a.length === 3 ? a[2] : 0, bz = b.length === 3 ? b[2] : 0;
-    return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, az + (bz - az) * u];
-  }
-
   function drawLine3D(a, b, W, H, stroke, lw = 1.5, dash = null) {
-    const p1 = proj(a[0], a[1], a[2], W, H);
-    const p2 = proj(b[0], b[1], b[2], W, H);
+    const p1 = proj(a[0], a[1], a[2], W, H), p2 = proj(b[0], b[1], b[2], W, H);
     if (!p1 || !p2) return;
-    ctx.save();
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = lw;
+    ctx.save(); ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineCap = "round";
     if (dash) ctx.setLineDash(dash);
     ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
     ctx.restore();
@@ -402,199 +615,263 @@ const T3D = (() => {
   function drawPoly3D(pts, W, H, fill, stroke = null, lw = 1) {
     const ps = pts.map(p => proj(p[0], p[1], p[2], W, H));
     if (ps.some(p => !p)) return;
-    ctx.beginPath();
-    ctx.moveTo(ps[0].x, ps[0].y);
+    ctx.beginPath(); ctx.moveTo(ps[0].x, ps[0].y);
     for (let i = 1; i < ps.length; i++) ctx.lineTo(ps[i].x, ps[i].y);
     ctx.closePath();
     if (fill) { ctx.fillStyle = fill; ctx.fill(); }
     if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke(); }
   }
 
-  function drawPlayer3D(x, y, color, shortsColor, label, isGK, W, H) {
-    const base = proj(x, y, 0, W, H);
-    const hip  = proj(x, y, 0.92, W, H);
-    const shld = proj(x, y, 1.52, W, H);
-    const head = proj(x, y, 1.76, W, H);
-    if (!base || !hip || !shld || !head) return;
-
-    // Ground shadow
-    const rSh = Math.max(3, 0.55 * base.s);
-    ctx.fillStyle = "rgba(0,0,0,0.42)";
-    ctx.beginPath(); ctx.ellipse(base.x, base.y, rSh, rSh * 0.42, 0, 0, Math.PI * 2); ctx.fill();
-
-    // Legs
-    const lw = Math.max(2, 0.22 * base.s);
-    ctx.strokeStyle = shortsColor; ctx.lineWidth = lw; ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(hip.x - lw * 0.5, hip.y); ctx.lineTo(base.x - lw * 0.6, base.y);
-    ctx.moveTo(hip.x + lw * 0.5, hip.y); ctx.lineTo(base.x + lw * 0.6, base.y);
-    ctx.stroke();
-
-    // Torso
-    ctx.strokeStyle = color; ctx.lineWidth = Math.max(4, 0.48 * hip.s);
-    ctx.beginPath(); ctx.moveTo(hip.x, hip.y); ctx.lineTo(shld.x, shld.y); ctx.stroke();
-
-    // Red GK gloves!
-    if (isGK) {
-      const armSpan = Math.max(6, 0.65 * shld.s);
-      ctx.strokeStyle = "#111827"; ctx.lineWidth = Math.max(2, 0.16 * shld.s);
-      ctx.beginPath();
-      ctx.moveTo(shld.x - armSpan, shld.y + armSpan * 0.2);
-      ctx.lineTo(shld.x, shld.y);
-      ctx.lineTo(shld.x + armSpan, shld.y + armSpan * 0.2);
-      ctx.stroke();
-      ctx.fillStyle = "#ef4444";
-      ctx.beginPath(); ctx.arc(shld.x - armSpan, shld.y + armSpan * 0.2, Math.max(2.5, 0.14 * shld.s), 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.arc(shld.x + armSpan, shld.y + armSpan * 0.2, Math.max(2.5, 0.14 * shld.s), 0, Math.PI * 2); ctx.fill();
+  function drawSkeleton3D(wJoints, style, label, W, H) {
+    // Ground shadow directly under pelvis
+    const pel = wJoints.pelvis;
+    const shP = proj(pel[0], pel[1], 0.02, W, H);
+    if (shP) {
+      ctx.fillStyle = style.isGhost ? "rgba(250,204,21,0.18)" : "rgba(0,0,0,0.42)";
+      ctx.beginPath(); ctx.ellipse(shP.x, shP.y, Math.max(4, 0.52 * shP.s), Math.max(2, 0.22 * shP.s), 0, 0, Math.PI * 2); ctx.fill();
     }
 
-    // Head
-    ctx.fillStyle = "#f8fafc";
-    ctx.beginPath(); ctx.arc(head.x, head.y, Math.max(3, 0.18 * head.s), 0, Math.PI * 2); ctx.fill();
+    // Center-of-Mass plumb line for GK biomech analysis
+    if (style.isGK && showAngles && !style.isGhost) {
+      drawLine3D(pel, [pel[0], pel[1], 0.03], W, H, "rgba(250,204,21,0.7)", 1.5, [3, 3]);
+    }
 
-    // Floating tag
+    // Depth-sort all 16 anatomical bones back-to-front
+    const boneList = BONES.map(([j1, j2, side]) => {
+      const a = wJoints[j1], b = wJoints[j2];
+      const pa = proj(a[0], a[1], a[2], W, H), pb = proj(b[0], b[1], b[2], W, H);
+      if (!pa || !pb) return null;
+      return { j1, j2, side, pa, pb, d: 0.5 * (pa.d + pb.d) };
+    }).filter(Boolean);
+    boneList.sort((a, b) => b.d - a.d);
+
+    ctx.save();
+    if (style.isGhost) ctx.globalAlpha = 0.55;
+    for (const b of boneList) {
+      let col = style.torso;
+      if (b.side === "left") col = style.left;
+      if (b.side === "right") col = style.right;
+      const thick = (b.side === "torso" ? 0.14 : 0.10) * b.pa.s;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = Math.max(2.0, Math.min(11, thick));
+      ctx.lineCap = "round";
+      if (style.isGhost) ctx.setLineDash([4, 3]); else ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(b.pa.x, b.pa.y); ctx.lineTo(b.pb.x, b.pb.y); ctx.stroke();
+    }
+
+    // Draw joint nodes (spherical biomechanical markers)
+    for (const k of JOINT_NAMES) {
+      const p = proj(wJoints[k][0], wJoints[k][1], wJoints[k][2], W, H);
+      if (!p) continue;
+      if (k === "head") {
+        const r = Math.max(4, 0.13 * p.s);
+        ctx.fillStyle = style.isGhost ? "#fde047" : "#f8fafc";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = style.torso; ctx.lineWidth = 1.6; ctx.stroke();
+      } else if ((k === "l_hand" || k === "r_hand") && style.isGK) {
+        const r = Math.max(3.5, 0.105 * p.s);
+        ctx.fillStyle = style.isGhost ? "#fde047" : "#ef4444";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.2; ctx.stroke();
+      } else {
+        const r = Math.max(1.8, 0.055 * p.s);
+        ctx.fillStyle = style.isGhost ? "#fde047" : "#ffffff";
+        ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+
+    // Biomechanical knee-angle label on GK skeleton when zoomed in
+    if (style.isGK && showAngles && !style.isGhost) {
+      const kp = proj(wJoints.r_knee[0], wJoints.r_knee[1], wJoints.r_knee[2], W, H);
+      if (kp && kp.s > 28) {
+        const ang = vecAngleDeg(wJoints.r_hip, wJoints.r_knee, wJoints.r_foot);
+        ctx.font = "700 10px ui-monospace, monospace";
+        ctx.fillStyle = "#fde047";
+        ctx.fillText(`${ang}°`, kp.x + 8, kp.y + 3);
+      }
+    }
+    ctx.restore();
+
+    // Floating label above head
     if (label) {
-      ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-      const tw = ctx.measureText(label).width;
-      const lx = head.x - tw / 2 - 5, ly = head.y - Math.max(18, 0.35 * head.s) - 10;
-      ctx.fillStyle = isGK ? "rgba(34,197,94,0.9)" : (label.includes("UNMARKED") ? "rgba(239,68,68,0.95)" : "rgba(15,23,42,0.84)");
-      ctx.beginPath(); ctx.roundRect(lx, ly, tw + 10, 16, 5); ctx.fill();
-      ctx.fillStyle = isGK ? "#052e16" : "#f8fafc";
-      ctx.fillText(label, lx + 5, ly + 11.5);
+      const hp = proj(wJoints.head[0], wJoints.head[1], wJoints.head[2] + 0.25, W, H);
+      if (hp) {
+        ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        const tw = ctx.measureText(label).width;
+        const lx = hp.x - tw / 2 - 5, ly = hp.y - 16;
+        ctx.fillStyle = style.tagBg;
+        ctx.beginPath(); ctx.roundRect(lx, ly, tw + 10, 16, 5); ctx.fill();
+        ctx.fillStyle = style.tagFg;
+        ctx.fillText(label, lx + 5, ly + 11.5);
+      }
     }
   }
 
   function render() {
     if (!canvas || !ctx) return;
     const W = canvas.width, H = canvas.height;
-    // Sky-to-horizon gradient backdrop
     const bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#091326");
-    bg.addColorStop(0.5, "#0f1e36");
-    bg.addColorStop(1, "#07101f");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
+    bg.addColorStop(0, "#081224"); bg.addColorStop(0.5, "#0e1d34"); bg.addColorStop(1, "#060e1c");
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-    // 3D Turf Pitch (x in [-22, 22], y in [-4, 34]) with mowed stripes
+    // Evaluate GK first so GK Close-Up / Side Biomech camera smoothly tracks the keeper!
+    const gkSt = scene ? evalTrack(scene.gk_keys, tVal) : { x:0, y:2, face:0, pose:"set_stance", phase:"", joints:poseJoints("set_stance", 0) };
+    const tgtX = followGK ? gkSt.x : camTx;
+    const tgtY = followGK ? gkSt.y : camTy;
+    const tgtZ = followGK ? 1.05 : 0.9;
+    curTx += (tgtX - curTx) * 0.14;
+    curTy += (tgtY - curTy) * 0.14;
+    curTz += (tgtZ - curTz) * 0.14;
+
+    // 3D Turf Pitch with subtle stripes
     for (let y = -4; y < 34; y += 4) {
-      const col = ((y + 4) / 4) % 2 === 0 ? "#14532d" : "#166534";
+      const col = ((y + 4) / 4) % 2 === 0 ? "#134e2a" : "#165c32";
       drawPoly3D([[-22, y, 0], [22, y, 0], [22, y + 4, 0], [-22, y + 4, 0]], W, H, col);
     }
 
-    // Pitch white lines (goal line, 6-yard box, 18-yard box, penalty spot, arc)
-    const lineCol = "rgba(255,255,255,0.72)";
-    drawLine3D([-22, 0, 0.02], [22, 0, 0.02], W, H, lineCol, 2);
-    // 6-yard box: width 18.32m (+/-9.16), depth 5.5m
-    drawLine3D([-9.16, 0, 0.02], [-9.16, 5.5, 0.02], W, H, lineCol, 1.5);
-    drawLine3D([9.16, 0, 0.02], [9.16, 5.5, 0.02], W, H, lineCol, 1.5);
-    drawLine3D([-9.16, 5.5, 0.02], [9.16, 5.5, 0.02], W, H, lineCol, 1.5);
-    // 18-yard penalty area: width 40.32m (+/-20.16), depth 16.5m
-    drawLine3D([-20.16, 0, 0.02], [-20.16, 16.5, 0.02], W, H, lineCol, 1.6);
-    drawLine3D([20.16, 0, 0.02], [20.16, 16.5, 0.02], W, H, lineCol, 1.6);
-    drawLine3D([-20.16, 16.5, 0.02], [20.16, 16.5, 0.02], W, H, lineCol, 1.6);
-    // Penalty spot (0, 11)
+    // Pitch lines (FIFA exact meters)
+    const lc = "rgba(255,255,255,0.68)";
+    drawLine3D([-22, 0, 0.02], [22, 0, 0.02], W, H, lc, 2);
+    drawLine3D([-9.16, 0, 0.02], [-9.16, 5.5, 0.02], W, H, lc, 1.5);
+    drawLine3D([ 9.16, 0, 0.02], [ 9.16, 5.5, 0.02], W, H, lc, 1.5);
+    drawLine3D([-9.16, 5.5, 0.02], [9.16, 5.5, 0.02], W, H, lc, 1.5);
+    drawLine3D([-20.16, 0, 0.02], [-20.16, 16.5, 0.02], W, H, lc, 1.6);
+    drawLine3D([ 20.16, 0, 0.02], [ 20.16, 16.5, 0.02], W, H, lc, 1.6);
+    drawLine3D([-20.16, 16.5, 0.02], [20.16, 16.5, 0.02], W, H, lc, 1.6);
     const pSpot = proj(0, 11, 0.03, W, H);
     if (pSpot) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pSpot.x, pSpot.y, 2.5, 0, Math.PI * 2); ctx.fill(); }
-    // Penalty arc (r=9.15 around (0,11) for y >= 16.5)
-    for (let a = -0.92; a < 0.92; a += 0.12) {
-      const x1 = Math.sin(a) * 9.15, y1 = 11 + Math.cos(a) * 9.15;
-      const x2 = Math.sin(a + 0.12) * 9.15, y2 = 11 + Math.cos(a + 0.12) * 9.15;
-      if (y1 >= 16.4 && y2 >= 16.4) drawLine3D([x1, y1, 0.02], [x2, y2, 0.02], W, H, lineCol, 1.4);
-    }
 
-    // 3D Goal Frame (7.32m wide: -3.66..+3.66, 2.44m high, 2.2m deep) + Net mesh
+    // 3D Goalposts & Net Mesh (7.32m x 2.44m x 2.2m)
     const gw = 3.66, gh = 2.44, gd = -2.2;
-    drawPoly3D([[-gw, 0, 0], [gw, 0, 0], [gw, gd, 0], [-gw, gd, 0]], W, H, "rgba(15,23,42,0.35)");
-    // Net grid lines (back & roof & sides)
-    const netCol = "rgba(226,232,240,0.22)";
+    drawPoly3D([[-gw,0,0],[gw,0,0],[gw,gd,0],[-gw,gd,0]], W, H, "rgba(15,23,42,0.34)");
+    const nc = "rgba(226,232,240,0.20)";
     for (let x = -gw; x <= gw + 0.01; x += 0.915) {
-      drawLine3D([x, 0, gh], [x, gd, gh * 0.85], W, H, netCol, 1);
-      drawLine3D([x, gd, gh * 0.85], [x, gd, 0], W, H, netCol, 1);
+      drawLine3D([x,0,gh],[x,gd,gh*0.85], W, H, nc, 1);
+      drawLine3D([x,gd,gh*0.85],[x,gd,0], W, H, nc, 1);
     }
     for (let z = 0.5; z < gh; z += 0.6) {
-      drawLine3D([-gw, gd, z], [gw, gd, z], W, H, netCol, 1);
-      drawLine3D([-gw, 0, z], [-gw, gd, z * 0.88], W, H, netCol, 1);
-      drawLine3D([gw, 0, z], [gw, gd, z * 0.88], W, H, netCol, 1);
+      drawLine3D([-gw,gd,z],[gw,gd,z], W, H, nc, 1);
+      drawLine3D([-gw,0,z],[-gw,gd,z*0.88], W, H, nc, 1);
+      drawLine3D([gw,0,z],[gw,gd,z*0.88], W, H, nc, 1);
     }
-    // White posts & crossbar
-    drawLine3D([-gw, 0, 0], [-gw, 0, gh], W, H, "#f8fafc", 3.5);
-    drawLine3D([gw, 0, 0], [gw, 0, gh], W, H, "#f8fafc", 3.5);
-    drawLine3D([-gw, 0, gh], [gw, 0, gh], W, H, "#f8fafc", 3.5);
-    drawLine3D([-gw, gd, 0], [-gw, gd, gh * 0.85], W, H, "#cbd5e1", 2);
-    drawLine3D([gw, gd, 0], [gw, gd, gh * 0.85], W, H, "#cbd5e1", 2);
-    drawLine3D([-gw, gd, gh * 0.85], [gw, gd, gh * 0.85], W, H, "#cbd5e1", 2);
+    drawLine3D([-gw,0,0],[-gw,0,gh], W, H, "#f8fafc", 3.5);
+    drawLine3D([ gw,0,0],[ gw,0,gh], W, H, "#f8fafc", 3.5);
+    drawLine3D([-gw,0,gh],[gw,0,gh], W, H, "#f8fafc", 3.5);
+    drawLine3D([-gw,gd,0],[-gw,gd,gh*0.85], W, H, "#cbd5e1", 1.8);
+    drawLine3D([ gw,gd,0],[ gw,gd,gh*0.85], W, H, "#cbd5e1", 1.8);
+    drawLine3D([-gw,gd,gh*0.85],[gw,gd,gh*0.85], W, H, "#cbd5e1", 1.8);
 
     if (!scene) return;
 
-    const gk = interpPath(scene.gk_path, tVal);
-    const ball = interpPath(scene.ball_path, tVal);
+    const ball = evalBall(scene.ball_keys, tVal);
+    let covPct = 0;
 
-    // Optional 3D Shot-Angle Cone from primary ball/shooter to both goalposts + GK coverage zone!
+    // 3D Shot-Angle Cone + GK Coverage Wedge
     if (scene.shot_cone && scene.attackers && scene.attackers.length) {
-      const sh = interpPath(scene.attackers[0].path, tVal);
-      if (sh[1] > 1.5) {
-        drawPoly3D([[sh[0], sh[1], 0.04], [-gw, 0, 0.04], [gw, 0, 0.04]], W, H, "rgba(239,68,68,0.14)", "rgba(248,113,113,0.45)", 1.2);
-        // GK blocking shadow wedge (projected ~1.4m effective diving reach on goal line)
+      const sh = evalTrack(scene.attackers[0].keys, tVal);
+      if (sh.y > 1.5) {
+        drawPoly3D([[sh.x, sh.y, 0.04], [-gw, 0, 0.04], [gw, 0, 0.04]], W, H, "rgba(239,68,68,0.14)", "rgba(248,113,113,0.45)", 1.2);
         const reach = 1.45;
-        const dGK = Math.max(0.8, Math.hypot(sh[0] - gk[0], sh[1] - gk[1]));
-        const perpX = -(sh[1] - gk[1]) / dGK, perpY = (sh[0] - gk[0]) / dGK;
-        const pL = [gk[0] + perpX * reach, gk[1] + perpY * reach];
-        const pR = [gk[0] - perpX * reach, gk[1] - perpY * reach];
-        const projToLine = p => {
-          const dy = sh[1] - p[1];
-          if (Math.abs(dy) < 0.2) return p[0];
-          const k = sh[1] / dy;
-          return Math.max(-gw, Math.min(gw, sh[0] + (p[0] - sh[0]) * k));
+        const dGK = Math.max(0.8, Math.hypot(sh.x - gkSt.x, sh.y - gkSt.y));
+        const perpX = -(sh.y - gkSt.y) / dGK, perpY = (sh.x - gkSt.x) / dGK;
+        const projX = (px, py) => {
+          const dy = sh.y - py;
+          if (Math.abs(dy) < 0.2) return px;
+          return Math.max(-gw, Math.min(gw, sh.x + (px - sh.x) * (sh.y / dy)));
         };
-        const gx1 = projToLine(pL), gx2 = projToLine(pR);
-        drawPoly3D([[gk[0], gk[1], 0.06], [gx1, 0, 0.06], [gx2, 0, 0.06]], W, H, "rgba(34,197,94,0.28)", "rgba(74,222,128,0.65)", 1.2);
+        const gx1 = projX(gkSt.x + perpX * reach, gkSt.y + perpY * reach);
+        const gx2 = projX(gkSt.x - perpX * reach, gkSt.y - perpY * reach);
+        covPct = Math.round(Math.abs(gx2 - gx1) / (2 * gw) * 100);
+        drawPoly3D([[gkSt.x, gkSt.y, 0.06], [gx1, 0, 0.06], [gx2, 0, 0.06]], W, H, "rgba(34,197,94,0.26)", "rgba(74,222,128,0.65)", 1.2);
       }
     }
 
-    // Draw movement trails on turf
-    const drawTrail = (pts, col) => {
-      for (let i = 0; i < pts.length - 1; i++) {
-        drawLine3D([pts[i][0], pts[i][1], 0.05], [pts[i + 1][0], pts[i + 1][1], 0.05], W, H, col, 2, [5, 4]);
+    // Pulsing Danger Arrow (e.g. cut-back lane to unmarked striker #38 or open goal shot!)
+    if (scene.danger_arrow && tVal >= scene.danger_arrow.t_min && tVal <= scene.danger_arrow.t_max) {
+      const da = scene.danger_arrow;
+      drawLine3D([da.from[0], da.from[1], 0.12], [da.to[0], da.to[1], 0.12], W, H, "rgba(239,68,68,0.92)", 3.2, [8, 5]);
+      const mp = proj(0.5*(da.from[0]+da.to[0]), 0.5*(da.from[1]+da.to[1]), 0.35, W, H);
+      if (mp) {
+        ctx.font = "800 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+        const tw = ctx.measureText(da.label).width;
+        ctx.fillStyle = "rgba(220,38,38,0.92)";
+        ctx.beginPath(); ctx.roundRect(mp.x - tw/2 - 6, mp.y - 11, tw + 12, 18, 5); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.fillText(da.label, mp.x - tw/2, mp.y + 1.5);
+      }
+    }
+
+    // Movement trails + Golden 3D Ball Flight Arc
+    const drawTrail = (keys, col) => {
+      for (let i = 0; i < keys.length - 1; i++) {
+        drawLine3D([keys[i].x, keys[i].y, 0.04], [keys[i+1].x, keys[i+1].y, 0.04], W, H, col, 1.8, [5, 4]);
       }
     };
-    drawTrail(scene.gk_path, "rgba(56,189,248,0.75)");
-    (scene.attackers || []).forEach(a => drawTrail(a.path, "rgba(248,113,113,0.55)"));
-
-    // Draw 3D Ball trajectory arc (full curve in gold)
-    for (let s = 0; s < 24; s++) {
-      const a = interpPath(scene.ball_path, s / 24);
-      const b = interpPath(scene.ball_path, (s + 1) / 24);
-      drawLine3D(a, b, W, H, "rgba(250,204,21,0.75)", 2.2);
+    drawTrail(scene.gk_keys, "rgba(56,189,248,0.65)");
+    (scene.attackers || []).forEach(a => drawTrail(a.keys, "rgba(248,113,113,0.45)"));
+    (scene.defenders || []).forEach(df => drawTrail(df.keys, "rgba(226,232,240,0.35)"));
+    for (let s = 0; s < 32; s++) {
+      drawLine3D(evalBall(scene.ball_keys, s/32), evalBall(scene.ball_keys, (s+1)/32), W, H, "rgba(250,204,21,0.72)", 2.0);
     }
 
-    // Depth-sort all 3D entities (GK, Attackers, Defenders, Ball) so closer renders on top
+    // Collect & depth-sort all articulated 3D skeletons + Ideal Ghost + Ball
     const ents = [];
-    const pushEnt = (x, y, z, fn) => {
-      const p = proj(x, y, z, W, H);
-      if (p) ents.push({ d: p.d, fn });
-    };
-    pushEnt(gk[0], gk[1], 0.9, () => drawPlayer3D(gk[0], gk[1], "#111827", "#cbd5e1", "GK (You)", true, W, H));
+    const pushEnt = (x, y, z, fn) => { const p = proj(x, y, z, W, H); if (p) ents.push({ d: p.d, fn }); };
+
+    const gkWorld = toWorldJoints(gkSt.joints, gkSt.x, gkSt.y, gkSt.face);
+    pushEnt(gkSt.x, gkSt.y, 0.9, () => drawSkeleton3D(gkWorld, {
+      torso: "#38bdf8", left: "#34d399", right: "#60a5fa",
+      isGK: true, isGhost: false, tagBg: "rgba(34,197,94,0.92)", tagFg: "#052e16"
+    }, "GK (You)", W, H));
+
+    // Ideal Coach Ghost Skeleton!
+    let ghostNote = "";
+    if (showGhost && scene.ghost && tVal >= scene.ghost.t_min && tVal <= scene.ghost.t_max) {
+      const g = scene.ghost;
+      ghostNote = g.note || "";
+      const gWorld = toWorldJoints(poseJoints(g.pose, tVal), g.x, g.y, g.face);
+      pushEnt(g.x, g.y, 0.9, () => drawSkeleton3D(gWorld, {
+        torso: "#fde047", left: "#fde047", right: "#f59e0b",
+        isGK: true, isGhost: true, tagBg: "rgba(234,179,8,0.92)", tagFg: "#422006"
+      }, "★ Ideal Coach Pose", W, H));
+    }
+
     (scene.attackers || []).forEach(a => {
-      const pos = interpPath(a.path, tVal);
-      pushEnt(pos[0], pos[1], 0.9, () => drawPlayer3D(pos[0], pos[1], "#ef4444", "#7f1d1d", a.label, false, W, H));
+      const st = evalTrack(a.keys, tVal);
+      const wj = toWorldJoints(st.joints, st.x, st.y, st.face);
+      const isAlert = a.label.includes("UNMARKED") || a.label.includes("Shooter");
+      pushEnt(st.x, st.y, 0.9, () => drawSkeleton3D(wj, {
+        torso: "#ef4444", left: "#fca5a5", right: "#f87171",
+        isGK: false, isGhost: false,
+        tagBg: isAlert ? "rgba(220,38,38,0.92)" : "rgba(15,23,42,0.85)", tagFg: "#fff"
+      }, a.label, W, H));
     });
+
     (scene.defenders || []).forEach(df => {
-      const pos = interpPath(df.path, tVal);
-      pushEnt(pos[0], pos[1], 0.9, () => drawPlayer3D(pos[0], pos[1], "#e2e8f0", "#334155", df.label, false, W, H));
+      const st = evalTrack(df.keys, tVal);
+      const wj = toWorldJoints(st.joints, st.x, st.y, st.face);
+      const isHero = df.label.includes("HERO");
+      pushEnt(st.x, st.y, 0.9, () => drawSkeleton3D(wj, {
+        torso: "#e2e8f0", left: "#cbd5e1", right: "#94a3b8",
+        isGK: false, isGhost: false,
+        tagBg: isHero ? "rgba(56,189,248,0.95)" : "rgba(30,41,59,0.86)",
+        tagFg: isHero ? "#082f49" : "#f8fafc"
+      }, df.label, W, H));
     });
+
+    // 3D Ball with ground shadow + vertical height drop-line
     pushEnt(ball[0], ball[1], ball[2], () => {
-      const bs = proj(ball[0], ball[1], 0.03, W, H);
-      const bp = proj(ball[0], ball[1], ball[2], W, H);
+      const bs = proj(ball[0], ball[1], 0.03, W, H), bp = proj(ball[0], ball[1], ball[2], W, H);
       if (bs) {
         ctx.fillStyle = "rgba(0,0,0,0.45)";
-        ctx.beginPath(); ctx.ellipse(bs.x, bs.y, Math.max(2.5, 0.22 * bs.s), Math.max(1.5, 0.1 * bs.s), 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(bs.x, bs.y, Math.max(2.5, 0.20*bs.s), Math.max(1.5, 0.09*bs.s), 0, 0, Math.PI*2); ctx.fill();
       }
       if (bp) {
         if (ball[2] > 0.3 && bs) {
           ctx.strokeStyle = "rgba(250,204,21,0.45)"; ctx.lineWidth = 1;
           ctx.beginPath(); ctx.moveTo(bs.x, bs.y); ctx.lineTo(bp.x, bp.y); ctx.stroke();
         }
-        const br = Math.max(4.5, 0.22 * bp.s);
+        const br = Math.max(4.5, 0.16 * bp.s);
         ctx.fillStyle = "#fef08a";
         ctx.beginPath(); ctx.arc(bp.x, bp.y, br, 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.5; ctx.stroke();
@@ -604,20 +881,40 @@ const T3D = (() => {
     ents.sort((a, b) => b.d - a.d);
     ents.forEach(e => e.fn());
 
-    // HUD hint
-    ctx.fillStyle = "rgba(15,23,42,0.72)";
-    ctx.beginPath(); ctx.roundRect(10, 10, 224, 24, 7); ctx.fill();
-    ctx.fillStyle = "#cbd5e1";
-    ctx.font = "600 11px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("Drag to Orbit 3D • Scroll to Zoom", 19, 25.5);
+    // Live Biomechanical Telemetry Calculation & HUD Update
+    const kneeDeg = vecAngleDeg(gkWorld.r_hip, gkWorld.r_knee, gkWorld.r_foot);
+    const torsoDx = gkWorld.chest[0] - gkWorld.pelvis[0];
+    const torsoDy = gkWorld.chest[1] - gkWorld.pelvis[1];
+    const torsoDz = gkWorld.chest[2] - gkWorld.pelvis[2];
+    const torsoLean = Math.round(Math.atan2(Math.hypot(torsoDx, torsoDy), Math.max(0.05, torsoDz)) * 180 / Math.PI);
 
-    if (scene.key_moment) {
+    const hudEl = document.getElementById("bioHud");
+    if (hudEl) {
+      hudEl.innerHTML = `
+        <span><strong>Phase:</strong> ${gkSt.phase || gkSt.pose}</span>
+        <span><strong>Off Line:</strong> ${gkSt.y.toFixed(1)}m</span>
+        <span><strong>Knee Angle:</strong> ${kneeDeg}°</span>
+        <span><strong>Torso Tilt:</strong> ${torsoLean}°</span>
+        <span><strong>CoM Height:</strong> ${gkWorld.pelvis[2].toFixed(2)}m</span>
+        ${scene.shot_cone ? `<span><strong>Goal Cov:</strong> ${covPct}%</span>` : ""}
+      `;
+    }
+
+    // Top-left drag hint
+    ctx.fillStyle = "rgba(15,23,42,0.74)";
+    ctx.beginPath(); ctx.roundRect(10, 10, 212, 22, 6); ctx.fill();
+    ctx.fillStyle = "#cbd5e1"; ctx.font = "600 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
+    ctx.fillText("Drag to Orbit 3D • Scroll to Zoom", 18, 24.5);
+
+    // Bottom banner: Ghost cue if active, else Key Moment
+    const banner = ghostNote ? ("★ " + ghostNote) : (scene.key_moment || "");
+    if (banner) {
       ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
-      const kw = ctx.measureText(scene.key_moment).width;
-      ctx.fillStyle = "rgba(15,23,42,0.78)";
-      ctx.beginPath(); ctx.roundRect(10, H - 34, kw + 20, 24, 7); ctx.fill();
-      ctx.fillStyle = "#fde047";
-      ctx.fillText(scene.key_moment, 20, H - 18.5);
+      const kw = Math.min(W - 36, ctx.measureText(banner).width);
+      ctx.fillStyle = ghostNote ? "rgba(66,32,6,0.90)" : "rgba(15,23,42,0.82)";
+      ctx.beginPath(); ctx.roundRect(10, H - 32, kw + 18, 23, 6); ctx.fill();
+      ctx.fillStyle = ghostNote ? "#fde047" : "#e2e8f0";
+      ctx.fillText(banner, 19, H - 17, W - 38);
     }
   }
 
@@ -625,7 +922,7 @@ const T3D = (() => {
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
     if (playing && scene) {
-      tVal += dt * 0.22;
+      tVal += dt * 0.24 * speed;
       if (tVal > 1.0) tVal = 0.0;
       const sl = document.getElementById("t3dSlider");
       if (sl) sl.value = Math.round(tVal * 100);
@@ -634,7 +931,7 @@ const T3D = (() => {
     requestAnimationFrame(loop);
   }
 
-  return { init, loadScene, setPreset, togglePlay, setTime };
+  return { init, loadScene, setPreset, setSpeed, setGhost, setAngles, togglePlay, setTime };
 })();
 
 
@@ -651,6 +948,7 @@ const TYPE_META = {
   sweep: { label: "Sweep", color: "#38bdf8" },
   claim: { label: "Claim", color: "#a855f7" },
   distribution: { label: "Distribution", color: "#eab308" },
+  review: { label: "Self-Review", color: "#f97316" },
   conceded: { label: "Conceded", color: "#ef4444" },
 };
 
@@ -668,14 +966,14 @@ function init(d) {
   document.getElementById("kSaves").textContent = d.summary.saves;
   document.getElementById("kSweeps").textContent = d.summary.sweeps;
   document.getElementById("kDist").textContent = d.summary.distributions;
-  document.getElementById("kConc").textContent = d.summary.conceded;
+  document.getElementById("kConc").textContent = `${d.summary.conceded} / ${d.summary.reviews || 0}`;
   document.getElementById("kSavePct").textContent = `${d.summary.save_pct}% • ${d.summary.avg_rating}/10`;
 
   const qp = document.getElementById("quickPills");
-  d.highlights.filter(h => h.type === "save" || h.type === "sweep" || h.type === "conceded").forEach(h => {
+  d.highlights.filter(h => ["save","sweep","review","conceded"].includes(h.type)).forEach(h => {
     const span = document.createElement("span");
     span.className = `q-pill ${h.type}`;
-    const icon = h.type === "save" ? "🧤" : (h.type === "sweep" ? "⚡" : "🎯");
+    const icon = h.type === "save" ? "🧤" : (h.type === "sweep" ? "⚡" : (h.type === "review" ? "⚠️" : "🎯"));
     span.textContent = `${icon} ${h.start_str} ${h.title}`;
     span.onclick = () => { setFilter("all"); playById(h.id, true); document.getElementById("playerSection").scrollIntoView({behavior:"smooth"}); };
     qp.appendChild(span);
@@ -733,9 +1031,9 @@ function renderChart(d) {
   const tot = d.duration_sec || 5460;
   d.highlights.forEach(h => {
     const cx = padL + (h.start / tot) * plotW;
-    const cy = h.type === "save" ? padT + 14 : (h.type === "conceded" ? padT + 32 : (h.type === "sweep" ? padT + 50 : padT + 68));
+    const cy = h.type === "save" ? padT + 14 : (h.type === "conceded" ? padT + 30 : (h.type === "review" ? padT + 46 : (h.type === "sweep" ? padT + 60 : padT + 74)));
     const col = (TYPE_META[h.type] || {color:"#94a3b8"}).color;
-    const r = (h.type === "save" || h.type === "conceded") ? 7 : 5.5;
+    const r = ["save","conceded","review"].includes(h.type) ? 7 : 5.5;
     out += `<g style="cursor:pointer" onclick="playById(${h.id}, true)"><line x1="${cx.toFixed(1)}" y1="${cy}" x2="${cx.toFixed(1)}" y2="${padT+plotH}" stroke="${col}" stroke-opacity="0.35" stroke-dasharray="3,3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${col}" stroke="#0b1120" stroke-width="2"><title>#${h.id} ${h.start_str} — ${h.title}</title></circle></g>`;
   });
   svg.innerHTML = out;
@@ -749,6 +1047,7 @@ function renderFilters(d) {
     ["save", `Saves (${counts.save || 0})`],
     ["sweep", `Sweeps (${counts.sweep || 0})`],
     ["distribution", `Distribution (${counts.distribution || 0})`],
+    ["review", `Self-Review (${counts.review || 0})`],
     ["conceded", `Conceded (${counts.conceded || 0})`],
   ];
   const fEl = document.getElementById("filters");
@@ -807,11 +1106,8 @@ function renderCoaching(h) {
   const pill = document.getElementById("cRating");
   pill.className = "rating-pill " + ratingClass(h.rating);
   pill.textContent = `${h.rating || "Reviewed"} • ${h.rating_score || "–"}/10`;
-
-  const gEl = document.getElementById("cGood");
-  gEl.innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
-  const iEl = document.getElementById("cImp");
-  iEl.innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
+  document.getElementById("cGood").innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
+  document.getElementById("cImp").innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
   T3D.loadScene(c.scene3d || null);
 }
 
