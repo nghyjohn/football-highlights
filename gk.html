@@ -1094,7 +1094,9 @@ function renderCoaching(h) {
   pill.textContent = `${h.rating || "Reviewed"} • ${h.rating_score || "–"}/10`;
   const m = h.mocap || {};
   const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
-  const bioTag = m.rigid_biomechanics ? " • Rigid-Bone Human FK" : "";
+  const bioTag = m.ik_2d_locked
+    ? ` • 2D-IK Rigid Human (${m.ik_reproj_err_4k_px || "2.3"}px 4K)`
+    : (m.rigid_biomechanics ? " • Rigid-Bone Human FK" : "");
   document.getElementById("mocapMeta").textContent = m.tier3_stereo
     ? `🎥 TIER 3 DUAL-CAM 3D STEREO${bioTag} • GK-Cam 3D Ball (${m.ball_frames || 0}f) + Match-Cam Unoccluded Players (${m.players_tracked || 0} tracked, HSV) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%)`
     : (m.tier2_3d

@@ -169,12 +169,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_01.json",
-        "vision_frames": 226,
+        "vision_frames": 236,
         "total_frames": 239,
         "ball_frames": 56,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 3.1,
         "players_tracked": 9
       }
     },
@@ -216,12 +218,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_02.json",
-        "vision_frames": 239,
+        "vision_frames": 240,
         "total_frames": 240,
         "ball_frames": 46,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 2.6,
         "players_tracked": 12
       }
     },
@@ -263,12 +267,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_03.json",
-        "vision_frames": 207,
+        "vision_frames": 210,
         "total_frames": 210,
         "ball_frames": 43,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 1.6,
         "players_tracked": 9
       }
     },
@@ -310,12 +316,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_04.json",
-        "vision_frames": 185,
+        "vision_frames": 189,
         "total_frames": 209,
         "ball_frames": 32,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 2.5,
         "players_tracked": 9
       }
     },
@@ -357,12 +365,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_05.json",
-        "vision_frames": 236,
+        "vision_frames": 239,
         "total_frames": 240,
         "ball_frames": 71,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 3.7,
         "players_tracked": 8
       }
     },
@@ -410,6 +420,8 @@
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 1.1,
         "players_tracked": 14
       }
     },
@@ -457,6 +469,8 @@
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 3.7,
         "players_tracked": 13
       }
     },
@@ -500,12 +514,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_08.json",
-        "vision_frames": 216,
+        "vision_frames": 285,
         "total_frames": 360,
         "ball_frames": 29,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 1.9,
         "players_tracked": 10
       }
     },
@@ -548,12 +564,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_09.json",
-        "vision_frames": 329,
+        "vision_frames": 330,
         "total_frames": 330,
         "ball_frames": 160,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 2.9,
         "players_tracked": 10
       }
     },
@@ -597,12 +615,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_10.json",
-        "vision_frames": 245,
+        "vision_frames": 291,
         "total_frames": 389,
         "ball_frames": 50,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 2.5,
         "players_tracked": 4
       }
     },
@@ -646,12 +666,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_11.json",
-        "vision_frames": 287,
+        "vision_frames": 242,
         "total_frames": 420,
         "ball_frames": 42,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 4.2,
         "players_tracked": 8
       }
     },
@@ -694,12 +716,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_12.json",
-        "vision_frames": 240,
+        "vision_frames": 274,
         "total_frames": 300,
         "ball_frames": 14,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 3.2,
         "players_tracked": 5
       }
     },
@@ -742,12 +766,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_13.json",
-        "vision_frames": 221,
+        "vision_frames": 120,
         "total_frames": 329,
         "ball_frames": 26,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 1.4,
         "players_tracked": 16
       }
     },
@@ -791,12 +817,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_14.json",
-        "vision_frames": 248,
+        "vision_frames": 347,
         "total_frames": 359,
         "ball_frames": 44,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 1.6,
         "players_tracked": 4
       }
     },
@@ -839,12 +867,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_15.json",
-        "vision_frames": 157,
+        "vision_frames": 189,
         "total_frames": 299,
         "ball_frames": 12,
         "tier2_3d": true,
         "tier3_stereo": false,
         "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 5.0,
         "players_tracked": 5
       }
     }
