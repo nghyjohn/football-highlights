@@ -936,7 +936,7 @@ function init(d) {
   DATA = d;
   T3D.init(document.getElementById("t3dCanvas"));
   document.title = d.title || "Goalkeeping Highlights";
-  document.getElementById("hDate").textContent = `${d.date} • 91 MIN BEHIND-THE-GOAL FOOTAGE`;
+  document.getElementById("hDate").textContent = `${d.date} • ${Math.round((d.duration_sec || 5460) / 60)} MIN BEHIND-THE-GOAL FOOTAGE`;
   const hm = Math.floor((d.highlight_duration_sec || 0) / 60);
   const hs = String((d.highlight_duration_sec || 0) % 60).padStart(2, "0");
   document.getElementById("hDur").textContent = `${d.summary.total_clips} VERIFIED CLIPS (${hm}m ${hs}s)`;

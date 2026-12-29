@@ -5,7 +5,7 @@
     {
       "id": "20261227",
       "date": "2026-12-27",
-      "title": "Orange vs Blue — 11v11 Friendly",
+      "title": "Orange vs Blue \u2014 11v11 Friendly",
       "home_name": "Orange",
       "away_name": "Blue",
       "home_color": "#f97316",
@@ -15,10 +15,22 @@
       "highlights_count": 24,
       "goals_count": 5,
       "duration_sec": 408,
-      "summary": "Orange jumped 2–0 ahead in the first half, Blue rallied to 2–2 in the second, and Orange struck an 80' winner to take it 3–2."
+      "summary": "Orange jumped 2\u20130 ahead in the first half, Blue rallied to 2\u20132 in the second, and Orange struck an 80' winner to take it 3\u20132."
     }
   ],
   "gk_sessions": [
+    {
+      "id": "20261229",
+      "date": "2026-12-29",
+      "title": "Night Match Goalkeeping Highlights & 3D Skeleton Lab",
+      "saves_count": 1,
+      "sweeps_count": 5,
+      "distributions_count": 0,
+      "conceded_count": 1,
+      "highlights_count": 8,
+      "duration_sec": 93,
+      "summary": "Sweeper-keeper showcase under night floodlights: 5 decisive sweeper rushes & 1v1 sliding blocks, 1 sensational full-stretch bottom-left diving catch + quick roll-out, calibrated 3D fisheye skeleton biomechanics (6.7px RMSE), and 1.5\u00d7 zoomed multi-player tracking."
+    },
     {
       "id": "20261227",
       "date": "2026-12-27",

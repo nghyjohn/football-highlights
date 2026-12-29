@@ -1,0 +1,514 @@
+{
+  "id": "20261229",
+  "date": "2026-12-29",
+  "title": "Night Match Goalkeeping Highlights & 3D Skeleton Lab",
+  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Single-Cam Calibrated 3D Fisheye (6.7px RMSE) + MediaPipe Heavy 3D Skeletons & 1.5\u00d7 Zoomed Player Tracking",
+  "duration_sec": 5151,
+  "highlight_duration_sec": 93,
+  "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261229/",
+  "summary": {
+    "total_clips": 8,
+    "saves": 1,
+    "claims": 0,
+    "sweeps": 5,
+    "distributions": 0,
+    "reviews": 1,
+    "conceded": 1,
+    "shots_on_target": 2,
+    "save_pct": 50.0,
+    "avg_rating": 8.5,
+    "box_threats_faced": 61
+  },
+  "pressure_bins": [
+    {
+      "label": "0\u2032",
+      "min_start": 0,
+      "intensity": 8.38,
+      "pct": 73.3
+    },
+    {
+      "label": "5\u2032",
+      "min_start": 5,
+      "intensity": 8.38,
+      "pct": 73.3
+    },
+    {
+      "label": "10\u2032",
+      "min_start": 10,
+      "intensity": 2.76,
+      "pct": 24.1
+    },
+    {
+      "label": "15\u2032",
+      "min_start": 15,
+      "intensity": 1.63,
+      "pct": 14.3
+    },
+    {
+      "label": "20\u2032",
+      "min_start": 20,
+      "intensity": 1.21,
+      "pct": 10.6
+    },
+    {
+      "label": "25\u2032",
+      "min_start": 25,
+      "intensity": 1.05,
+      "pct": 9.2
+    },
+    {
+      "label": "30\u2032",
+      "min_start": 30,
+      "intensity": 0.38,
+      "pct": 3.3
+    },
+    {
+      "label": "35\u2032",
+      "min_start": 35,
+      "intensity": 1.25,
+      "pct": 10.9
+    },
+    {
+      "label": "40\u2032",
+      "min_start": 40,
+      "intensity": 4.0,
+      "pct": 35.0
+    },
+    {
+      "label": "45\u2032",
+      "min_start": 45,
+      "intensity": 0.43,
+      "pct": 3.8
+    },
+    {
+      "label": "50\u2032",
+      "min_start": 50,
+      "intensity": 2.82,
+      "pct": 24.7
+    },
+    {
+      "label": "55\u2032",
+      "min_start": 55,
+      "intensity": 3.61,
+      "pct": 31.6
+    },
+    {
+      "label": "60\u2032",
+      "min_start": 60,
+      "intensity": 2.95,
+      "pct": 25.8
+    },
+    {
+      "label": "65\u2032",
+      "min_start": 65,
+      "intensity": 2.47,
+      "pct": 21.6
+    },
+    {
+      "label": "70\u2032",
+      "min_start": 70,
+      "intensity": 5.04,
+      "pct": 44.1
+    },
+    {
+      "label": "75\u2032",
+      "min_start": 75,
+      "intensity": 3.33,
+      "pct": 29.1
+    },
+    {
+      "label": "80\u2032",
+      "min_start": 80,
+      "intensity": 1.66,
+      "pct": 14.5
+    },
+    {
+      "label": "85\u2032",
+      "min_start": 85,
+      "intensity": 11.43,
+      "pct": 100.0
+    }
+  ],
+  "highlights": [
+    {
+      "id": 1,
+      "start": 2251,
+      "end": 2263,
+      "start_str": "37:31",
+      "end_str": "37:43",
+      "duration": 12,
+      "type": "sweep",
+      "title": "Aggressive Left-Channel Sweeper Rush & 1v2 Denial",
+      "description": "Reads the through-ball down the left wing early, sprints decisively out of the penalty area to the left flank, and shuts down two oncoming white attackers to force the ball safely out of play.",
+      "filename": "GK_01_37m31s_SWEEP.mp4",
+      "size_mb": 23.7,
+      "size_4k_mb": 59.0,
+      "rating": "Great",
+      "rating_score": 8.6,
+      "coaching": {
+        "good": [
+          "Decisive early trigger: starts sprinting as soon as the ball is played behind the left-back, closing the space before the white striker can cut inside.",
+          "Brave body positioning on the touchline, staying upright long enough to block the cut-back lane against two attackers.",
+          "Zero hesitation once committed \u2014 no mid-run backpedaling that would leave the goal exposed."
+        ],
+        "improve": [
+          "Once you win the race on the left flank, look to drive a clean first-time clearance down the line rather than letting a 50/50 scramble develop with the second attacker arriving.",
+          "Call loudly early ('Keeper!') so your tracking defender drops back onto the goal line to cover the empty net while you sweep wide."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "ghost": {
+            "t_min": 0.45,
+            "t_max": 0.72,
+            "x": -11.5,
+            "y": 9.0,
+            "face": -0.7,
+            "pose": "kick_clear",
+            "note": "Ideal: First-time clearance down the left touchline with defender dropping to cover goal"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_01.json",
+        "vision_frames": 216,
+        "total_frames": 360,
+        "ball_frames": 29,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 10
+      }
+    },
+    {
+      "id": 2,
+      "start": 2605,
+      "end": 2616,
+      "start_str": "43:25",
+      "end_str": "43:36",
+      "duration": 11,
+      "type": "conceded",
+      "title": "Low Cross Across 6-Yard Box & Far-Post Tap-In Conceded",
+      "description": "Low driven pass cuts across the 6-yard box from right to left; dives low to attempt a near-post interception, but the ball skims past into the unmarked far-post striker who finishes inside the left side-netting.",
+      "filename": "GK_02_43m25s_CONCEDED.mp4",
+      "size_mb": 21.5,
+      "size_4k_mb": 57.2,
+      "rating": "Review",
+      "rating_score": 6.4,
+      "coaching": {
+        "good": [
+          "Stays low and balanced in the set stance at the near post as the right-side attack develops, protecting the near-post shot first.",
+          "Shows strong intent to cut out the dangerous low ball across the 6-yard corridor."
+        ],
+        "improve": [
+          "Once the low cross passes just out of reach at the near post, avoid over-committing your weight forward \u2014 an explosive lateral push across the goal line gives you a chance to block the far-post finish.",
+          "Pre-scan the unmarked white striker arriving at the back post (2\u20133 seconds earlier) and organize your left-side defender to tuck inside and mark the tap-in lane."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.4,
+            "t_max": 0.65,
+            "x": -1.8,
+            "y": 1.2,
+            "face": -0.35,
+            "pose": "dive_left",
+            "note": "Ideal: Stay on feet if near-post cut-out is out of reach, then explode laterally to close the far-post striker"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_02.json",
+        "vision_frames": 329,
+        "total_frames": 330,
+        "ball_frames": 160,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 10
+      }
+    },
+    {
+      "id": 3,
+      "start": 3232,
+      "end": 3245,
+      "start_str": "53:52",
+      "end_str": "54:05",
+      "duration": 13,
+      "type": "sweep",
+      "title": "Fearless 1v1 Sweeper Sliding Block Outside Right Box",
+      "description": "Charges out of the penalty area at full sprint to meet a breakaway attacker on the right flank, timing a brave sliding block that disrupts the shot and sends the loose ball harmlessly wide left.",
+      "filename": "GK_03_53m52s_SWEEP.mp4",
+      "size_mb": 25.5,
+      "size_4k_mb": 65.6,
+      "rating": "Great",
+      "rating_score": 8.8,
+      "coaching": {
+        "good": [
+          "Explosive starting position high in the box allows you to arrive at the right edge of the 18-yard area in time to smother the 1v1.",
+          "Commits cleanly to the sliding block, denying the striker a clean shooting angle and neutralizing a high-xG breakaway.",
+          "Scrambles back onto feet immediately to track the second phase on the left."
+        ],
+        "improve": [
+          "Because you are outside/at the very edge of the penalty area, keep arms tucked strictly behind your torso during the slide to avoid any accidental handball call.",
+          "Sprint directly back toward the goal-line center immediately after the block in case the far-side striker controls the loose rebound."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "ghost": {
+            "t_min": 0.4,
+            "t_max": 0.6,
+            "x": 9.5,
+            "y": 14.5,
+            "face": 0.45,
+            "pose": "slide_block",
+            "note": "Ideal: Arms tucked tight on box-edge slide, then sprint straight back to goal center"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_03.json",
+        "vision_frames": 245,
+        "total_frames": 389,
+        "ball_frames": 50,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 4
+      }
+    },
+    {
+      "id": 4,
+      "start": 4041,
+      "end": 4055,
+      "start_str": "67:21",
+      "end_str": "67:35",
+      "duration": 14,
+      "type": "save",
+      "title": "Full-Stretch Bottom-Left Diving Save, Clean Catch & Quick Roll-Out",
+      "description": "Sets feet cleanly at the near-left angle as a low driven shot targets the bottom-left corner, explodes into a textbook full-stretch diving catch with zero rebound, then springs up to launch a quick right-handed roll-out counter.",
+      "filename": "GK_04_67m21s_SAVE.mp4",
+      "size_mb": 27.6,
+      "size_4k_mb": 69.0,
+      "rating": "Outstanding",
+      "rating_score": 9.6,
+      "coaching": {
+        "good": [
+          "Textbook low set stance and timing \u2014 weight on the balls of your feet just as the striker winds up, enabling an instant positive dive step.",
+          "Clean two-handed catch and smother at full extension with an attacker lurking 3 meters away \u2014 zero rebound offered.",
+          "Elite game awareness: pops straight up and initiates a fast counterattack with an accurate right-hand roll-out."
+        ],
+        "improve": [
+          "Keep your top hand firmly behind the ball through ground impact (already very clean here) so slick night-turf moisture never causes a spill.",
+          "Quickly scan the right wing as you rise in case an even deeper outlet is open on the far touchline."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.34,
+            "t_max": 0.56,
+            "x": -2.8,
+            "y": 1.3,
+            "face": -0.22,
+            "pose": "dive_left",
+            "note": "Textbook: Attack the ball slightly forward along the angle line with clean two-hand smother"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_04.json",
+        "vision_frames": 287,
+        "total_frames": 420,
+        "ball_frames": 42,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 8
+      }
+    },
+    {
+      "id": 5,
+      "start": 4501,
+      "end": 4511,
+      "start_str": "75:01",
+      "end_str": "75:11",
+      "duration": 10,
+      "type": "review",
+      "title": "Explosive Left-Post Lunge on Low Drive Just Wide",
+      "description": "Holds a compact central set stance facing a low strike from the top of the box, reading the trajectory and exploding across to the left post at full stretch as the ball whistles just past the outside of the upright.",
+      "filename": "GK_05_75m01s_REVIEW.mp4",
+      "size_mb": 19.8,
+      "size_4k_mb": 51.1,
+      "rating": "Good",
+      "rating_score": 8.1,
+      "coaching": {
+        "good": [
+          "Balanced, athletic set stance centered on the ball line with hands ready at waist height.",
+          "Never gives up on the strike \u2014 explosive lateral drive covers the entire left half of the goal in case the shot curls inside the post."
+        ],
+        "improve": [
+          "Lead with a shorter, sharper crossover/power step rather than over-striding upright so you can collapse lower onto a bottom-corner shot if it stays inside the post.",
+          "Check your body position 1 step closer to the penalty spot (Y \u2248 2.2m) to cut down the shot angle by ~10%."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.55,
+            "t_max": 0.78,
+            "x": -2.9,
+            "y": 2.0,
+            "face": -0.18,
+            "pose": "dive_left",
+            "note": "Ideal: 1m higher starting line + lower power-step drive to cover the bottom corner"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_05.json",
+        "vision_frames": 240,
+        "total_frames": 300,
+        "ball_frames": 14,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 5
+      }
+    },
+    {
+      "id": 6,
+      "start": 4590,
+      "end": 4601,
+      "start_str": "76:30",
+      "end_str": "76:41",
+      "duration": 11,
+      "type": "sweep",
+      "title": "Proactive Right-Flank Sweeper Clearance Outside the Box",
+      "description": "Spots a loose ball bouncing into space down the right channel, sprints aggressively out beyond the penalty area, and sweeps it cleanly upfield down the right touchline.",
+      "filename": "GK_06_76m30s_SWEEP.mp4",
+      "size_mb": 21.6,
+      "size_4k_mb": 54.3,
+      "rating": "Good",
+      "rating_score": 8.3,
+      "coaching": {
+        "good": [
+          "Proactive high starting position lets you reach the loose ball far outside the box ahead of any pressing opponent.",
+          "Clean first-time clearance under night lights without taking unnecessary risks near the touchline."
+        ],
+        "improve": [
+          "Check your shoulder for an easy square pass to your right center-back before clearing long if you have 2+ seconds of unpressured space.",
+          "Sprint straight back toward your 6-yard line immediately after impact to avoid being lobbed from a quick throw-in."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "ghost": {
+            "t_min": 0.42,
+            "t_max": 0.68,
+            "x": 14.5,
+            "y": 14.0,
+            "face": 0.55,
+            "pose": "kick_clear",
+            "note": "Ideal: Drive clearance high & wide down the touchline, then sprint straight back to 6yd box"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_06.json",
+        "vision_frames": 221,
+        "total_frames": 329,
+        "ball_frames": 26,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 16
+      }
+    },
+    {
+      "id": 7,
+      "start": 4698,
+      "end": 4710,
+      "start_str": "78:18",
+      "end_str": "78:30",
+      "duration": 12,
+      "type": "sweep",
+      "title": "Brave 1v1 Sliding Tackle at Right Edge of Penalty Area",
+      "description": "Anticipates a vertical through-ball behind the defensive line, charges 14 meters off the line, and times a clean sliding block at the right edge of the box to knock the ball away from the breakaway striker.",
+      "filename": "GK_07_78m18s_SWEEP.mp4",
+      "size_mb": 23.4,
+      "size_4k_mb": 60.4,
+      "rating": "Outstanding",
+      "rating_score": 9.3,
+      "coaching": {
+        "good": [
+          "Elite sweeper-keeper reading of the through-ball \u2014 closes the 1v1 gap before the striker can take a controlled second touch.",
+          "Courageous, cleanly timed sliding block wins the ball decisively and pushes it wide to your teammate on the right.",
+          "Stays calm and recovers cleanly after contact to get back between the posts."
+        ],
+        "improve": [
+          "Approach on a slightly curved arc from inside-to-outside so even if the striker tries to round you, he is forced wide toward the touchline rather than toward the open goal.",
+          "Keep both hands low and tucked cleanly when sliding right on the 18-yard line."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "ghost": {
+            "t_min": 0.3,
+            "t_max": 0.55,
+            "x": 7.5,
+            "y": 15.5,
+            "face": 0.32,
+            "pose": "slide_block",
+            "note": "Textbook sweeper timing: Curve approach inside-out to push the striker wide"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_07.json",
+        "vision_frames": 248,
+        "total_frames": 359,
+        "ball_frames": 44,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 4
+      }
+    },
+    {
+      "id": 8,
+      "start": 5094,
+      "end": 5104,
+      "start_str": "84:54",
+      "end_str": "85:04",
+      "duration": 10,
+      "type": "sweep",
+      "title": "Late-Match Near-Post Sprint & Decisive Clearance Ahead of Two Strikers",
+      "description": "In the 85th minute, bursts aggressively past the right post to beat two oncoming white attackers to a dangerous through-ball and boots a decisive first-time clearance out of danger.",
+      "filename": "GK_08_84m54s_SWEEP.mp4",
+      "size_mb": 19.7,
+      "size_4k_mb": 50.5,
+      "rating": "Great",
+      "rating_score": 8.9,
+      "coaching": {
+        "good": [
+          "Sharp late-game concentration and burst speed in the 85th minute to beat two fresh attackers to the near-post ball.",
+          "Decisive first-time right-foot clearance sends the ball well clear of the danger zone with zero hesitation."
+        ],
+        "improve": [
+          "Drive the clearance slightly higher and further down the right flank rather than straight out near the corner flag to avoid giving away a late corner kick.",
+          "Keep your head up on the final stride to confirm whether you have time to gather in hands inside the 18-yard box."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.4,
+            "t_max": 0.62,
+            "x": 5.2,
+            "y": 3.5,
+            "face": 0.65,
+            "pose": "kick_clear",
+            "note": "Ideal: First-time clearance driven down the right touchline to avoid conceding a late corner"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_08.json",
+        "vision_frames": 157,
+        "total_frames": 299,
+        "ball_frames": 12,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 5
+      }
+    }
+  ]
+}
