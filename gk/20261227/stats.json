@@ -354,9 +354,9 @@
         "ball_frames": 60,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 21,
+        "stereo_gk_frames": 20,
         "stereo_ball_frames": 0,
-        "players_tracked": 16
+        "players_tracked": 17
       }
     },
     {
@@ -537,9 +537,9 @@
         "ball_frames": 153,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 97,
+        "stereo_gk_frames": 84,
         "stereo_ball_frames": 0,
-        "players_tracked": 17
+        "players_tracked": 15
       }
     },
     {
@@ -814,7 +814,7 @@
         "ball_frames": 279,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 46,
+        "stereo_gk_frames": 42,
         "stereo_ball_frames": 0,
         "players_tracked": 20
       }
@@ -1016,7 +1016,7 @@
         "ball_frames": 189,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 239,
+        "stereo_gk_frames": 221,
         "stereo_ball_frames": 0,
         "players_tracked": 20
       }
@@ -1224,9 +1224,9 @@
         "ball_frames": 218,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 343,
+        "stereo_gk_frames": 283,
         "stereo_ball_frames": 0,
-        "players_tracked": 19
+        "players_tracked": 20
       }
     },
     {
@@ -1643,9 +1643,9 @@
         "ball_frames": 164,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 85,
+        "stereo_gk_frames": 76,
         "stereo_ball_frames": 0,
-        "players_tracked": 18
+        "players_tracked": 17
       }
     },
     {
@@ -1695,7 +1695,7 @@
         "ball_frames": 80,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 129,
+        "stereo_gk_frames": 122,
         "stereo_ball_frames": 0,
         "players_tracked": 20
       }
@@ -1876,7 +1876,7 @@
         "ball_frames": 52,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 17,
+        "stereo_gk_frames": 5,
         "stereo_ball_frames": 0,
         "players_tracked": 19
       }
@@ -2105,7 +2105,7 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 21,
         "stereo_ball_frames": 0,
-        "players_tracked": 17
+        "players_tracked": 20
       }
     }
   ]
