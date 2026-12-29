@@ -135,6 +135,7 @@ fetch("matches.json")
             <span class="m-date">${g.date} • GOALKEEPING CAM</span>
             <div class="m-tags">
               <span class="pill pill-save">🧤 ${g.saves_count} Saves</span>
+              ${g.warmup_count ? `<span class="pill" style="background:rgba(20,184,166,0.14);border-color:rgba(20,184,166,0.38);color:#5eead4;">🏋️ ${g.warmup_count} Warm-Up</span>` : ""}
               <span class="pill pill-sweep">⚡ ${g.sweeps_count} Sweeps</span>
               <span class="pill">🎬 ${g.highlights_count} Clips (${mins}m ${secs}s)</span>
             </div>

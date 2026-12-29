@@ -8,14 +8,15 @@
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261229/",
   "summary": {
     "total_clips": 15,
-    "saves": 8,
+    "saves": 1,
+    "warmups": 7,
     "claims": 0,
     "sweeps": 5,
     "distributions": 0,
     "reviews": 1,
     "conceded": 1,
-    "shots_on_target": 9,
-    "save_pct": 88.9,
+    "shots_on_target": 2,
+    "save_pct": 50.0,
     "avg_rating": 8.6,
     "box_threats_faced": 61
   },
@@ -137,8 +138,8 @@
       "start_str": "03:13",
       "end_str": "03:21",
       "duration": 8,
-      "type": "save",
-      "title": "[Warm-Up] Full-Stretch Diving Catch to Bottom-Right Corner",
+      "type": "warmup",
+      "title": "Full-Stretch Diving Catch to Bottom-Right Corner",
       "description": "Pre-game shooting drill: drops cleanly into a low set stance as the strike comes in, explodes laterally into a full-stretch right-side dive, and cleanly catches and smothers the ball on the turf with zero rebound.",
       "filename": "GK_01_03m13s_SAVE.mp4",
       "size_mb": 15.8,
@@ -173,6 +174,7 @@
         "ball_frames": 56,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 9
       }
     },
@@ -183,8 +185,8 @@
       "start_str": "03:24",
       "end_str": "03:32",
       "duration": 8,
-      "type": "save",
-      "title": "[Warm-Up] Low Right-Side Parry Stop & Quick Recovery",
+      "type": "warmup",
+      "title": "Low Right-Side Parry Stop & Quick Recovery",
       "description": "Pre-game shooting drill: reads a sharp low drive to his right, shuffles across cleanly, parries the shot away in front of the goal line, and steps straight up to collect the rebound.",
       "filename": "GK_02_03m24s_SAVE.mp4",
       "size_mb": 16.0,
@@ -219,6 +221,7 @@
         "ball_frames": 46,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 12
       }
     },
@@ -229,8 +232,8 @@
       "start_str": "03:39",
       "end_str": "03:46",
       "duration": 7,
-      "type": "save",
-      "title": "[Warm-Up] Low Collapse Dive & Smother Save",
+      "type": "warmup",
+      "title": "Low Collapse Dive & Smother Save",
       "description": "Pre-game shooting drill: reacts sharply to a low strike near the center-left, collapses cleanly behind the line of the ball, and smothers it securely before springing back to his feet.",
       "filename": "GK_03_03m39s_SAVE.mp4",
       "size_mb": 14.0,
@@ -265,6 +268,7 @@
         "ball_frames": 43,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 9
       }
     },
@@ -275,8 +279,8 @@
       "start_str": "03:50",
       "end_str": "03:57",
       "duration": 7,
-      "type": "save",
-      "title": "[Warm-Up] Low Scoop Block & Clean Smother",
+      "type": "warmup",
+      "title": "Low Scoop Block & Clean Smother",
       "description": "Pre-game shooting drill: holds a compact set position facing a hard low shot straight down the middle, drops knees cleanly behind the ball, and smothers it dead in front of the goal line.",
       "filename": "GK_04_03m50s_SAVE.mp4",
       "size_mb": 14.2,
@@ -311,6 +315,7 @@
         "ball_frames": 32,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 9
       }
     },
@@ -321,8 +326,8 @@
       "start_str": "04:47",
       "end_str": "04:55",
       "duration": 8,
-      "type": "save",
-      "title": "[Warm-Up] Full-Stretch Bottom-Right Diving Parry Wide of Post",
+      "type": "warmup",
+      "title": "Full-Stretch Bottom-Right Diving Parry Wide of Post",
       "description": "Pre-game shooting drill highlight: textbook low set stance followed by an explosive full-length dive to the bottom-right corner, pushing a well-placed low strike cleanly wide past the right post.",
       "filename": "GK_05_04m47s_SAVE.mp4",
       "size_mb": 16.1,
@@ -357,6 +362,7 @@
         "ball_frames": 71,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 8
       }
     },
@@ -367,8 +373,8 @@
       "start_str": "05:55",
       "end_str": "06:02",
       "duration": 7,
-      "type": "save",
-      "title": "[Warm-Up] Reflex Foot-Block Stop Rebounding Clear",
+      "type": "warmup",
+      "title": "Reflex Foot-Block Stop Rebounding Clear",
       "description": "Pre-game shooting drill: reacts sharply to a fast low strike skimming across the turf, snapping his feet/legs into a compact block that knocks the ball cleanly back out of the box.",
       "filename": "GK_06_05m55s_SAVE.mp4",
       "size_mb": 14.3,
@@ -403,6 +409,7 @@
         "ball_frames": 63,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 14
       }
     },
@@ -413,8 +420,8 @@
       "start_str": "06:54",
       "end_str": "07:01",
       "duration": 7,
-      "type": "save",
-      "title": "[Warm-Up] High Overhead Two-Handed Catch Under Crossbar + Volley",
+      "type": "warmup",
+      "title": "High Overhead Two-Handed Catch Under Crossbar + Volley",
       "description": "Pre-game shooting drill: tracks a high dipping strike aimed under the crossbar, rises cleanly to secure a confident W-grip two-handed catch above his head, and smoothly volleys it back upfield.",
       "filename": "GK_07_06m54s_SAVE.mp4",
       "size_mb": 14.1,
@@ -449,6 +456,7 @@
         "ball_frames": 57,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 13
       }
     },
@@ -497,6 +505,7 @@
         "ball_frames": 29,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 10
       }
     },
@@ -544,6 +553,7 @@
         "ball_frames": 160,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 10
       }
     },
@@ -592,6 +602,7 @@
         "ball_frames": 50,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 4
       }
     },
@@ -640,6 +651,7 @@
         "ball_frames": 42,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 8
       }
     },
@@ -687,6 +699,7 @@
         "ball_frames": 14,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 5
       }
     },
@@ -734,6 +747,7 @@
         "ball_frames": 26,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 16
       }
     },
@@ -782,6 +796,7 @@
         "ball_frames": 44,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 4
       }
     },
@@ -829,6 +844,7 @@
         "ball_frames": 12,
         "tier2_3d": true,
         "tier3_stereo": false,
+        "rigid_biomechanics": true,
         "players_tracked": 5
       }
     }

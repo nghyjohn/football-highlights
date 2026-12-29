@@ -8,7 +8,7 @@
   :root {
     --bg: #0b1120; --card: #111827; --border: #1f2937;
     --text: #f1f5f9; --muted: #94a3b8;
-    --save: #22c55e; --sweep: #38bdf8; --claim: #a855f7; --dist: #eab308; --review: #f97316; --conceded: #ef4444;
+    --save: #22c55e; --warmup: #14b8a6; --sweep: #38bdf8; --claim: #a855f7; --dist: #eab308; --review: #f97316; --conceded: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -39,6 +39,7 @@
   .q-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.14s; }
   .q-pill:hover { transform: translateY(-1px); }
   .q-pill.save { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.38); }
+  .q-pill.warmup { background: rgba(20,184,166,0.16); color: #5eead4; border: 1px solid rgba(20,184,166,0.38); }
   .q-pill.sweep { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.38); }
   .q-pill.review { background: rgba(249,115,22,0.16); color: #fdba74; border: 1px solid rgba(249,115,22,0.40); }
   .q-pill.conceded { background: rgba(239,68,68,0.16); color: #fca5a5; border: 1px solid rgba(239,68,68,0.38); }
@@ -161,6 +162,7 @@
 
   .badge { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
   .badge-save { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.4); }
+  .badge-warmup { background: rgba(20,184,166,0.18); color: #5eead4; border: 1px solid rgba(20,184,166,0.42); }
   .badge-sweep { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.4); }
   .badge-claim { background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.4); }
   .badge-distribution { background: rgba(234,179,8,0.16); color: #fde047; border: 1px solid rgba(234,179,8,0.35); }
@@ -925,6 +927,7 @@ function clipUrl(h) { return (DATA.video_base_url || "") + encodeURIComponent(h.
 
 const TYPE_META = {
   save: { label: "Save", color: "#22c55e" },
+  warmup: { label: "Warm-Up Save", color: "#14b8a6" },
   sweep: { label: "Sweep", color: "#38bdf8" },
   claim: { label: "Claim", color: "#a855f7" },
   distribution: { label: "Distribution", color: "#eab308" },
@@ -943,17 +946,21 @@ function init(d) {
   document.getElementById("hTitle").textContent = d.title;
   document.getElementById("hSub").textContent = d.subtitle || "";
 
-  document.getElementById("kSaves").textContent = d.summary.saves;
+  if (d.summary.warmups > 0) {
+    document.getElementById("kSaves").innerHTML = `${d.summary.saves} <span style="font-size:14px;color:#5eead4;font-weight:700">+${d.summary.warmups} warm-up</span>`;
+  } else {
+    document.getElementById("kSaves").textContent = d.summary.saves;
+  }
   document.getElementById("kSweeps").textContent = d.summary.sweeps;
   document.getElementById("kDist").textContent = d.summary.distributions;
   document.getElementById("kConc").textContent = `${d.summary.conceded} / ${d.summary.reviews || 0}`;
   document.getElementById("kSavePct").textContent = `${d.summary.save_pct}% • ${d.summary.avg_rating}/10`;
 
   const qp = document.getElementById("quickPills");
-  d.highlights.filter(h => ["save","sweep","review","conceded"].includes(h.type)).forEach(h => {
+  d.highlights.filter(h => ["save","warmup","sweep","review","conceded"].includes(h.type)).forEach(h => {
     const span = document.createElement("span");
     span.className = `q-pill ${h.type}`;
-    const icon = h.type === "save" ? "🧤" : (h.type === "sweep" ? "⚡" : (h.type === "review" ? "⚠️" : "🎯"));
+    const icon = h.type === "save" ? "🧤" : (h.type === "warmup" ? "🏋️" : (h.type === "sweep" ? "⚡" : (h.type === "review" ? "⚠️" : "🎯")));
     span.textContent = `${icon} ${h.start_str} ${h.title}`;
     span.onclick = () => { setFilter("all"); playById(h.id, true); document.getElementById("playerSection").scrollIntoView({behavior:"smooth"}); };
     qp.appendChild(span);
@@ -1009,7 +1016,7 @@ function renderChart(d) {
   const tot = d.duration_sec || 5460;
   d.highlights.forEach(h => {
     const cx = padL + (h.start / tot) * plotW;
-    const cy = h.type === "save" ? padT + 14 : (h.type === "conceded" ? padT + 30 : (h.type === "review" ? padT + 46 : (h.type === "sweep" ? padT + 60 : padT + 74)));
+    const cy = h.type === "save" ? padT + 14 : (h.type === "warmup" ? padT + 24 : (h.type === "conceded" ? padT + 34 : (h.type === "review" ? padT + 48 : (h.type === "sweep" ? padT + 60 : padT + 74))));
     const col = (TYPE_META[h.type] || {color:"#94a3b8"}).color;
     const r = ["save","conceded","review"].includes(h.type) ? 7 : 5.5;
     out += `<g style="cursor:pointer" onclick="playById(${h.id}, true)"><line x1="${cx.toFixed(1)}" y1="${cy}" x2="${cx.toFixed(1)}" y2="${padT+plotH}" stroke="${col}" stroke-opacity="0.35" stroke-dasharray="3,3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${col}" stroke="#0b1120" stroke-width="2"><title>#${h.id} ${h.start_str} — ${h.title}</title></circle></g>`;
@@ -1022,7 +1029,8 @@ function renderFilters(d) {
   d.highlights.forEach(h => counts[h.type] = (counts[h.type] || 0) + 1);
   const defs = [
     ["all", `All (${counts.all})`],
-    ["save", `Saves (${counts.save || 0})`],
+    ["save", `Match Saves (${counts.save || 0})`],
+    ["warmup", `Warm-Up Saves (${counts.warmup || 0})`],
     ["sweep", `Sweeps (${counts.sweep || 0})`],
     ["distribution", `Distribution (${counts.distribution || 0})`],
     ["review", `Self-Review (${counts.review || 0})`],
@@ -1052,7 +1060,7 @@ function setFilter(k) {
 
 function ratingClass(r) {
   const s = (r || "").toLowerCase();
-  if (s.includes("excellent")) return "r-excellent";
+  if (s.includes("excellent") || s.includes("outstanding") || s.includes("great")) return "r-excellent";
   if (s.includes("improve") || s.includes("review")) return "r-improve";
   return "r-good";
 }
@@ -1086,10 +1094,11 @@ function renderCoaching(h) {
   pill.textContent = `${h.rating || "Reviewed"} • ${h.rating_score || "–"}/10`;
   const m = h.mocap || {};
   const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
+  const bioTag = m.rigid_biomechanics ? " • Rigid-Bone Human FK" : "";
   document.getElementById("mocapMeta").textContent = m.tier3_stereo
-    ? `🎥 TIER 3 DUAL-CAM 3D STEREO • GK-Cam 3D Ball (${m.ball_frames || 0}f) + Match-Cam Unoccluded Players (${m.players_tracked || 0} tracked, HSV) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%)`
+    ? `🎥 TIER 3 DUAL-CAM 3D STEREO${bioTag} • GK-Cam 3D Ball (${m.ball_frames || 0}f) + Match-Cam Unoccluded Players (${m.players_tracked || 0} tracked, HSV) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%)`
     : (m.tier2_3d
-      ? `🎥 TIER 2 TRUE 3D (MP3D + YOLO11 + 3D Gravity Ball) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • 3D Ball (${m.ball_frames || 0}f)`
+      ? `🎥 TIER 2 TRUE 3D${bioTag} (MP3D + YOLO11 + 3D Gravity Ball) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • 3D Ball (${m.ball_frames || 0}f)`
       : `🎥 3D-Calibrated Fisheye (7.32×2.44m goal, 4.3px RMSE) • 30fps ALL FRAMES: GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + Ball (${m.ball_frames || 0}f)`);
   document.getElementById("cGood").innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
   document.getElementById("cImp").innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");

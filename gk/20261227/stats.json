@@ -356,7 +356,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 20,
         "stereo_ball_frames": 0,
-        "players_tracked": 17
+        "players_tracked": 17,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -539,7 +540,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 84,
         "stereo_ball_frames": 0,
-        "players_tracked": 15
+        "players_tracked": 15,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -816,7 +818,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 42,
         "stereo_ball_frames": 0,
-        "players_tracked": 20
+        "players_tracked": 20,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -1018,7 +1021,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 221,
         "stereo_ball_frames": 0,
-        "players_tracked": 20
+        "players_tracked": 20,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -1226,7 +1230,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 283,
         "stereo_ball_frames": 0,
-        "players_tracked": 20
+        "players_tracked": 20,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -1401,7 +1406,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 0,
         "stereo_ball_frames": 0,
-        "players_tracked": 7
+        "players_tracked": 7,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -1645,7 +1651,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 76,
         "stereo_ball_frames": 0,
-        "players_tracked": 17
+        "players_tracked": 17,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -1697,7 +1704,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 122,
         "stereo_ball_frames": 0,
-        "players_tracked": 20
+        "players_tracked": 20,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -1878,7 +1886,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 5,
         "stereo_ball_frames": 0,
-        "players_tracked": 19
+        "players_tracked": 19,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -2053,7 +2062,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 0,
         "stereo_ball_frames": 0,
-        "players_tracked": 20
+        "players_tracked": 20,
+        "rigid_biomechanics": true
       }
     },
     {
@@ -2105,7 +2115,8 @@
         "tier3_stereo": true,
         "stereo_gk_frames": 21,
         "stereo_ball_frames": 0,
-        "players_tracked": 20
+        "players_tracked": 20,
+        "rigid_biomechanics": true
       }
     }
   ]
