@@ -1087,7 +1087,7 @@ function renderCoaching(h) {
   const m = h.mocap || {};
   const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
   document.getElementById("mocapMeta").textContent = m.tier3_stereo
-    ? `🎥 TIER 3 DUAL-CAM 3D STEREO (Behind-Goal + Grandstand, ~80° baseline) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • ${m.players_tracked || 0} Unoccluded Players • 3D Ball (${m.ball_frames || 0}f, ${m.stereo_ball_frames || 0} stereo)`
+    ? `🎥 TIER 3 DUAL-CAM 3D STEREO • GK-Cam 3D Ball (${m.ball_frames || 0}f) + Match-Cam Unoccluded Players (${m.players_tracked || 0} tracked, HSV) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%)`
     : (m.tier2_3d
       ? `🎥 TIER 2 TRUE 3D (MP3D + YOLO11 + 3D Gravity Ball) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • 3D Ball (${m.ball_frames || 0}f)`
       : `🎥 3D-Calibrated Fisheye (7.32×2.44m goal, 4.3px RMSE) • 30fps ALL FRAMES: GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + Ball (${m.ball_frames || 0}f)`);
