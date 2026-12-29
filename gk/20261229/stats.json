@@ -4,19 +4,19 @@
   "title": "Night Match Goalkeeping Highlights & 3D Skeleton Lab",
   "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Single-Cam Calibrated 3D Fisheye (6.7px RMSE) + MediaPipe Heavy 3D Skeletons & 1.5\u00d7 Zoomed Player Tracking",
   "duration_sec": 5151,
-  "highlight_duration_sec": 145,
+  "highlight_duration_sec": 156,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261229/",
   "summary": {
-    "total_clips": 15,
-    "saves": 1,
+    "total_clips": 16,
+    "saves": 2,
     "warmups": 7,
     "claims": 0,
     "sweeps": 5,
     "distributions": 0,
     "reviews": 1,
     "conceded": 1,
-    "shots_on_target": 2,
-    "save_pct": 50.0,
+    "shots_on_target": 3,
+    "save_pct": 66.7,
     "avg_rating": 8.6,
     "box_threats_faced": 61
   },
@@ -476,6 +476,57 @@
     },
     {
       "id": 8,
+      "start": 751,
+      "end": 762,
+      "start_str": "12:31",
+      "end_str": "12:42",
+      "duration": 11,
+      "type": "save",
+      "title": "Brave 1v1 Close-Down & Point-Blank Spread-Block Save",
+      "description": "Reads the through-ball down the left-center channel early, sprints off his line to cut down the breakaway angle at the edge of the box, plants in a compact low spread-block stance, and blocks the point-blank 1v1 strike high and wide so his defender can clear safely.",
+      "filename": "GK_08_12m31s_SAVE.mp4",
+      "size_mb": 21.6,
+      "size_4k_mb": 55.1,
+      "rating": "Outstanding",
+      "rating_score": 9.2,
+      "coaching": {
+        "good": [
+          "Decisive early trigger off the line \u2014 narrows the shooting angle rapidly before the striker can pick a corner.",
+          "Well-timed low spread-block set stance right at contact: stays big and balanced rather than diving early, deflecting the close-range strike cleanly away from goal.",
+          "Calm positional recovery back to the right post while immediately organizing the defensive line."
+        ],
+        "improve": [
+          "Keep your chest slightly more square through contact so rebounds deflect even wider toward the touchline rather than looping centrally.",
+          "Call loudly to your tracking defender as soon as the deflection pops up so they clear first-time without hesitation."
+        ],
+        "scene3d": {
+          "camera": "behind",
+          "ghost": {
+            "t_min": 0.34,
+            "t_max": 0.56,
+            "x": -2.2,
+            "y": 11.5,
+            "face": -0.15,
+            "pose": "spread_block",
+            "note": "Textbook 1v1 close-down: plant low & wide right as the striker connects"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_08.json",
+        "vision_frames": 330,
+        "total_frames": 330,
+        "ball_frames": 105,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "rigid_biomechanics": true,
+        "ik_2d_locked": true,
+        "ik_reproj_err_4k_px": 1.4,
+        "players_tracked": 20
+      }
+    },
+    {
+      "id": 9,
       "start": 2251,
       "end": 2263,
       "start_str": "37:31",
@@ -513,7 +564,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_08.json",
+        "mocap_url": "mocap/mocap_09.json",
         "vision_frames": 255,
         "total_frames": 360,
         "ball_frames": 29,
@@ -526,7 +577,7 @@
       }
     },
     {
-      "id": 9,
+      "id": 10,
       "start": 2605,
       "end": 2616,
       "start_str": "43:25",
@@ -563,7 +614,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_09.json",
+        "mocap_url": "mocap/mocap_10.json",
         "vision_frames": 213,
         "total_frames": 330,
         "ball_frames": 160,
@@ -576,7 +627,7 @@
       }
     },
     {
-      "id": 10,
+      "id": 11,
       "start": 3232,
       "end": 3245,
       "start_str": "53:52",
@@ -614,7 +665,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_10.json",
+        "mocap_url": "mocap/mocap_11.json",
         "vision_frames": 290,
         "total_frames": 389,
         "ball_frames": 50,
@@ -627,7 +678,7 @@
       }
     },
     {
-      "id": 11,
+      "id": 12,
       "start": 4041,
       "end": 4055,
       "start_str": "67:21",
@@ -665,7 +716,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_11.json",
+        "mocap_url": "mocap/mocap_12.json",
         "vision_frames": 302,
         "total_frames": 420,
         "ball_frames": 42,
@@ -678,7 +729,7 @@
       }
     },
     {
-      "id": 12,
+      "id": 13,
       "start": 4501,
       "end": 4511,
       "start_str": "75:01",
@@ -715,7 +766,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_12.json",
+        "mocap_url": "mocap/mocap_13.json",
         "vision_frames": 271,
         "total_frames": 300,
         "ball_frames": 14,
@@ -728,7 +779,7 @@
       }
     },
     {
-      "id": 13,
+      "id": 14,
       "start": 4590,
       "end": 4601,
       "start_str": "76:30",
@@ -765,7 +816,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_13.json",
+        "mocap_url": "mocap/mocap_14.json",
         "vision_frames": 146,
         "total_frames": 329,
         "ball_frames": 26,
@@ -778,7 +829,7 @@
       }
     },
     {
-      "id": 14,
+      "id": 15,
       "start": 4698,
       "end": 4710,
       "start_str": "78:18",
@@ -816,7 +867,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_14.json",
+        "mocap_url": "mocap/mocap_15.json",
         "vision_frames": 333,
         "total_frames": 359,
         "ball_frames": 44,
@@ -829,7 +880,7 @@
       }
     },
     {
-      "id": 15,
+      "id": 16,
       "start": 5094,
       "end": 5104,
       "start_str": "84:54",
@@ -866,7 +917,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_15.json",
+        "mocap_url": "mocap/mocap_16.json",
         "vision_frames": 195,
         "total_frames": 299,
         "ball_frames": 12,
