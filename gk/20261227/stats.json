@@ -537,7 +537,7 @@
         "ball_frames": 153,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 99,
+        "stereo_gk_frames": 97,
         "stereo_ball_frames": 0,
         "players_tracked": 22
       }
@@ -814,7 +814,7 @@
         "ball_frames": 279,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 95,
+        "stereo_gk_frames": 46,
         "stereo_ball_frames": 0,
         "players_tracked": 22
       }
@@ -1016,7 +1016,7 @@
         "ball_frames": 189,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 258,
+        "stereo_gk_frames": 239,
         "stereo_ball_frames": 0,
         "players_tracked": 22
       }
@@ -1224,7 +1224,7 @@
         "ball_frames": 218,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 347,
+        "stereo_gk_frames": 343,
         "stereo_ball_frames": 0,
         "players_tracked": 22
       }
@@ -1643,7 +1643,7 @@
         "ball_frames": 164,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 105,
+        "stereo_gk_frames": 85,
         "stereo_ball_frames": 0,
         "players_tracked": 22
       }
@@ -1695,7 +1695,7 @@
         "ball_frames": 80,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 167,
+        "stereo_gk_frames": 129,
         "stereo_ball_frames": 0,
         "players_tracked": 22
       }
@@ -1876,7 +1876,7 @@
         "ball_frames": 52,
         "tier2_3d": true,
         "tier3_stereo": true,
-        "stereo_gk_frames": 40,
+        "stereo_gk_frames": 17,
         "stereo_ball_frames": 0,
         "players_tracked": 22
       }
