@@ -2,7 +2,7 @@
   "id": "20261227",
   "date": "2026-12-27",
   "title": "Goalkeeping Highlights & Video-Tracked 3D Skeleton Lab",
-  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Real Apple Vision 3D Skeletons Synced 1:1 to Video",
+  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Dual-Camera 3D Stereo (Behind-Goal + Grandstand) + True 3D MP3D Skeletons Synced 1:1",
   "duration_sec": 5460,
   "highlight_duration_sec": 156,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261227/",
@@ -349,9 +349,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_01.json",
-        "vision_frames": 168,
+        "vision_frames": 254,
         "total_frames": 389,
-        "ball_frames": 56
+        "ball_frames": 60,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 0,
+        "stereo_ball_frames": 0,
+        "players_tracked": 13
       }
     },
     {
@@ -527,9 +532,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_02.json",
-        "vision_frames": 310,
+        "vision_frames": 328,
         "total_frames": 330,
-        "ball_frames": 103
+        "ball_frames": 153,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 80,
+        "stereo_ball_frames": 0,
+        "players_tracked": 18
       }
     },
     {
@@ -799,9 +809,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_03.json",
-        "vision_frames": 236,
+        "vision_frames": 427,
         "total_frames": 510,
-        "ball_frames": 88
+        "ball_frames": 279,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 71,
+        "stereo_ball_frames": 22,
+        "players_tracked": 18
       }
     },
     {
@@ -998,7 +1013,12 @@
         "mocap_url": "mocap/mocap_04.json",
         "vision_frames": 418,
         "total_frames": 420,
-        "ball_frames": 189
+        "ball_frames": 311,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 5,
+        "stereo_ball_frames": 9,
+        "players_tracked": 18
       }
     },
     {
@@ -1199,9 +1219,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_05.json",
-        "vision_frames": 467,
+        "vision_frames": 567,
         "total_frames": 570,
-        "ball_frames": 62
+        "ball_frames": 218,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 60,
+        "stereo_ball_frames": 1,
+        "players_tracked": 18
       }
     },
     {
@@ -1369,9 +1394,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_06.json",
-        "vision_frames": 271,
+        "vision_frames": 231,
         "total_frames": 359,
-        "ball_frames": 12
+        "ball_frames": 68,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 0,
+        "stereo_ball_frames": 0,
+        "players_tracked": 8
       }
     },
     {
@@ -1608,9 +1638,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_07.json",
-        "vision_frames": 377,
+        "vision_frames": 333,
         "total_frames": 479,
-        "ball_frames": 21
+        "ball_frames": 165,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 6,
+        "stereo_ball_frames": 0,
+        "players_tracked": 18
       }
     },
     {
@@ -1655,9 +1690,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_08.json",
-        "vision_frames": 387,
+        "vision_frames": 444,
         "total_frames": 450,
-        "ball_frames": 84
+        "ball_frames": 134,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 9,
+        "stereo_ball_frames": 0,
+        "players_tracked": 18
       }
     },
     {
@@ -1831,9 +1871,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_09.json",
-        "vision_frames": 215,
+        "vision_frames": 203,
         "total_frames": 359,
-        "ball_frames": 35
+        "ball_frames": 52,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 7,
+        "stereo_ball_frames": 0,
+        "players_tracked": 18
       }
     },
     {
@@ -2001,9 +2046,14 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_10.json",
-        "vision_frames": 191,
+        "vision_frames": 190,
         "total_frames": 360,
-        "ball_frames": 26
+        "ball_frames": 77,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 0,
+        "stereo_ball_frames": 0,
+        "players_tracked": 18
       }
     },
     {
@@ -2050,7 +2100,12 @@
         "mocap_url": "mocap/mocap_11.json",
         "vision_frames": 450,
         "total_frames": 450,
-        "ball_frames": 258
+        "ball_frames": 197,
+        "tier2_3d": true,
+        "tier3_stereo": true,
+        "stereo_gk_frames": 57,
+        "stereo_ball_frames": 4,
+        "players_tracked": 18
       }
     }
   ]

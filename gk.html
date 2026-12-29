@@ -783,11 +783,14 @@ const T3D = (() => {
     const ents = [];
     const pushEnt = (x, y, z, fn) => { const p = proj(x, y, z, W, H); if (p) ents.push({ d: p.d, fn }); };
 
-    // 1. REAL APPLE VISION 15-JOINT GK SKELETON!
+    // 1. REAL VIDEO-TRACKED 15-JOINT GK SKELETON!
+    const gkTag = (mocap && mocap.tier3_stereo)
+      ? "GK (Stereo 3D)"
+      : ((mocap && mocap.tier2_3d) ? "GK (MP3D)" : "GK (Vision 3D)");
     pushEnt(gx, gy, 0.9, () => drawSkeleton3D(samp.gkJoints, {
       torso: "#38bdf8", left: "#34d399", right: "#60a5fa",
       isGK: true, isGhost: false, tagBg: "rgba(34,197,94,0.92)", tagFg: "#052e16"
-    }, "GK (Vision 3D)", W, H));
+    }, gkTag, W, H));
 
     // 2. Optional Ideal Coach Ghost Skeleton for direct comparison!
     let ghostNote = "";
@@ -852,9 +855,11 @@ const T3D = (() => {
 
     const hudEl = document.getElementById("bioHud");
     if (hudEl) {
-      const fpsTag = (mocap && mocap.tier2_3d)
-        ? "TIER 2 TRUE 3D (MP3D + YOLO11)"
-        : ((mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps");
+      const fpsTag = (mocap && mocap.tier3_stereo)
+        ? "TIER 3 DUAL-CAM 3D STEREO"
+        : ((mocap && mocap.tier2_3d)
+          ? "TIER 2 TRUE 3D (MP3D + YOLO11)"
+          : ((mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps"));
       hudEl.innerHTML = `
         <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (${tSec.toFixed(2)}s)</span>
         <span><strong>Off Line:</strong> ${gy.toFixed(1)}m</span>
@@ -1081,8 +1086,11 @@ function renderCoaching(h) {
   pill.textContent = `${h.rating || "Reviewed"} • ${h.rating_score || "–"}/10`;
   const m = h.mocap || {};
   const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
-  document.getElementById("mocapMeta").textContent =
-    `🎥 3D-Calibrated Fisheye (7.32×2.44m goal, 4.3px RMSE) • 30fps ALL FRAMES: Vision GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + 2× Zoomed 4K ROI Ball (${m.ball_frames || 0}f)`;
+  document.getElementById("mocapMeta").textContent = m.tier3_stereo
+    ? `🎥 TIER 3 DUAL-CAM 3D STEREO (Behind-Goal + Grandstand, ~80° baseline) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • ${m.players_tracked || 0} Unoccluded Players • 3D Ball (${m.ball_frames || 0}f, ${m.stereo_ball_frames || 0} stereo)`
+    : (m.tier2_3d
+      ? `🎥 TIER 2 TRUE 3D (MP3D + YOLO11 + 3D Gravity Ball) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • 3D Ball (${m.ball_frames || 0}f)`
+      : `🎥 3D-Calibrated Fisheye (7.32×2.44m goal, 4.3px RMSE) • 30fps ALL FRAMES: GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + Ball (${m.ball_frames || 0}f)`);
   document.getElementById("cGood").innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
   document.getElementById("cImp").innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
   fetchMocap(h, mc => T3D.loadClip(mc, c.scene3d || null, h.duration));
