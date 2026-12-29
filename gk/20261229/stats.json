@@ -4,19 +4,19 @@
   "title": "Night Match Goalkeeping Highlights & 3D Skeleton Lab",
   "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Single-Cam Calibrated 3D Fisheye (6.7px RMSE) + MediaPipe Heavy 3D Skeletons & 1.5\u00d7 Zoomed Player Tracking",
   "duration_sec": 5151,
-  "highlight_duration_sec": 93,
+  "highlight_duration_sec": 145,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261229/",
   "summary": {
-    "total_clips": 8,
-    "saves": 1,
+    "total_clips": 15,
+    "saves": 8,
     "claims": 0,
     "sweeps": 5,
     "distributions": 0,
     "reviews": 1,
     "conceded": 1,
-    "shots_on_target": 2,
-    "save_pct": 50.0,
-    "avg_rating": 8.5,
+    "shots_on_target": 9,
+    "save_pct": 88.9,
+    "avg_rating": 8.6,
     "box_threats_faced": 61
   },
   "pressure_bins": [
@@ -132,6 +132,328 @@
   "highlights": [
     {
       "id": 1,
+      "start": 193,
+      "end": 201,
+      "start_str": "03:13",
+      "end_str": "03:21",
+      "duration": 8,
+      "type": "save",
+      "title": "[Warm-Up] Full-Stretch Diving Catch to Bottom-Right Corner",
+      "description": "Pre-game shooting drill: drops cleanly into a low set stance as the strike comes in, explodes laterally into a full-stretch right-side dive, and cleanly catches and smothers the ball on the turf with zero rebound.",
+      "filename": "GK_01_03m13s_SAVE.mp4",
+      "size_mb": 15.8,
+      "size_4k_mb": 40.3,
+      "rating": "Great",
+      "rating_score": 8.8,
+      "coaching": {
+        "good": [
+          "Balanced low set stance right as the shooter connects, allowing an immediate explosive push off the right leg.",
+          "Clean two-handed catch and smother through ground impact \u2014 zero spill even on fast night turf."
+        ],
+        "improve": [
+          "Attack the ball 20\u201330 cm slightly forward along the angle line on the dive step rather than diving purely parallel to the goal line."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.45,
+            "t_max": 0.72,
+            "x": 2.1,
+            "y": 1.6,
+            "face": 0.15,
+            "pose": "dive_right",
+            "note": "Clean right dive catch: attack slightly forward into the shot angle"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_01.json",
+        "vision_frames": 226,
+        "total_frames": 239,
+        "ball_frames": 56,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 9
+      }
+    },
+    {
+      "id": 2,
+      "start": 204,
+      "end": 212,
+      "start_str": "03:24",
+      "end_str": "03:32",
+      "duration": 8,
+      "type": "save",
+      "title": "[Warm-Up] Low Right-Side Parry Stop & Quick Recovery",
+      "description": "Pre-game shooting drill: reads a sharp low drive to his right, shuffles across cleanly, parries the shot away in front of the goal line, and steps straight up to collect the rebound.",
+      "filename": "GK_02_03m24s_SAVE.mp4",
+      "size_mb": 16.0,
+      "size_4k_mb": 39.2,
+      "rating": "Good",
+      "rating_score": 8.3,
+      "coaching": {
+        "good": [
+          "Quick footwork to shift across the goal mouth while keeping hips low and square to the strike.",
+          "Strong firm wrist contact keeps the ball firmly in front of the goal line for an easy recovery."
+        ],
+        "improve": [
+          "Direct the parry slightly wider toward the right post/touchline rather than back into the central 6-yard danger zone."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.42,
+            "t_max": 0.68,
+            "x": 1.8,
+            "y": 1.4,
+            "face": 0.12,
+            "pose": "dive_right",
+            "note": "Ideal: Angle parry firmly out wide away from the central rebound zone"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_02.json",
+        "vision_frames": 239,
+        "total_frames": 240,
+        "ball_frames": 46,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 12
+      }
+    },
+    {
+      "id": 3,
+      "start": 219,
+      "end": 226,
+      "start_str": "03:39",
+      "end_str": "03:46",
+      "duration": 7,
+      "type": "save",
+      "title": "[Warm-Up] Low Collapse Dive & Smother Save",
+      "description": "Pre-game shooting drill: reacts sharply to a low strike near the center-left, collapses cleanly behind the line of the ball, and smothers it securely before springing back to his feet.",
+      "filename": "GK_03_03m39s_SAVE.mp4",
+      "size_mb": 14.0,
+      "size_4k_mb": 34.3,
+      "rating": "Good",
+      "rating_score": 8.4,
+      "coaching": {
+        "good": [
+          "Fast collapse speed getting body and hands smoothly down to turf level without bouncing over the ball.",
+          "Immediate recovery back to feet ready for any second-phase action."
+        ],
+        "improve": [
+          "Keep both elbows tucked slightly in front of the chest as you collapse so the ball cushions dead into your body."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.38,
+            "t_max": 0.68,
+            "x": -0.6,
+            "y": 1.5,
+            "face": -0.08,
+            "pose": "dive_left",
+            "note": "Clean collapse save: cushion ball firmly behind torso barrier"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_03.json",
+        "vision_frames": 207,
+        "total_frames": 210,
+        "ball_frames": 43,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 9
+      }
+    },
+    {
+      "id": 4,
+      "start": 230,
+      "end": 237,
+      "start_str": "03:50",
+      "end_str": "03:57",
+      "duration": 7,
+      "type": "save",
+      "title": "[Warm-Up] Low Scoop Block & Clean Smother",
+      "description": "Pre-game shooting drill: holds a compact set position facing a hard low shot straight down the middle, drops knees cleanly behind the ball, and smothers it dead in front of the goal line.",
+      "filename": "GK_04_03m50s_SAVE.mp4",
+      "size_mb": 14.2,
+      "size_4k_mb": 35.7,
+      "rating": "Good",
+      "rating_score": 8.5,
+      "coaching": {
+        "good": [
+          "Textbook low barrier technique \u2014 drops torso and legs squarely behind the ball so even a bobble cannot slip through.",
+          "Soft hands absorb pace cleanly right in front of the line."
+        ],
+        "improve": [
+          "Bring your head and chest slightly more over the ball at collection to lock it in on the first touch."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.45,
+            "t_max": 0.72,
+            "x": -0.4,
+            "y": 1.6,
+            "face": 0.0,
+            "pose": "scoop_catch",
+            "note": "Textbook central barrier: soft hands + chest over ball"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_04.json",
+        "vision_frames": 185,
+        "total_frames": 209,
+        "ball_frames": 32,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 9
+      }
+    },
+    {
+      "id": 5,
+      "start": 287,
+      "end": 295,
+      "start_str": "04:47",
+      "end_str": "04:55",
+      "duration": 8,
+      "type": "save",
+      "title": "[Warm-Up] Full-Stretch Bottom-Right Diving Parry Wide of Post",
+      "description": "Pre-game shooting drill highlight: textbook low set stance followed by an explosive full-length dive to the bottom-right corner, pushing a well-placed low strike cleanly wide past the right post.",
+      "filename": "GK_05_04m47s_SAVE.mp4",
+      "size_mb": 16.1,
+      "size_4k_mb": 40.1,
+      "rating": "Outstanding",
+      "rating_score": 9.4,
+      "coaching": {
+        "good": [
+          "Explosive power step and full horizontal extension reaching deep into the bottom-right corner.",
+          "Superb strong-hand deflection redirects the ball cleanly outside the right post \u2014 zero dangerous rebound in the box."
+        ],
+        "improve": [
+          "Great technique already \u2014 replicate this exact forward-angled power step during live match low strikes."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.42,
+            "t_max": 0.68,
+            "x": 2.6,
+            "y": 1.5,
+            "face": 0.2,
+            "pose": "dive_right",
+            "note": "Outstanding full-extension bottom-right parry past the upright"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_05.json",
+        "vision_frames": 236,
+        "total_frames": 240,
+        "ball_frames": 71,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 8
+      }
+    },
+    {
+      "id": 6,
+      "start": 355,
+      "end": 362,
+      "start_str": "05:55",
+      "end_str": "06:02",
+      "duration": 7,
+      "type": "save",
+      "title": "[Warm-Up] Reflex Foot-Block Stop Rebounding Clear",
+      "description": "Pre-game shooting drill: reacts sharply to a fast low strike skimming across the turf, snapping his feet/legs into a compact block that knocks the ball cleanly back out of the box.",
+      "filename": "GK_06_05m55s_SAVE.mp4",
+      "size_mb": 14.3,
+      "size_4k_mb": 36.6,
+      "rating": "Good",
+      "rating_score": 8.1,
+      "coaching": {
+        "good": [
+          "Sharp lower-body reflexes and balance \u2014 stays upright long enough to block a quick low shot cleanly with the foot.",
+          "Firm contact knocks the strike well clear of the 6-yard box."
+        ],
+        "improve": [
+          "When time allows on shots from 18+ meters, try getting hands down early via a low scoop or collapse save to hold possession rather than conceding a central foot rebound."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.42,
+            "t_max": 0.68,
+            "x": -0.3,
+            "y": 1.5,
+            "face": 0.0,
+            "pose": "scoop_catch",
+            "note": "Ideal on longer shots: drop hands early to hold cleanly if time permits"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_06.json",
+        "vision_frames": 210,
+        "total_frames": 210,
+        "ball_frames": 63,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 14
+      }
+    },
+    {
+      "id": 7,
+      "start": 414,
+      "end": 421,
+      "start_str": "06:54",
+      "end_str": "07:01",
+      "duration": 7,
+      "type": "save",
+      "title": "[Warm-Up] High Overhead Two-Handed Catch Under Crossbar + Volley",
+      "description": "Pre-game shooting drill: tracks a high dipping strike aimed under the crossbar, rises cleanly to secure a confident W-grip two-handed catch above his head, and smoothly volleys it back upfield.",
+      "filename": "GK_07_06m54s_SAVE.mp4",
+      "size_mb": 14.1,
+      "size_4k_mb": 35.0,
+      "rating": "Great",
+      "rating_score": 9.0,
+      "coaching": {
+        "good": [
+          "Clean high W-hand shape behind the ball at full overhead reach right under the crossbar \u2014 zero fumble.",
+          "Composed landing and crisp controlled side-volley return distribution."
+        ],
+        "improve": [
+          "Drive one knee gently up for protection on contested match-day high claims under the crossbar."
+        ],
+        "scene3d": {
+          "camera": "gk_closeup",
+          "ghost": {
+            "t_min": 0.34,
+            "t_max": 0.58,
+            "x": -0.2,
+            "y": 1.4,
+            "face": 0.0,
+            "pose": "high_catch",
+            "note": "Textbook overhead W-grip catch under the bar + clean volley return"
+          }
+        }
+      },
+      "mocap": {
+        "mocap_url": "mocap/mocap_07.json",
+        "vision_frames": 210,
+        "total_frames": 210,
+        "ball_frames": 57,
+        "tier2_3d": true,
+        "tier3_stereo": false,
+        "players_tracked": 13
+      }
+    },
+    {
+      "id": 8,
       "start": 2251,
       "end": 2263,
       "start_str": "37:31",
@@ -140,7 +462,7 @@
       "type": "sweep",
       "title": "Aggressive Left-Channel Sweeper Rush & 1v2 Denial",
       "description": "Reads the through-ball down the left wing early, sprints decisively out of the penalty area to the left flank, and shuts down two oncoming white attackers to force the ball safely out of play.",
-      "filename": "GK_01_37m31s_SWEEP.mp4",
+      "filename": "GK_08_37m31s_SWEEP.mp4",
       "size_mb": 23.7,
       "size_4k_mb": 59.0,
       "rating": "Great",
@@ -169,7 +491,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_01.json",
+        "mocap_url": "mocap/mocap_08.json",
         "vision_frames": 216,
         "total_frames": 360,
         "ball_frames": 29,
@@ -179,7 +501,7 @@
       }
     },
     {
-      "id": 2,
+      "id": 9,
       "start": 2605,
       "end": 2616,
       "start_str": "43:25",
@@ -188,7 +510,7 @@
       "type": "conceded",
       "title": "Low Cross Across 6-Yard Box & Far-Post Tap-In Conceded",
       "description": "Low driven pass cuts across the 6-yard box from right to left; dives low to attempt a near-post interception, but the ball skims past into the unmarked far-post striker who finishes inside the left side-netting.",
-      "filename": "GK_02_43m25s_CONCEDED.mp4",
+      "filename": "GK_09_43m25s_CONCEDED.mp4",
       "size_mb": 21.5,
       "size_4k_mb": 57.2,
       "rating": "Review",
@@ -216,7 +538,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_02.json",
+        "mocap_url": "mocap/mocap_09.json",
         "vision_frames": 329,
         "total_frames": 330,
         "ball_frames": 160,
@@ -226,7 +548,7 @@
       }
     },
     {
-      "id": 3,
+      "id": 10,
       "start": 3232,
       "end": 3245,
       "start_str": "53:52",
@@ -235,7 +557,7 @@
       "type": "sweep",
       "title": "Fearless 1v1 Sweeper Sliding Block Outside Right Box",
       "description": "Charges out of the penalty area at full sprint to meet a breakaway attacker on the right flank, timing a brave sliding block that disrupts the shot and sends the loose ball harmlessly wide left.",
-      "filename": "GK_03_53m52s_SWEEP.mp4",
+      "filename": "GK_10_53m52s_SWEEP.mp4",
       "size_mb": 25.5,
       "size_4k_mb": 65.6,
       "rating": "Great",
@@ -264,7 +586,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_03.json",
+        "mocap_url": "mocap/mocap_10.json",
         "vision_frames": 245,
         "total_frames": 389,
         "ball_frames": 50,
@@ -274,7 +596,7 @@
       }
     },
     {
-      "id": 4,
+      "id": 11,
       "start": 4041,
       "end": 4055,
       "start_str": "67:21",
@@ -283,7 +605,7 @@
       "type": "save",
       "title": "Full-Stretch Bottom-Left Diving Save, Clean Catch & Quick Roll-Out",
       "description": "Sets feet cleanly at the near-left angle as a low driven shot targets the bottom-left corner, explodes into a textbook full-stretch diving catch with zero rebound, then springs up to launch a quick right-handed roll-out counter.",
-      "filename": "GK_04_67m21s_SAVE.mp4",
+      "filename": "GK_11_67m21s_SAVE.mp4",
       "size_mb": 27.6,
       "size_4k_mb": 69.0,
       "rating": "Outstanding",
@@ -312,7 +634,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_04.json",
+        "mocap_url": "mocap/mocap_11.json",
         "vision_frames": 287,
         "total_frames": 420,
         "ball_frames": 42,
@@ -322,7 +644,7 @@
       }
     },
     {
-      "id": 5,
+      "id": 12,
       "start": 4501,
       "end": 4511,
       "start_str": "75:01",
@@ -331,7 +653,7 @@
       "type": "review",
       "title": "Explosive Left-Post Lunge on Low Drive Just Wide",
       "description": "Holds a compact central set stance facing a low strike from the top of the box, reading the trajectory and exploding across to the left post at full stretch as the ball whistles just past the outside of the upright.",
-      "filename": "GK_05_75m01s_REVIEW.mp4",
+      "filename": "GK_12_75m01s_REVIEW.mp4",
       "size_mb": 19.8,
       "size_4k_mb": 51.1,
       "rating": "Good",
@@ -359,7 +681,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_05.json",
+        "mocap_url": "mocap/mocap_12.json",
         "vision_frames": 240,
         "total_frames": 300,
         "ball_frames": 14,
@@ -369,7 +691,7 @@
       }
     },
     {
-      "id": 6,
+      "id": 13,
       "start": 4590,
       "end": 4601,
       "start_str": "76:30",
@@ -378,7 +700,7 @@
       "type": "sweep",
       "title": "Proactive Right-Flank Sweeper Clearance Outside the Box",
       "description": "Spots a loose ball bouncing into space down the right channel, sprints aggressively out beyond the penalty area, and sweeps it cleanly upfield down the right touchline.",
-      "filename": "GK_06_76m30s_SWEEP.mp4",
+      "filename": "GK_13_76m30s_SWEEP.mp4",
       "size_mb": 21.6,
       "size_4k_mb": 54.3,
       "rating": "Good",
@@ -406,7 +728,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_06.json",
+        "mocap_url": "mocap/mocap_13.json",
         "vision_frames": 221,
         "total_frames": 329,
         "ball_frames": 26,
@@ -416,7 +738,7 @@
       }
     },
     {
-      "id": 7,
+      "id": 14,
       "start": 4698,
       "end": 4710,
       "start_str": "78:18",
@@ -425,7 +747,7 @@
       "type": "sweep",
       "title": "Brave 1v1 Sliding Tackle at Right Edge of Penalty Area",
       "description": "Anticipates a vertical through-ball behind the defensive line, charges 14 meters off the line, and times a clean sliding block at the right edge of the box to knock the ball away from the breakaway striker.",
-      "filename": "GK_07_78m18s_SWEEP.mp4",
+      "filename": "GK_14_78m18s_SWEEP.mp4",
       "size_mb": 23.4,
       "size_4k_mb": 60.4,
       "rating": "Outstanding",
@@ -454,7 +776,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_07.json",
+        "mocap_url": "mocap/mocap_14.json",
         "vision_frames": 248,
         "total_frames": 359,
         "ball_frames": 44,
@@ -464,7 +786,7 @@
       }
     },
     {
-      "id": 8,
+      "id": 15,
       "start": 5094,
       "end": 5104,
       "start_str": "84:54",
@@ -473,7 +795,7 @@
       "type": "sweep",
       "title": "Late-Match Near-Post Sprint & Decisive Clearance Ahead of Two Strikers",
       "description": "In the 85th minute, bursts aggressively past the right post to beat two oncoming white attackers to a dangerous through-ball and boots a decisive first-time clearance out of danger.",
-      "filename": "GK_08_84m54s_SWEEP.mp4",
+      "filename": "GK_15_84m54s_SWEEP.mp4",
       "size_mb": 19.7,
       "size_4k_mb": 50.5,
       "rating": "Great",
@@ -501,7 +823,7 @@
         }
       },
       "mocap": {
-        "mocap_url": "mocap/mocap_08.json",
+        "mocap_url": "mocap/mocap_15.json",
         "vision_frames": 157,
         "total_frames": 299,
         "ball_frames": 12,

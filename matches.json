@@ -23,13 +23,13 @@
       "id": "20261229",
       "date": "2026-12-29",
       "title": "Night Match Goalkeeping Highlights & 3D Skeleton Lab",
-      "saves_count": 1,
+      "saves_count": 8,
       "sweeps_count": 5,
       "distributions_count": 0,
       "conceded_count": 1,
-      "highlights_count": 8,
-      "duration_sec": 93,
-      "summary": "Sweeper-keeper showcase under night floodlights: 5 decisive sweeper rushes & 1v1 sliding blocks, 1 sensational full-stretch bottom-left diving catch + quick roll-out, calibrated 3D fisheye skeleton biomechanics (6.7px RMSE), and 1.5\u00d7 zoomed multi-player tracking."
+      "highlights_count": 15,
+      "duration_sec": 145,
+      "summary": "Night floodlight session (pre-game shooting drill + full match): 8 saves (7 pre-game warm-up saves including full-stretch bottom-right dives & overhead catch + 1 sensational match diving catch), 5 decisive sweeper rushes & 1v1 sliding blocks, calibrated 3D fisheye skeleton biomechanics (6.7px RMSE), and 1.5\u00d7 zoomed player tracking."
     },
     {
       "id": "20261227",
