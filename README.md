@@ -6,9 +6,20 @@ A free, portable, end-to-end football highlight, **2D full-pitch tactical tracki
 
 Live site: **https://nghyjohn.github.io/football-highlights/**
 
+## Table of Contents
+- [1. What This Project Does](#1-what-this-project-does)
+- [2. Quickstart (macOS, Linux, or Windows)](#2-quickstart-macos-linux-or-windows)
+- [3. How to Analyze and Publish a New Session](#3-how-to-analyze-and-publish-a-new-session)
+  - [Step A — Analyze a New 11v11 Match (2D Tactics)](#step-a--analyze-a-new-11v11-match-2d-tactics)
+  - [Step B — Analyze a New Goalkeeping Session (3D Skeleton)](#step-b--analyze-a-new-goalkeeping-session-3d-skeleton)
+  - [Step C — Build a Combined Highest-Res Reel Standalone](#step-c--build-a-combined-highest-res-reel-standalone)
+- [4. Running Quality Checks and Automated Tests Locally](#4-running-quality-checks-and-automated-tests-locally)
+- [5. Security, Privacy, and Weekly Vulnerability Checks](#5-security-privacy-and-weekly-vulnerability-checks)
+- [6. Project Structure and Deep Dive](#6-project-structure-and-deep-dive)
+
 ---
 
-## ✨ What This Project Does
+## 1. What This Project Does
 
 | Mode | What You Get | Live Viewer |
 | :--- | :--- | :--- |
@@ -18,7 +29,7 @@ Live site: **https://nghyjohn.github.io/football-highlights/**
 
 ---
 
-## 🚀 Quickstart (Run on Any Computer — macOS, Linux, or Windows)
+## 2. Quickstart (macOS, Linux, or Windows)
 
 ### 1. Prerequisites
 Install these three free tools once:
@@ -47,7 +58,7 @@ python3 -m http.server 8000
 
 ---
 
-## 🎬 How to Analyze & Publish a New Match or GK Session
+## 3. How to Analyze and Publish a New Session
 
 ### Step A — Analyze a New 11v11 Match (2D Tactics)
 1. **Cut your highlight clips** (keep the original 4K clips in a folder like `raw_clips/` and optional stabilized 1440p web clips in `matches/<YYYYMMDD>/clips/`).
@@ -103,7 +114,7 @@ python3 -m http.server 8000
    ./publish_gk.sh <YYYYMMDD> /path/to/4k_gk_clips
    ```
 
-### Step C — Build a Combined Highest-Res Reel Standalone (Anytime)
+### Step C — Build a Combined Highest-Res Reel Standalone
 ```bash
 python3 pipeline/build_combined_reel.py \
   --stats matches/20261219/stats.json \
@@ -113,7 +124,7 @@ python3 pipeline/build_combined_reel.py \
 
 ---
 
-## 🧪 Running Quality Checks, Advice & Automated Tests Locally
+## 4. Running Quality Checks and Automated Tests Locally
 
 Install dev/security tools once:
 ```bash
@@ -135,7 +146,7 @@ bandit -r pipeline -ll -ii --skip B404,B603,B607
 
 ---
 
-## 🔒 Security, Privacy & Automated Weekly Dependency Checks
+## 5. Security, Privacy, and Weekly Vulnerability Checks
 
 - **Zero video bloat or personal paths in Git:** All `.mp4` files and `.pt` ML weights are gitignored (videos live in GitHub Releases), and `pipeline/audit_data.py` blocks any hardcoded `/Users/...`, `/home/...`, or API/token leaks.
 - **Periodic GitHub Vulnerability Scanning:**
@@ -144,7 +155,7 @@ bandit -r pipeline -ll -ii --skip B404,B603,B607
 
 ---
 
-## 📁 Project Structure & Deep Dive
+## 6. Project Structure and Deep Dive
 
 ```text
 ├── index.html / match.html / gk.html   # Zero-build mobile-friendly web dashboard

@@ -4,6 +4,19 @@
 
 This guide explains **every tool, dependency, and algorithm** in this project in plain language — with diagrams showing what each step actually does from raw 4K video to your phone's browser.
 
+## Table of Contents
+- [1. Quick Glossary: Every Dependency & Tool Explained Simply](#1-quick-glossary-every-dependency--tool-explained-simply)
+- [2. Big Picture: System & Video Streaming Architecture](#2-big-picture-system--video-streaming-architecture)
+- [3. Match 2D Tactical Tracking (`pipeline/match_tactics_tracker.py`)](#3-match-2d-tactical-tracking-pipelinematch_tactics_trackerpy)
+  - [Stage 1 & 2: Mapping Camera Pixels to Real Pitch Meters (Homography & SIFT)](#stage-1--2-mapping-camera-pixels-to-real-pitch-meters-homography--sift)
+  - [Stage 3: 6-Tile 4K Detection & Bottom-Occlusion Foot Recovery](#stage-3-6-tile-4k-detection--bottom-occlusion-foot-recovery)
+  - [Stage 4: Jersey Colors, Filtering Non-Players & Persistent Player Memory](#stage-4-jersey-colors-filtering-non-players--persistent-player-memory)
+  - [Stage 5: Physics Ball Solver (`solve_physics_ball_trajectory`)](#stage-5-physics-ball-solver-solve_physics_ball_trajectory)
+- [4. Live Tap-to-Track Player Speed (`km/h`) in `match.html`](#4-live-tap-to-track-player-speed-kmh-in-matchhtml)
+- [5. Goalkeeping 3D Rigid-Bone Skeleton Lab (`pipeline/gk_*`)](#5-goalkeeping-3d-rigid-bone-skeleton-lab-pipelinegk_)
+- [6. Combined High-Res Reels, Automated Checks & Weekly Security](#6-combined-high-res-reels-automated-checks--weekly-security)
+- [7. Practical Advice for Future Analyses](#7-practical-advice-for-future-analyses)
+
 ---
 
 ## 1. Quick Glossary: Every Dependency & Tool Explained Simply
