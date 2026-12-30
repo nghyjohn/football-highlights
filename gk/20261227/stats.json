@@ -854,7 +854,7 @@
           "Keep the top (left) hand driving closely behind the bottom hand on mid-height shots for extra wrist reinforcement so rebounds stay clear of incoming wingers."
         ],
         "scene3d": {
-          "camera": "gk_closeup",
+          "camera": "behind",
           "gk_keys": [
             {
               "t": 0.0,
@@ -1022,7 +1022,7 @@
         "mocap_url": "mocap/mocap_04.json",
         "vision_frames": 420,
         "total_frames": 420,
-        "ball_frames": 189,
+        "ball_frames": 179,
         "tier2_3d": true,
         "tier3_stereo": true,
         "stereo_gk_frames": 221,
@@ -1409,7 +1409,7 @@
       },
       "mocap": {
         "mocap_url": "mocap/mocap_06.json",
-        "vision_frames": 197,
+        "vision_frames": 304,
         "total_frames": 359,
         "ball_frames": 68,
         "tier2_3d": true,
@@ -1419,7 +1419,7 @@
         "players_tracked": 7,
         "rigid_biomechanics": true,
         "ik_2d_locked": true,
-        "ik_reproj_err_4k_px": 2.2
+        "ik_reproj_err_4k_px": 1.6
       }
     },
     {

@@ -836,32 +836,50 @@ const T3D = (() => {
       }
     }
 
-    // Dynamic Shot-Angle Cone from real tracked ball (or nearest attacker) to goalposts + GK coverage wedge!
+    // Dynamic Shot-Angle Cone from real tracked ball (or nearest attacker) to goalposts + exact 2D angular GK coverage wedge!
     let covPct = 0;
-    const coneSrc = (samp.ball && samp.ball[1] > 1.8 && samp.ball[1] < 22)
-      ? [samp.ball[0], samp.ball[1]]
+    const isLiveShotSrc = (sx, sy) => sy > 3.0 && sy < 24.0 && sy > gy + 1.2 && Math.abs(sx) <= sy * 1.05 + gw;
+    // If real tracked ball is present (or seen within 0.4s), ONLY the ball defines the shot cone
+    // (never invent a fake cone from a ball-less attacker when a parried ball is rolling wide out of danger!)
+    let recentBall = samp.ball ? [samp.ball[0], samp.ball[1]] : null;
+    if (!recentBall) {
+      const holdMax = Math.round(fpsNow * 0.4);
+      for (let k = samp.i0 - 1; k >= Math.max(0, samp.i0 - holdMax); k--) {
+        const bk = frs[k].b;
+        if (bk) { recentBall = [bk[0], bk[1]]; break; }
+      }
+    }
+    const coneSrc = recentBall
+      ? (isLiveShotSrc(recentBall[0], recentBall[1]) ? recentBall : null)
       : (() => {
-          const atts = samp.players.filter(p => p.team === 1 && p.y > 1.8);
+          const atts = samp.players.filter(p => p.team === 1 && isLiveShotSrc(p.x, p.y));
           if (!atts.length) return null;
-          atts.sort((a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+          // Prefer attacker closest to the GK's active sightline / goal threat rather than a far-wing bystander
+          atts.sort((a, b) => Math.hypot(a.x - gx * 0.5, a.y) - Math.hypot(b.x - gx * 0.5, b.y));
           return [atts[0].x, atts[0].y];
         })();
 
     if (coachingScene && coachingScene.shot_cone && coneSrc) {
       const [sx, sy] = coneSrc;
       drawPoly3D([[sx, sy, 0.04], [-gw, 0, 0.04], [gw, 0, 0.04]], W, H, "rgba(239,68,68,0.12)", "rgba(248,113,113,0.40)", 1.1);
-      const reach = 1.45;
-      const dGK = Math.max(0.8, Math.hypot(sx - gx, sy - gy));
-      const perpX = -(sy - gy) / dGK, perpY = (sx - gx) / dGK;
-      const projX = (px, py) => {
-        const dy = sy - py;
-        if (Math.abs(dy) < 0.2) return px;
-        return Math.max(-gw, Math.min(gw, sx + (px - sx) * (sy / dy)));
-      };
-      const gx1 = projX(gx + perpX * reach, gy + perpY * reach);
-      const gx2 = projX(gx - perpX * reach, gy - perpY * reach);
-      covPct = Math.round(Math.abs(gx2 - gx1) / (2 * gw) * 100);
-      drawPoly3D([[gx, gy, 0.06], [gx1, 0, 0.06], [gx2, 0, 0.06]], W, H, "rgba(34,197,94,0.24)", "rgba(74,222,128,0.62)", 1.1);
+      // Exact positive-depth 2D ray-angle intersection from shooter (sx, sy) to goalposts [-gw, +gw]:
+      // Mathematically immune to dy <= 0 blow-ups or inverted wedges when ball approaches/passes the GK!
+      const thL = Math.atan2(-gw - sx, sy);
+      const thR = Math.atan2( gw - sx, sy);
+      const dGK = Math.hypot(gx - sx, sy - gy);
+      if (dGK > 0.4) {
+        const reach = 1.30;
+        const thGK = Math.atan2(gx - sx, sy - gy);
+        const halfAng = Math.asin(Math.min(0.85, reach / dGK));
+        const a1 = Math.max(thL, thGK - halfAng);
+        const a2 = Math.min(thR, thGK + halfAng);
+        if (a2 > a1 + 1e-4) {
+          const gx1 = Math.max(-gw, Math.min(gw, sx + sy * Math.tan(a1)));
+          const gx2 = Math.max(-gw, Math.min(gw, sx + sy * Math.tan(a2)));
+          covPct = Math.round(Math.abs(gx2 - gx1) / (2 * gw) * 100);
+          drawPoly3D([[gx, gy, 0.06], [gx1, 0, 0.06], [gx2, 0, 0.06]], W, H, "rgba(34,197,94,0.24)", "rgba(74,222,128,0.62)", 1.1);
+        }
+      }
     }
 
     // Depth-sort all REAL 3D entities (Vision GK Skeleton + Real Tracked Attackers/Defenders + Real Ball + Optional Ghost)

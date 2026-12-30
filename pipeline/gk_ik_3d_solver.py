@@ -335,20 +335,154 @@ def extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
     return kps_xy, kps_cf, boxes_4k
 
 
-def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
+def retrack_gk_box_anchored(clip_mp4, cam, init_gk_xy, pose_model, device, step=3):
+    """
+    Wide-field calibrated box-line-anchored GK re-tracker.
+    Uses the exact calibrated FIFA goal line (Y=0), 6-yard box (|X|<=9.16, Y<=5.5),
+    and 18-yard penalty box (|X|<=20.16, Y<=16.5) plus expected perspective pixel height
+    to stay locked onto the real GK across goalpost occlusions instead of drifting onto
+    distant background players!
+    """
+    cap = cv2.VideoCapture(clip_mp4)
+    N = len(init_gk_xy)
+    # Determine horizontal search ROI from the first half of init_gk_xy + calibrated box bounds
+    early_x = [p[0] for p in init_gk_xy[:max(30, N // 2)]]
+    med_x = float(np.median(early_x)) if early_x else 0.0
+    if med_x < -4.0:
+        x0, x1 = 0, int(cam.W * 0.65)
+    elif med_x > 4.0:
+        x0, x1 = int(cam.W * 0.35), int(cam.W)
+    else:
+        x0, x1 = int(cam.W * 0.15), int(cam.W * 0.85)
+    y0, y1 = int(cam.H * 0.30), int(cam.H * 0.88)
+
+    dets = {}
+    for i in range(0, N, step):
+        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+        ok, frame = cap.read()
+        if not ok:
+            break
+        crop = frame[y0:y1, x0:x1]
+        res = pose_model.predict(crop, imgsz=960, conf=0.14, device=device, verbose=False)[0]
+        cands = []
+        if res.boxes is not None and len(res.boxes):
+            boxes = res.boxes.xyxy.cpu().numpy()
+            confs = res.boxes.conf.cpu().numpy()
+            kxy_a = res.keypoints.xy.cpu().numpy()
+            kcf_a = res.keypoints.conf.cpu().numpy()
+            for bi in range(len(boxes)):
+                bx0, by0, bx1, by1 = boxes[bi]
+                gx0, gy0, gx1, gy1 = bx0 + x0, by0 + y0, bx1 + x0, by1 + y0
+                bh = gy1 - gy0
+                if bh < 55.0:
+                    continue
+                # Use planted (lowest) ankle if visible, otherwise box bottom center
+                kxy, kcf = kxy_a[bi], kcf_a[bi]
+                if kcf[15] >= 0.35 and kcf[16] >= 0.35:
+                    if abs(kxy[15][1] - kxy[16][1]) > 28.0:
+                        pi = 15 if kxy[15][1] > kxy[16][1] else 16
+                        fu = (kxy[pi][0] + x0) / cam.W
+                        fv = (kxy[pi][1] + y0) / cam.H
+                    else:
+                        fu = (0.5 * (kxy[15][0] + kxy[16][0]) + x0) / cam.W
+                        fv = (max(kxy[15][1], kxy[16][1]) + y0) / cam.H
+                else:
+                    fu = 0.5 * (gx0 + gx1) / cam.W
+                    fv = gy1 / cam.H
+                wx, wy = cam.img_to_plane_z(fu, fv, 0.0)
+                if not (-20.5 <= wx <= 20.5 and -2.2 <= wy <= 16.8):
+                    continue
+                dist_cam = max(2.5, math.hypot(wx - cam.cx, wy - cam.cy))
+                exp_h = (cam.f * 1.68) / dist_cam
+                if bh < exp_h * 0.42 or bh > exp_h * 1.65:
+                    continue
+                # Dark GK torso check
+                bw = bx1 - bx0
+                ix0, ix1 = max(0, int(bx0 + bw * 0.25)), min(crop.shape[1] - 1, int(bx1 - bw * 0.25))
+                iy0, iy1 = max(0, int(by0 + bh * 0.18)), min(crop.shape[0] - 1, int(by0 + bh * 0.55))
+                patch = crop[iy0:max(iy0 + 2, iy1), ix0:max(ix0 + 2, ix1)]
+                lum = float(np.mean(patch)) if patch.size else 200.0
+                if lum > 115.0:
+                    continue
+                cands.append((wx, wy, bh, exp_h, lum, float(confs[bi])))
+        if cands:
+            dets[i] = cands
+    cap.release()
+
+    if not dets:
+        return list(init_gk_xy)
+
+    # Track cleanly from earliest valid dark-jersey GK seed near init_gk_xy, bridging goalpost occlusions
+    tracked = {}
+    prev_f, prev_xy = None, None
+    for i in sorted(dets.keys()):
+        cands = dets[i]
+        if prev_xy is None:
+            ix, iy = init_gk_xy[i]
+            best = min(cands, key=lambda c: math.hypot(c[0] - ix, c[1] - iy) + abs(c[2] / c[3] - 1.0) * 2.5)
+            if math.hypot(best[0] - ix, best[1] - iy) <= 3.5:
+                tracked[i] = (best[0], best[1])
+                prev_f, prev_xy = i, (best[0], best[1])
+        else:
+            dt = max(0.05, (i - prev_f) / 30.0)
+            max_reach = min(7.5, max(2.2, 6.2 * dt + 1.4))
+            in_six = abs(prev_xy[0]) <= 10.2 and prev_xy[1] <= 6.2
+            best_c, best_sc = None, 1e9
+            for c in cands:
+                d = math.hypot(c[0] - prev_xy[0], c[1] - prev_xy[1])
+                if d > max_reach:
+                    continue
+                box_bonus = -0.8 if (in_six and abs(c[0]) <= 10.2 and c[1] <= 6.2) else 0.0
+                sc = d * 1.3 + abs(c[2] / c[3] - 1.0) * 3.0 + max(0.0, c[4] - 75.0) * 0.06 - c[5] * 1.5 + box_bonus
+                if sc < best_sc:
+                    best_sc, best_c = sc, c
+            if best_c is not None:
+                tracked[i] = (best_c[0], best_c[1])
+                prev_f, prev_xy = i, (best_c[0], best_c[1])
+
+    if len(tracked) < 5:
+        return list(init_gk_xy)
+
+    # Interpolate smoothly across all N frames (preserving early init_gk_xy before first visible frame if off-edge)
+    t_fs = sorted(tracked.keys())
+    out_x = [0.0] * N
+    out_y = [0.0] * N
+    first_f = t_fs[0]
+    for i in range(0, first_f):
+        w = i / max(1, first_f)
+        out_x[i] = init_gk_xy[i][0] * (1.0 - w) + tracked[first_f][0] * w
+        out_y[i] = init_gk_xy[i][1] * (1.0 - w) + tracked[first_f][1] * w
+    for i in range(t_fs[-1], N):
+        out_x[i], out_y[i] = tracked[t_fs[-1]]
+    for k in range(len(t_fs) - 1):
+        a, b = t_fs[k], t_fs[k + 1]
+        xa, ya = tracked[a]
+        xb, yb = tracked[b]
+        for i in range(a, b):
+            w = (i - a) / (b - a)
+            out_x[i] = xa + (xb - xa) * w
+            out_y[i] = ya + (yb - ya) * w
+    out_x = smooth_1d(out_x, rad=4)
+    out_y = smooth_1d(out_y, rad=4)
+    return [(float(out_x[i]), float(out_y[i])) for i in range(N)]
+
+
+def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=False):
     t0 = time.time()
     data = json.load(open(mocap_json))
     frs = data["frames"]
     N = len(frs)
     init_gk_xy = despike_gk_xy([(f["g"][0], f["g"][1]) for f in frs])
+    if retrack_box:
+        init_gk_xy = retrack_gk_box_anchored(clip_mp4, cam, init_gk_xy, pose_model, device)
 
     # 1. Extract crisp 4K 2D GK keypoints on every frame
     kps_xy, kps_cf, boxes_4k = extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
     det_cnt = sum(1 for k in kps_xy if k is not None)
 
     # 2. Compute robust ground-anchored reference Y(t) from upright standing/running frames ONLY!
-    #    During horizontal dives, ankles lift off the ground -> interpolate Y smoothly between
-    #    pre-dive takeoff and post-dive recovery instead of letting raised ankles shoot Y backward!
+    #    During horizontal dives or high kicking follow-throughs, use the lower (planted) foot
+    #    so lifted ankles never project Y 5-6m too deep outside the 6-yard box!
     upright_Y = {}
     for i in range(N):
         if kps_xy[i] is None:
@@ -365,8 +499,13 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
             # Upright if vertical shoulder-hip separation > horizontal tilt
             if dy_sh > max(12.0, dx_sh * 1.15):
                 if kcf[15] >= 0.40 and kcf[16] >= 0.40:
-                    fu = 0.5 * (kxy[15][0] + kxy[16][0]) / cam.W
-                    fv = max(kxy[15][1], kxy[16][1]) / cam.H
+                    if abs(kxy[15][1] - kxy[16][1]) > 28.0:
+                        pi = 15 if kxy[15][1] > kxy[16][1] else 16
+                        fu = kxy[pi][0] / cam.W
+                        fv = kxy[pi][1] / cam.H
+                    else:
+                        fu = 0.5 * (kxy[15][0] + kxy[16][0]) / cam.W
+                        fv = max(kxy[15][1], kxy[16][1]) / cam.H
                     _, py = cam.img_to_plane_z(fu, fv, 0.0)
                     if -1.5 <= py <= 30.0 and abs(py - init_gk_xy[i][1]) <= 2.2:
                         upright_Y[i] = py
@@ -724,6 +863,8 @@ def main():
     ap.add_argument("--mocap-dir", required=True)
     ap.add_argument("--only", default="")
     ap.add_argument("--overlay-out", default="")
+    ap.add_argument("--retrack-box", action="store_true",
+                    help="Re-acquire GK trajectory using calibrated box lines & perspective height before 3D IK")
     args = ap.parse_args()
 
     cam = FisheyeCam(json.load(open(args.calib)))
@@ -741,7 +882,7 @@ def main():
         mocap_json = os.path.join(args.mocap_dir, f"mocap_{h['id']:02d}.json")
         if not os.path.exists(clip_mp4) or not os.path.exists(mocap_json):
             continue
-        kxy, kcf, merr = solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device)
+        kxy, kcf, merr = solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=args.retrack_box)
         if args.overlay_out and h["id"] in (1, 5, 7, 11):
             win = {1: (80, 210), 5: (70, 200), 7: (45, 175), 11: (100, 250)}[h["id"]]
             overlay_clips.append((h["id"], clip_mp4, mocap_json, kxy, kcf, win[0], win[1]))
