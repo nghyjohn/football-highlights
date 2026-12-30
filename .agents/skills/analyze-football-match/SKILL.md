@@ -31,16 +31,15 @@ Never read an entire 60–90 minute 4K video in one pass:
    - If a goal happens off-camera (auto-tracking camera lagged), set `"off_camera_goal": true` in `stats.json` so the ball solver does not hallucinate a shot.
 3. **Write `matches/<YYYYMMDD>/stats.json`** following `matches/20261219/stats.json` schema (`id`, `start`, `end`, `start_str`, `end_str`, `duration`, `type`, `team`, `half`, `left_gk_team`, `right_gk_team`, `score_after`, `title`, `description`, `filename`).
 
-## Step 3: Cut Highest-Res Clips & Stabilized Auto-Zoom 1440p Web Clips
-Use `pipeline/cut_and_zoom_clips.py` (works for both local MP4 and `--youtube-url`):
+## Step 3: Cut Lossless Raw 4K Clips First (Before Web Framing)
+Use `pipeline/cut_and_zoom_clips.py` to cut raw highest-resolution clips first (`-c copy` lossless by default for local MP4s — ~79× faster than re-encoding):
 ```bash
 python3 pipeline/cut_and_zoom_clips.py \
   --stats matches/<YYYYMMDD>/stats.json \
   --source /path/to/match_4k.mp4 \
-  --raw-out-dir tmp_work/<YYYYMMDD>/raw_clips \
-  --web-out-dir matches/<YYYYMMDD>/clips
+  --raw-out-dir tmp_work/<YYYYMMDD>/raw_clips
 ```
-*(For YouTube URLs, replace `--source ...` with `--youtube-url "https://www.youtube.com/watch?v=..."` — it downloads ONLY the highlight windows via `yt-dlp -g`.)*
+*(For YouTube URLs, replace `--source ...` with `--youtube-url "https://www.youtube.com/watch?v=..."` — it downloads ONLY the highlight windows via `yt-dlp -g`. Render 1440p web clips in Step 5b after tracking.)*
 
 ## Step 4: 4-Anchor Pitch Calibration
 Create `tmp_work/<YYYYMMDD>/calib_<YYYYMMDD>.json` with 4 clear anchor frames (`left`, `mid`, `center`, `right`) extracted from the raw 4K clips:
@@ -51,7 +50,7 @@ Create `tmp_work/<YYYYMMDD>/calib_<YYYYMMDD>.json` with 4 clear anchor frames (`
   - `"light_vs_dark"` when a team wears mixed light jerseys (White/Orange) vs dark jerseys (Blue/Black).
 - Render a 4-panel verification collage (`verify_calib4.jpg`) and inspect with `read_file` before tracking.
 
-## Step 5: Single-Clip Verification BEFORE Full Batch
+## Step 5: Single-Clip Verification, Full 2D Tracking & Post-Tracking Web Clips
 Run `pipeline/match_tactics_tracker.py` on **1 representative clip** (e.g. a goal clip with a pan) first:
 ```bash
 python3 pipeline/match_tactics_tracker.py \
@@ -78,17 +77,18 @@ python3 pipeline/match_tactics_tracker.py \
   all \
   tmp_work/<YYYYMMDD>/verify
 ```
-*(Optional: if behind-the-goal GK footage exists for the same match, run `pipeline/assist_match_gk_from_gkcam.py`.)*
+*(Dual-Cam GK-First Order: if behind-the-goal GK footage exists for the same match, analyze GK first, then fuse GK-cam keeper tracking into all match clips via `pipeline/assist_match_gk_from_gkcam.py`.)*
 
-## Step 6: Update `matches.json`, Audit, Build Combined High-Res Reel & Publish
+Then render stabilized 1440p web clips from the raw 4K cuts (`--web-only`):
+```bash
+python3 pipeline/cut_and_zoom_clips.py \
+  --stats matches/<YYYYMMDD>/stats.json \
+  --raw-out-dir tmp_work/<YYYYMMDD>/raw_clips \
+  --web-out-dir matches/<YYYYMMDD>/clips \
+  --web-only
+```
+
+## Step 6: Fail-Fast Pre-Publish Gate, Combined High-Res Reel & Publish
 1. Add the new match at the top of `matches.json`.
-2. Publish individual clips **plus the automatic combined highest-resolution highlight reel** to GitHub Release `match-<YYYYMMDD>`, update `stats.json`, run `audit_data.py`, and push:
-```bash
-./publish_match.sh <YYYYMMDD> tmp_work/<YYYYMMDD>/raw_clips
-```
-3. Run final strict checks:
-```bash
-python3 pipeline/audit_data.py --strict
-pytest -v tests/
-```
-4. Share the live URL with the user: `https://nghyjohn.github.io/football-highlights/match.html?id=<YYYYMMDD>`
+2. Run `./publish_match.sh <YYYYMMDD> tmp_work/<YYYYMMDD>/raw_clips` — `publish_release.py` runs **fail-fast `audit_data.py --strict` + `pytest` BEFORE** building the combined highest-res reel and uploading to GitHub Release `match-<YYYYMMDD>`, updates `stats.json`, and pushes (pass `--dry-run` to test locally without uploading).
+3. Share the live URL with the user: `https://nghyjohn.github.io/football-highlights/match.html?id=<YYYYMMDD>`

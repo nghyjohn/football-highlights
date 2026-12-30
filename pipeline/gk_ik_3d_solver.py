@@ -20,6 +20,7 @@ Why this beats raw MediaPipe 3D behind a goal net:
        - Natural facing-pitch prior (+Y knee/arm bend when depth-ambiguous)
 """
 import argparse
+from concurrent.futures import ProcessPoolExecutor
 import json
 import math
 import os
@@ -357,8 +358,11 @@ def retrack_gk_box_anchored(clip_mp4, cam, init_gk_xy, pose_model, device, step=
     y0, y1 = int(cam.H * 0.30), int(cam.H * 0.88)
 
     dets = {}
-    for i in range(0, N, step):
-        cap.set(cv2.CAP_PROP_POS_FRAMES, i)
+    for i in range(N):
+        if i % step != 0:
+            if not cap.grab():
+                break
+            continue
         ok, frame = cap.read()
         if not ok:
             break
@@ -467,28 +471,218 @@ def retrack_gk_box_anchored(clip_mp4, cam, init_gk_xy, pose_model, device, step=
     return [(float(out_x[i]), float(out_y[i])) for i in range(N)]
 
 
-def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=False):
+def _needs_box_retrack(init_gk_xy):
+    """Detect sustained post-occlusion drift (e.g., walking behind a goalpost onto a distant player)."""
+    n = len(init_gk_xy)
+    if n < 45:
+        return False
+    ys = [p[1] for p in init_gk_xy]
+    if min(ys) <= 6.0 and max(ys) >= 9.5:
+        for i in range(30, n):
+            dy = init_gk_xy[i][1] - init_gk_xy[i - 30][1]
+            if abs(dy) >= 3.2 and init_gk_xy[i][1] >= 8.5:
+                return True
+    return False
+
+
+# Shared anatomical bounds & neutral prior for 24-DoF IK workers
+_IK_LB = np.array([
+    -32.0, -1.8, 0.12,
+    -math.pi, -0.25, -1.62,
+    -0.55, -0.55,
+    -3.0, -2.9, -1.6, 0.05,
+    -3.0, -2.0, -1.6, 0.05,
+    -0.75, -1.55, -0.9, 0.03,
+    -0.75, -0.65, -0.9, 0.03,
+], dtype=np.float64)
+_IK_UB = np.array([
+    32.0, 32.0, 2.20,
+    math.pi, 1.45, 1.62,
+    0.60, 0.55,
+    3.0, 2.0, 1.6, 2.50,
+    3.0, 2.9, 1.6, 2.50,
+    2.25, 0.65, 0.9, 2.35,
+    2.25, 1.55, 0.9, 2.35,
+], dtype=np.float64)
+_IK_NEUTRAL = np.array([
+    0.0, 3.0, 0.82,
+    0.0, 0.38, 0.0,
+    0.18, 0.0,
+    0.55, -0.35, 0.0, 0.65,
+    0.55,  0.35, 0.0, 0.65,
+    0.42, -0.20, 0.0, 0.50,
+    0.42,  0.20, 0.0, 0.50,
+], dtype=np.float64)
+
+
+def _solve_ik_chunk(task):
+    """Top-level picklable worker solving a contiguous chunk of frames with warm-start overlap."""
+    calib_dict, start_i, end_i, warm_i, kps_xy_sub, kps_cf_sub, anchor_sub, init_sub = task
+    cam = FisheyeCam(calib_dict)
+    lb, ub, q_neutral = _IK_LB, _IK_UB, _IK_NEUTRAL
+    prev_q = None
+    out = []
+
+    for local_idx, i in enumerate(range(warm_i, end_i)):
+        kxy = kps_xy_sub[local_idx]
+        kcf = kps_cf_sub[local_idx]
+        if kxy is None:
+            continue
+
+        obs = []
+        for jn, ci, bw in COCO_MAP:
+            cf = float(kcf[ci])
+            if cf >= 0.25:
+                obs.append((jn, float(kxy[ci][0]), float(kxy[ci][1]), bw * min(1.0, cf / 0.65)))
+        h_pts = [(float(kxy[ci][0]), float(kxy[ci][1]), float(kcf[ci])) for ci in (0, 1, 2, 3, 4) if kcf[ci] >= 0.25]
+        if h_pts:
+            wsum = sum(p[2] for p in h_pts)
+            obs.append(("head", sum(p[0] * p[2] for p in h_pts) / wsum, sum(p[1] * p[2] for p in h_pts) / wsum, 1.35))
+        if len(obs) < 5:
+            continue
+
+        ay = anchor_sub[local_idx]
+        if kcf[11] >= 0.25 and kcf[12] >= 0.25:
+            pu = 0.5 * (kxy[11][0] + kxy[12][0]) / cam.W
+            pv = 0.5 * (kxy[11][1] + kxy[12][1]) / cam.H
+            ix, iz = cam.img_to_3d_at_Y(pu, pv, ay)
+        else:
+            ix, iz = init_sub[local_idx][0], 0.80
+
+        if prev_q is None:
+            q0 = q_neutral.copy()
+            q0[0] = np.clip(ix, lb[0] + 0.1, ub[0] - 0.1)
+            q0[1] = np.clip(ay, lb[1] + 0.1, ub[1] - 0.1)
+            q0[2] = np.clip(iz, 0.20, 1.40)
+            if min(kcf[5], kcf[6], kcf[11], kcf[12]) >= 0.25:
+                sx2, sy2 = 0.5 * (kxy[5][0] + kxy[6][0]), 0.5 * (kxy[5][1] + kxy[6][1])
+                hx2, hy2 = 0.5 * (kxy[11][0] + kxy[12][0]), 0.5 * (kxy[11][1] + kxy[12][1])
+                q0[5] = np.clip(math.atan2(sx2 - hx2, hy2 - sy2), lb[5] + 0.05, ub[5] - 0.05)
+        else:
+            q0 = prev_q.copy()
+            q0[0] = np.clip(0.5 * prev_q[0] + 0.5 * ix, lb[0] + 0.05, ub[0] - 0.05)
+            q0[1] = np.clip(0.6 * prev_q[1] + 0.4 * ay, lb[1] + 0.05, ub[1] - 0.05)
+            q0[2] = np.clip(0.5 * prev_q[2] + 0.5 * iz, lb[2] + 0.02, ub[2] - 0.05)
+
+        dist_cam = max(3.0, math.hypot(ix - cam.cx, ay - cam.cy))
+        px_scale = dist_cam / 7.5
+        both_ankles_level = (
+            kcf[15] >= 0.35 and kcf[16] >= 0.35
+            and abs(float(kxy[15][1]) - float(kxy[16][1])) < 26.0
+        )
+
+        def residuals(q):
+            sk = fk_skeleton(q)
+            proj = project_batch(cam, sk)
+            res = []
+            for jn, ou, ov, wt in obs:
+                pu, pv = proj[jn]
+                res.append((pu - ou) * wt * px_scale)
+                res.append((pv - ov) * wt * px_scale)
+
+            min_z = min(float(v[2]) for v in sk.values())
+            if min_z < 0.04:
+                res.append((0.04 - min_z) * 180.0)
+            elif min_z > 0.10:
+                res.append((min_z - 0.10) * 16.0)
+            else:
+                res.append(0.0)
+
+            neck_z = float(sk["neck"][2])
+            head_z = float(sk["head"][2])
+            pel_z_cur = float(sk["pelvis"][2])
+            max_fz = max(float(sk["l_foot"][2]), float(sk["r_foot"][2]))
+            res.append(max(0.0, pel_z_cur - 0.03 - neck_z) * 75.0)
+            res.append(max(0.0, max_fz - head_z - 0.04) * 85.0)
+            res.append((q[1] - ay) * 26.0)
+
+            feet_y = 0.5 * (float(sk["l_foot"][1]) + float(sk["r_foot"][1]))
+            lf_z, rf_z = float(sk["l_foot"][2]), float(sk["r_foot"][2])
+            feet_z_min, feet_z_max = min(lf_z, rf_z), max(lf_z, rf_z)
+            com_y = (
+                0.42 * float(sk["pelvis"][1]) + 0.32 * float(sk["neck"][1]) + 0.08 * float(sk["head"][1])
+                + 0.09 * (float(sk["l_knee"][1]) + float(sk["r_knee"][1]))
+            )
+            if abs(q[5]) < 0.65 and feet_z_min < 0.16 and feet_z_max < 0.45:
+                if com_y < feet_y - 0.06:
+                    res.append((feet_y - 0.06 - com_y) * 65.0)
+                elif com_y > feet_y + 0.18:
+                    res.append((com_y - (feet_y + 0.18)) * 50.0)
+                else:
+                    res.append(0.0)
+                res.append((-q[4]) * 35.0 if q[4] < 0.0 else 0.0)
+                if both_ankles_level:
+                    res.append(max(0.0, lf_z - 0.06) * 45.0)
+                    res.append(max(0.0, rf_z - 0.06) * 45.0)
+                else:
+                    res.append(0.0); res.append(0.0)
+            else:
+                res.append(0.0); res.append(0.0); res.append(0.0); res.append(0.0)
+
+            R_t_cur = rot_z(q[3]) @ rot_y(q[5]) @ rot_x(-q[4])
+            t_fwd_cur = R_t_cur[:, 1]
+            lh_fwd = float(np.dot(sk["l_hand"] - sk["l_shld"], t_fwd_cur))
+            rh_fwd = float(np.dot(sk["r_hand"] - sk["r_shld"], t_fwd_cur))
+            res.append(max(0.0, 0.10 - lh_fwd) * 22.0)
+            res.append(max(0.0, 0.10 - rh_fwd) * 22.0)
+
+            res.append((q[3] - 0.0) * 3.5)
+            res.append((q[4] - 0.32) * 3.2)
+            res.append((q[6] - 0.45 * max(0.0, q[4])) * 4.5)
+            res.append(q[7] * 4.0)
+            res.append(q[10] * 3.5)
+            res.append(q[14] * 3.5)
+            res.append(q[18] * 4.5)
+            res.append(q[22] * 4.5)
+            res.append((q[11] - 0.45) * 1.5)
+            res.append((q[15] - 0.45) * 1.5)
+            res.append((q[19] - 0.40) * 1.5)
+            res.append((q[23] - 0.40) * 1.5)
+
+            if prev_q is not None:
+                res.append((q[0] - prev_q[0]) * 18.0)
+                res.append((q[1] - prev_q[1]) * 30.0)
+                res.append((q[2] - prev_q[2]) * 18.0)
+                for idx_a, w_a in [(3, 9.0), (4, 10.0), (5, 7.0),
+                                   (8, 5.0), (9, 5.0), (11, 5.0),
+                                   (12, 5.0), (13, 5.0), (15, 5.0),
+                                   (16, 6.0), (17, 6.0), (19, 6.0),
+                                   (20, 6.0), (21, 6.0), (23, 6.0)]:
+                    res.append((q[idx_a] - prev_q[idx_a]) * w_a)
+            return np.array(res, dtype=np.float64)
+
+        sol = least_squares(residuals, q0, bounds=(lb, ub), method="trf", loss="soft_l1", f_scale=18.0, max_nfev=45)
+        q_opt = sol.x
+        prev_q = q_opt
+        if i >= start_i:
+            sk_opt = fk_skeleton(q_opt)
+            proj_opt = project_batch(cam, sk_opt)
+            e_list = [math.hypot(proj_opt[jn][0] - ou, proj_opt[jn][1] - ov) for jn, ou, ov, _ in obs]
+            out.append((i, q_opt, sum(e_list) / len(e_list)))
+    return out
+
+
+def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=False, workers=1, out_json=None):
     t0 = time.time()
     data = json.load(open(mocap_json))
     frs = data["frames"]
     N = len(frs)
     init_gk_xy = despike_gk_xy([(f["g"][0], f["g"][1]) for f in frs])
-    if retrack_box:
+    if retrack_box or _needs_box_retrack(init_gk_xy):
         init_gk_xy = retrack_gk_box_anchored(clip_mp4, cam, init_gk_xy, pose_model, device)
 
     # 1. Extract crisp 4K 2D GK keypoints on every frame
+    t_pose = time.time()
     kps_xy, kps_cf, boxes_4k = extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
     det_cnt = sum(1 for k in kps_xy if k is not None)
+    pose_sec = time.time() - t_pose
 
     # 2. Compute robust ground-anchored reference Y(t) from upright standing/running frames ONLY!
-    #    During horizontal dives or high kicking follow-throughs, use the lower (planted) foot
-    #    so lifted ankles never project Y 5-6m too deep outside the 6-yard box!
     upright_Y = {}
     for i in range(N):
         if kps_xy[i] is None:
             continue
         kxy, kcf = kps_xy[i], kps_cf[i]
-        # Check if GK is upright (shoulders clearly above hips in image!)
         if min(kcf[5], kcf[6], kcf[11], kcf[12]) >= 0.35:
             sy = 0.5 * (kxy[5][1] + kxy[6][1])
             hy = 0.5 * (kxy[11][1] + kxy[12][1])
@@ -496,7 +690,6 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=Fal
             hx = 0.5 * (kxy[11][0] + kxy[12][0])
             dy_sh = hy - sy
             dx_sh = abs(sx - hx)
-            # Upright if vertical shoulder-hip separation > horizontal tilt
             if dy_sh > max(12.0, dx_sh * 1.15):
                 if kcf[15] >= 0.40 and kcf[16] >= 0.40:
                     if abs(kxy[15][1] - kxy[16][1]) > 28.0:
@@ -510,7 +703,6 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=Fal
                     if -1.5 <= py <= 30.0 and abs(py - init_gk_xy[i][1]) <= 2.2:
                         upright_Y[i] = py
 
-    # Smoothly interpolate anchor_Y across dives!
     anchor_Y = [init_gk_xy[i][1] for i in range(N)]
     if upright_Y:
         u_fs = sorted(upright_Y.keys())
@@ -526,214 +718,40 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=Fal
                     anchor_Y[i] = upright_Y[a] + (upright_Y[b] - upright_Y[a]) * w
         anchor_Y = smooth_1d(anchor_Y, rad=6)
 
-    # 3. 24-DoF Anatomically Constrained 2D-to-3D Fisheye IK Optimization on EVERY frame!
-    # Bounds for 24 parameters (hard anatomical joint limits!)
-    #   q[0..2]: root X, Y, Z
-    #   q[3..5]: torso yaw [-pi..pi], TRUE forward pitch [-0.25..+1.45] (max -14 deg slight back arch, up to +83 deg fwd crouch!), roll [-2.25..2.25]
-    #   q[6..7]: neck pitch [-0.55..0.60], roll [-0.55..0.55]
-    #   q[8..10]: l_shld (pitch [-2.9..2.9], roll [-2.8..2.0], twist [-1.6..1.6]), q[11]: l_elbow [0.05..2.50]
-    #   q[12..14]: r_shld (pitch [-2.9..2.9], roll [-2.0..2.8], twist [-1.6..1.6]), q[15]: r_elbow [0.05..2.50]
-    #   q[16..18]: l_hip (flex [-0.65..2.25], abd [-1.55..0.65], twist [-0.9..0.9]), q[19]: l_knee [0.03..2.35]
-    #   q[20..22]: r_hip (flex [-0.65..2.25], abd [-0.65..1.55], twist [-0.9..0.9]), q[23]: r_knee [0.03..2.35]
-    lb = np.array([
-        -32.0, -1.8, 0.12,
-        -math.pi, -0.25, -1.62,
-        -0.55, -0.55,
-        -3.0, -2.9, -1.6, 0.05,
-        -3.0, -2.0, -1.6, 0.05,
-        -0.75, -1.55, -0.9, 0.03,
-        -0.75, -0.65, -0.9, 0.03,
-    ], dtype=np.float64)
-    ub = np.array([
-        32.0, 32.0, 2.20,
-        math.pi, 1.45, 1.62,
-        0.60, 0.55,
-        3.0, 2.0, 1.6, 2.50,
-        3.0, 2.9, 1.6, 2.50,
-        2.25, 0.65, 0.9, 2.35,
-        2.25, 1.55, 0.9, 2.35,
-    ], dtype=np.float64)
-
-    # Neutral athletic GK set-stance prior (TRUE forward lean +22 deg, chin level looking at pitch, gloves forward!)
-    q_neutral = np.array([
-        0.0, 3.0, 0.82,
-        0.0, 0.38, 0.0,   # TRUE +22 deg forward lean toward pitch!
-        0.18, 0.0,        # chin lifted slightly to keep gaze horizontal
-        0.55, -0.35, 0.0, 0.65,  # arms forward & ready
-        0.55,  0.35, 0.0, 0.65,
-        0.42, -0.20, 0.0, 0.50,  # athletic knee bend
-        0.42,  0.20, 0.0, 0.50,
-    ], dtype=np.float64)
-
+    # 3. 24-DoF Anatomically Constrained 2D-to-3D Fisheye IK Optimization (sequential or CPU-parallel chunks!)
+    t_ik = time.time()
+    calib_dict = {
+        "W_4K": cam.W, "H_4K": cam.H,
+        "CAM_X": cam.cx, "CAM_Y": cam.cy, "CAM_Z": cam.cz,
+        "CAM_YAW": cam.yaw, "CAM_PITCH": cam.pitch, "CAM_ROLL": cam.roll,
+        "FOCAL_4K": cam.f, "K1_FE": cam.k1, "K2_FE": cam.k2,
+    }
+    n_workers = max(1, int(workers or 1))
     q_seq = [None] * N
-    prev_q = None
     reproj_errs = []
 
-    for i in range(N):
-        kxy = kps_xy[i]
-        kcf = kps_cf[i]
-        if kxy is None:
-            continue  # Leave None so post-IK joint-angle interpolation smoothly bridges dive rolls!
-
-        # Build observed 2D targets (u_px, v_px, weight)
-        obs = []
-        for jn, ci, bw in COCO_MAP:
-            cf = float(kcf[ci])
-            if cf >= 0.25:
-                obs.append((jn, float(kxy[ci][0]), float(kxy[ci][1]), bw * min(1.0, cf / 0.65)))
-        # Head from nose/ears (COCO 0,1,2,3,4)
-        h_pts = [(float(kxy[ci][0]), float(kxy[ci][1]), float(kcf[ci])) for ci in (0, 1, 2, 3, 4) if kcf[ci] >= 0.25]
-        if h_pts:
-            wsum = sum(p[2] for p in h_pts)
-            hu = sum(p[0] * p[2] for p in h_pts) / wsum
-            hv = sum(p[1] * p[2] for p in h_pts) / wsum
-            obs.append(("head", hu, hv, 1.35))
-
-        if len(obs) < 5:
-            continue  # Leave None for smooth joint-angle interpolation
-
-        # Estimate initial (X, Y, Z) & torso roll directly from 2D pixels for rock-solid initialization
-        ay = anchor_Y[i]
-        if kcf[11] >= 0.25 and kcf[12] >= 0.25:
-            pu = 0.5 * (kxy[11][0] + kxy[12][0]) / cam.W
-            pv = 0.5 * (kxy[11][1] + kxy[12][1]) / cam.H
-            ix, iz = cam.img_to_3d_at_Y(pu, pv, ay)
-        else:
-            ix, iz = init_gk_xy[i][0], 0.80
-
-        if prev_q is None:
-            q0 = q_neutral.copy()
-            q0[0] = np.clip(ix, lb[0] + 0.1, ub[0] - 0.1)
-            q0[1] = np.clip(ay, lb[1] + 0.1, ub[1] - 0.1)
-            q0[2] = np.clip(iz, 0.20, 1.40)
-            # Quick initial roll from 2D shoulder-hip angle
-            if min(kcf[5], kcf[6], kcf[11], kcf[12]) >= 0.25:
-                sx2, sy2 = 0.5*(kxy[5][0]+kxy[6][0]), 0.5*(kxy[5][1]+kxy[6][1])
-                hx2, hy2 = 0.5*(kxy[11][0]+kxy[12][0]), 0.5*(kxy[11][1]+kxy[12][1])
-                q0[5] = np.clip(math.atan2(sx2 - hx2, hy2 - sy2), lb[5]+0.05, ub[5]-0.05)
-        else:
-            q0 = prev_q.copy()
-            # Gently nudge root X/Y toward current observation so fast dives never lag!
-            q0[0] = np.clip(0.5 * prev_q[0] + 0.5 * ix, lb[0] + 0.05, ub[0] - 0.05)
-            q0[1] = np.clip(0.6 * prev_q[1] + 0.4 * ay, lb[1] + 0.05, ub[1] - 0.05)
-            q0[2] = np.clip(0.5 * prev_q[2] + 0.5 * iz, lb[2] + 0.02, ub[2] - 0.05)
-
-        # Normalize pixel residual scale by apparent GK size (~200px at Y=3m -> scale by dist/7.0 so weights work near & far!)
-        dist_cam = max(3.0, math.hypot(ix - cam.cx, ay - cam.cy))
-        px_scale = dist_cam / 7.5  # ~1.0 at Y=3.3m, ~2.5 at Y=15m
-
-        def residuals(q):
-            sk = fk_skeleton(q)
-            proj = project_batch(cam, sk)
-            res = []
-            # 1. Exact 2D calibrated fisheye reprojection residuals (PRIMARY OBJECTIVE!)
-            for jn, ou, ov, wt in obs:
-                pu, pv = proj[jn]
-                res.append((pu - ou) * wt * px_scale)
-                res.append((pv - ov) * wt * px_scale)
-
-            # 2. Ground contact constraint: lowest joint cannot sink below turf (Z < 0.04m)
-            #    AND cannot float wildly above ground unless ankles/pelvis in 2D genuinely rise!
-            min_z = min(float(v[2]) for v in sk.values())
-            if min_z < 0.04:
-                res.append((0.04 - min_z) * 180.0)  # hard turf floor
-            elif min_z > 0.10:
-                # Mild gravity pull toward turf (easily overridden by 2D pixels during real jumps like #07!)
-                res.append((min_z - 0.10) * 16.0)
-            else:
-                res.append(0.0)
-
-            # 2b. Anti-inversion gravity prior: head/neck shouldn't dip below pelvis OR below raised feet!
-            neck_z = float(sk["neck"][2])
-            head_z = float(sk["head"][2])
-            pel_z_cur = float(sk["pelvis"][2])
-            max_fz = max(float(sk["l_foot"][2]), float(sk["r_foot"][2]))
-            res.append(max(0.0, pel_z_cur - 0.03 - neck_z) * 75.0)
-            res.append(max(0.0, max_fz - head_z - 0.04) * 85.0)
-
-            # 3. Anchor Y depth softly to dive-interpolated ground Y (prevents depth-scale ambiguity drift!)
-            res.append((q[1] - ay) * 26.0)
-
-            # 4. Human Gravity Balance & Goalkeeping Biomechanics Physics (breaks monocular depth-flip ambiguity!):
-            #    (a) Standing support-base balance: a standing human keeps CoM balanced OVER their feet
-            #        (cannot tip backward behind heels OR fall flat forward past toes!) + both feet on turf!
-            feet_y = 0.5 * (float(sk["l_foot"][1]) + float(sk["r_foot"][1]))
-            lf_z, rf_z = float(sk["l_foot"][2]), float(sk["r_foot"][2])
-            feet_z_min, feet_z_max = min(lf_z, rf_z), max(lf_z, rf_z)
-            com_y = (
-                0.42 * float(sk["pelvis"][1]) + 0.32 * float(sk["neck"][1]) + 0.08 * float(sk["head"][1])
-                + 0.09 * (float(sk["l_knee"][1]) + float(sk["r_knee"][1]))
-            )
-            # Check if 2D ankles are both near the ground (standing/set stance, not kicking/diving!)
-            both_ankles_level = (
-                kcf[15] >= 0.35 and kcf[16] >= 0.35
-                and abs(float(kxy[15][1]) - float(kxy[16][1])) < 26.0
-            )
-            if abs(q[5]) < 0.65 and feet_z_min < 0.16 and feet_z_max < 0.45:
-                # Two-sided gravity balance: CoM_y in [feet_y - 0.06, feet_y + 0.18]
-                if com_y < feet_y - 0.06:
-                    res.append((feet_y - 0.06 - com_y) * 65.0)
-                elif com_y > feet_y + 0.18:
-                    res.append((com_y - (feet_y + 0.18)) * 50.0)
-                else:
-                    res.append(0.0)
-                # Prefer athletic forward lean over backward lean while standing on two feet
-                res.append((-q[4]) * 35.0 if q[4] < 0.0 else 0.0)
-                # If both 2D ankles are level on turf, pull BOTH feet smoothly down to ground (no phantom trailing leg!)
-                if both_ankles_level:
-                    res.append(max(0.0, lf_z - 0.06) * 45.0)
-                    res.append(max(0.0, rf_z - 0.06) * 45.0)
-                else:
-                    res.append(0.0); res.append(0.0)
-            else:
-                res.append(0.0); res.append(0.0); res.append(0.0); res.append(0.0)
-
-            #    (b) Hands-in-front-of-torso prior: GKs keep gloves ready in front of chest/forehead (+t_fwd), never behind back!
-            R_t_cur = rot_z(q[3]) @ rot_y(q[5]) @ rot_x(-q[4])
-            t_fwd_cur = R_t_cur[:, 1]
-            lh_fwd = float(np.dot(sk["l_hand"] - sk["l_shld"], t_fwd_cur))
-            rh_fwd = float(np.dot(sk["r_hand"] - sk["r_shld"], t_fwd_cur))
-            res.append(max(0.0, 0.10 - lh_fwd) * 22.0)
-            res.append(max(0.0, 0.10 - rh_fwd) * 22.0)
-
-            # 5. Mild anatomical neutral prior (keeps ambiguous twists/depth realistic & forward-facing)
-            res.append((q[3] - 0.0) * 3.5)            # prefer facing pitch (+Y) when ambiguous
-            res.append((q[4] - 0.32) * 3.2)           # natural athletic forward lean (+18 deg)
-            res.append((q[6] - 0.45 * max(0.0, q[4])) * 4.5)  # natural gaze stabilization
-            res.append(q[7] * 4.0)
-            res.append(q[10] * 3.5)                   # neutral arm twist
-            res.append(q[14] * 3.5)
-            res.append(q[18] * 4.5)                   # neutral leg twist
-            res.append(q[22] * 4.5)
-            res.append((q[11] - 0.45) * 1.5)          # natural slight elbow bend
-            res.append((q[15] - 0.45) * 1.5)
-            res.append((q[19] - 0.40) * 1.5)          # natural slight knee bend
-            res.append((q[23] - 0.40) * 1.5)
-
-            # 5. Smooth temporal continuity (strong enough to kill jitter, light enough to follow fast dives with ZERO lag!)
-            if prev_q is not None:
-                res.append((q[0] - prev_q[0]) * 18.0)
-                res.append((q[1] - prev_q[1]) * 30.0)
-                res.append((q[2] - prev_q[2]) * 18.0)
-                # Angles
-                for idx_a, w_a in [(3, 9.0), (4, 10.0), (5, 7.0),
-                                   (8, 5.0), (9, 5.0), (11, 5.0),
-                                   (12, 5.0), (13, 5.0), (15, 5.0),
-                                   (16, 6.0), (17, 6.0), (19, 6.0),
-                                   (20, 6.0), (21, 6.0), (23, 6.0)]:
-                    res.append((q[idx_a] - prev_q[idx_a]) * w_a)
-            return np.array(res, dtype=np.float64)
-
-        sol = least_squares(residuals, q0, bounds=(lb, ub), method="trf", loss="soft_l1", f_scale=18.0, max_nfev=45)
-        q_opt = sol.x
-        q_seq[i] = q_opt
-        prev_q = q_opt
-
-        # Measure true unweighted 2D pixel error
-        sk_opt = fk_skeleton(q_opt)
-        proj_opt = project_batch(cam, sk_opt)
-        e_list = [math.hypot(proj_opt[jn][0] - ou, proj_opt[jn][1] - ov) for jn, ou, ov, _ in obs]
-        reproj_errs.append(sum(e_list) / len(e_list))
+    if n_workers <= 1 or N < 60:
+        chunk_res = _solve_ik_chunk((calib_dict, 0, N, 0, kps_xy, kps_cf, anchor_Y, init_gk_xy))
+        for i, q_opt, err in chunk_res:
+            q_seq[i] = q_opt
+            reproj_errs.append(err)
+    else:
+        n_chunks = min(n_workers, max(2, N // 45))
+        step_c = (N + n_chunks - 1) // n_chunks
+        tasks = []
+        for s in range(0, N, step_c):
+            e = min(N, s + step_c)
+            w_s = max(0, s - 6)
+            tasks.append((
+                calib_dict, s, e, w_s,
+                kps_xy[w_s:e], kps_cf[w_s:e], anchor_Y[w_s:e], init_gk_xy[w_s:e],
+            ))
+        with ProcessPoolExecutor(max_workers=n_chunks) as ex:
+            for chunk_res in ex.map(_solve_ik_chunk, tasks):
+                for i, q_opt, err in chunk_res:
+                    q_seq[i] = q_opt
+                    reproj_errs.append(err)
+    ik_sec = time.time() - t_ik
 
     # Fill any leading/missing frames by interpolating `q` in joint-angle space (ZERO bone shrinkage!)
     valid = [i for i in range(N) if q_seq[i] is not None]
@@ -785,9 +803,15 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=Fal
     mean_err = round(sum(reproj_errs) / max(1, len(reproj_errs)), 1)
     max_err = round(max(reproj_errs, default=0.0), 1)
     data["ik_reproj_err_4k_px"] = mean_err
-    with open(mocap_json, "w") as f:
+    target_json = out_json or mocap_json
+    os.makedirs(os.path.dirname(os.path.abspath(target_json)), exist_ok=True)
+    with open(target_json, "w") as f:
         json.dump(data, f, separators=(",", ":"))
-    print(f"IK DONE {os.path.basename(clip_mp4):28s} in {time.time()-t0:4.1f}s | GK={det_cnt}/{N} | 2D Reproj Err = {mean_err:4.1f} px (max {max_err:5.1f} px)")
+    print(
+        f"IK DONE {os.path.basename(clip_mp4):28s} in {time.time()-t0:4.1f}s "
+        f"(pose {pose_sec:4.1f}s + IK {ik_sec:4.1f}s x{n_workers}w) | GK={det_cnt}/{N} | "
+        f"2D Reproj Err = {mean_err:4.1f} px (max {max_err:5.1f} px)"
+    )
     return kps_xy, kps_cf, mean_err
 
 
@@ -864,7 +888,11 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--overlay-out", default="")
     ap.add_argument("--retrack-box", action="store_true",
-                    help="Re-acquire GK trajectory using calibrated box lines & perspective height before 3D IK")
+                    help="Force box-line-anchored GK re-tracking before 3D IK (also auto-triggers on drift)")
+    ap.add_argument("--workers", type=int, default=min(6, max(1, (os.cpu_count() or 2) // 2)),
+                    help="Parallel CPU workers for 24-DoF IK chunk solving (default: auto up to 6)")
+    ap.add_argument("--out-dir", default="",
+                    help="Optional separate output directory for solved mocap JSONs (leaves --mocap-dir untouched)")
     args = ap.parse_args()
 
     cam = FisheyeCam(json.load(open(args.calib)))
@@ -882,7 +910,11 @@ def main():
         mocap_json = os.path.join(args.mocap_dir, f"mocap_{h['id']:02d}.json")
         if not os.path.exists(clip_mp4) or not os.path.exists(mocap_json):
             continue
-        kxy, kcf, merr = solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=args.retrack_box)
+        out_json = os.path.join(args.out_dir, f"mocap_{h['id']:02d}.json") if args.out_dir else None
+        kxy, kcf, merr = solve_clip_ik(
+            clip_mp4, mocap_json, cam, pose_model, device,
+            retrack_box=args.retrack_box, workers=args.workers, out_json=out_json,
+        )
         if args.overlay_out and h["id"] in (1, 5, 7, 11):
             win = {1: (80, 210), 5: (70, 200), 7: (45, 175), 11: (100, 250)}[h["id"]]
             overlay_clips.append((h["id"], clip_mp4, mocap_json, kxy, kcf, win[0], win[1]))

@@ -1022,28 +1022,32 @@ class FullPitchTracker:
                 y0 = max(0, int(min(p[1] for p in grid_pts)) - 140)
             else:
                 y0 = 420
-            # Always cover down to the bottom edge (2160) so close near-wingers are never blindfolded!
-            y1 = 2160
+            fh, fw = fr.shape[:2]
+            # Always cover down to the bottom edge (fh) so close near-wingers are never blindfolded!
+            y1 = fh
+            y0 = max(0, min(y0, max(0, fh - 400)))
 
-            ch = max(400, y1 - y0)
-            # Split into 4 tight zoomed FAR-BAND tiles (upper 660px strip -> 1.5x magnified @ imgsz=1280!)
-            # + 2 NEAR-BAND tiles with 400px vertical overlap so no tall foreground player touches both seams!
-            far_h = min(ch, 660)
-            near_y0 = y0 + max(0, far_h - 400)
+            ch = max(min(400, fh), y1 - y0)
+            # Split into 4 tight zoomed FAR-BAND tiles + 2 NEAR-BAND tiles scaled safely to frame dimensions
+            far_h = min(ch, max(200, int(round(660 * (fh / 2160.0)))))
+            ov_v = int(round(400 * (fh / 2160.0)))
+            near_y0 = y0 + max(0, far_h - ov_v)
             near_h = max(0, y1 - near_y0)
-            has_near = (near_h >= 200)
+            has_near = (near_h >= int(round(200 * (fh / 2160.0))))
+            fw_t = max(256, int(round(1080 * (fw / 3840.0))))
+            fw_step = max(1, (fw - fw_t) // 3)
             far_tiles = [
-                (0,    y0, 1080, far_h, 1.5, False, True,  False, has_near),
-                (920,  y0, 1080, far_h, 1.5, True,  True,  False, has_near),
-                (1840, y0, 1080, far_h, 1.5, True,  True,  False, has_near),
-                (2760, y0, 1080, far_h, 1.5, True,  False, False, has_near),
+                (0,             y0, fw_t,          far_h, 1.5, False, True,  False, has_near),
+                (fw_step,       y0, fw_t,          far_h, 1.5, True,  True,  False, has_near),
+                (fw_step * 2,   y0, fw_t,          far_h, 1.5, True,  True,  False, has_near),
+                (fw - fw_t,     y0, fw_t,          far_h, 1.5, True,  False, False, has_near),
             ]
             near_tiles = []
             if has_near:
-                # 520px center overlap so no close foreground player can ever touch both internal seams!
+                nw_t = max(512, int(round(2180 * (fw / 3840.0))))
                 near_tiles = [
-                    (0,    near_y0, 2180, near_h, 1.0, False, True,  True, False),
-                    (1660, near_y0, 2180, near_h, 1.0, True,  False, True, False),
+                    (0,         near_y0, nw_t, near_h, 1.0, False, True,  True, False),
+                    (fw - nw_t, near_y0, nw_t, near_h, 1.0, True,  False, True, False),
                 ]
             all_tiles = far_tiles + near_tiles
             crops = []

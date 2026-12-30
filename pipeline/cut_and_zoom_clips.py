@@ -186,17 +186,134 @@ def render_stabilized_autozoom(
             raise subprocess.CalledProcessError(ret, cmd)
 
 
+def render_tracked_gk_framing(
+    in_mp4: Path,
+    out_mp4: Path,
+    mocap_json: Path,
+    calib_json: Path,
+    out_w: int = 2560,
+    out_h: int = 1440,
+    max_zoom: float = 1.32,
+) -> None:
+    """
+    Post-tracking intelligent 1440p web framing driven by real 3D tracked GK + ball +
+    dangerous box attackers! Always keeps the keeper framed cleanly AND automatically
+    widens out (down to 1.0x) whenever a far-side attacker or ball creates a wide threat.
+    """
+    from gk_mocap_tier2_v3 import FisheyeCam
+
+    cam = FisheyeCam(json.loads(calib_json.read_text(encoding="utf-8")))
+    mc = json.loads(mocap_json.read_text(encoding="utf-8"))
+    frs = mc.get("frames") or []
+
+    cap = cv2.VideoCapture(str(in_mp4))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    src_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    src_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT)) or len(frs)
+    if src_w <= 0 or src_h <= 0 or not frs:
+        cap.release()
+        return render_stabilized_autozoom(in_mp4, out_mp4, out_w, out_h, zoom_factor=min(1.25, max_zoom))
+
+    # Build per-frame framing box covering GK + live ball + dangerous attackers (Y <= 18m)
+    cx_raw, cy_raw, z_raw = np.full(n, 0.5), np.full(n, 0.52), np.full(n, max_zoom)
+    for i in range(n):
+        fr = frs[min(i, len(frs) - 1)]
+        gx, gy = fr["g"]
+        pts_u, pts_v = [], []
+        for z_h in (0.0, 1.75):
+            uv = cam.project_3d_uv(gx, gy, z_h)
+            if uv:
+                pts_u.append(uv[0])
+                pts_v.append(uv[1])
+        # Include live ball if near/inside box
+        if fr.get("b") and fr["b"][1] <= 22.0:
+            uvb = cam.project_3d_uv(fr["b"][0], fr["b"][1], fr["b"][2])
+            if uvb and 0.0 <= uvb[0] <= 1.0 and 0.0 <= uvb[1] <= 1.0:
+                pts_u.append(uvb[0])
+                pts_v.append(uvb[1])
+        # Include threatening attackers inside/near box (team == 1, Y <= 18m) so far-side threats stay visible!
+        for p in fr.get("p", []):
+            if p[1] == 1 and -1.0 <= p[3] <= 18.0 and abs(p[2]) <= 18.0:
+                uvp = cam.project_3d_uv(p[2], p[3], 0.9)
+                if uvp and 0.02 <= uvp[0] <= 0.98 and 0.10 <= uvp[1] <= 0.92:
+                    pts_u.append(uvp[0])
+                    pts_v.append(uvp[1])
+        if pts_u:
+            u_min, u_max = min(pts_u), max(pts_u)
+            v_min, v_max = min(pts_v), max(pts_v)
+            # Add generous breathing margin around action span
+            span_u = min(1.0, (u_max - u_min) + 0.34)
+            span_v = min(1.0, (v_max - v_min) + 0.34)
+            need_frac = max(span_u, span_v, 1.0 / max(1.0, max_zoom))
+            z_raw[i] = max(1.0, min(max_zoom, 1.0 / need_frac))
+            cx_raw[i] = 0.5 * (u_min + u_max)
+            # Gently bias vertical framing toward the turf/goal band (~0.56) to trim wasted empty sky above crossbar
+            cy_raw[i] = max(0.52, min(0.64, 0.5 * (v_min + v_max) + 0.04))
+
+    # Smooth zero-lag tripod filter (~1.2s window)
+    rad = max(6, int(round(fps * 1.2)))
+    sm_x = np.array([float(np.mean(cx_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
+    sm_y = np.array([float(np.mean(cy_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
+    sm_z = np.array([float(np.mean(z_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
+
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_w}x{out_h}", "-r", f"{fps:.4f}", "-i", "-",
+        "-i", str(in_mp4),
+        "-map", "0:v:0", "-map", "1:a:0?",
+        *build_h264_args("15M"),
+        "-c:a", "aac", "-b:a", "160k",
+        "-shortest", "-movflags", "+faststart",
+        str(out_mp4),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    idx = 0
+    try:
+        while True:
+            ok, fr = cap.read()
+            if not ok or idx >= n:
+                break
+            zf = max(1.0, float(sm_z[idx]))
+            cw = int(round(src_w / zf))
+            ch = int(round(src_h / zf))
+            cw -= cw % 2
+            ch -= ch % 2
+            x0 = int(round(sm_x[idx] * src_w - cw * 0.5))
+            y0 = int(round(sm_y[idx] * src_h - ch * 0.5))
+            x0 = max(0, min(src_w - cw, x0))
+            y0 = max(0, min(src_h - ch, y0))
+            resized = cv2.resize(fr[y0:y0 + ch, x0:x0 + cw], (out_w, out_h), interpolation=cv2.INTER_AREA)
+            proc.stdin.write(resized.tobytes())
+            idx += 1
+    finally:
+        cap.release()
+        if proc.stdin:
+            proc.stdin.close()
+        ret = proc.wait()
+        if ret != 0:
+            raise subprocess.CalledProcessError(ret, cmd)
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Cut high-res highlight clips & optional stabilized auto-zoom web clips.")
+    ap = argparse.ArgumentParser(description="Cut high-res highlight clips & optional stabilized/tracked auto-zoom web clips.")
     ap.add_argument("--stats", required=True, help="Path to stats.json listing highlights with start, end, filename")
-    src_grp = ap.add_mutually_exclusive_group(required=True)
+    src_grp = ap.add_mutually_exclusive_group(required=False)
     src_grp.add_argument("--source", help="Local full-match or GK source MP4 path")
     src_grp.add_argument("--youtube-url", help="YouTube video URL (downloads only highlight segments)")
-    ap.add_argument("--raw-out-dir", required=True, help="Output folder for highest-resolution original clips")
-    ap.add_argument("--web-out-dir", help="Optional output folder for stabilized auto-zoom 1440p web clips")
-    ap.add_argument("--zoom", type=float, default=1.28, help="Auto-zoom factor for web clips (default: 1.28)")
+    ap.add_argument("--raw-out-dir", required=True, help="Folder of highest-resolution original clips (output when cutting, input when --web-only)")
+    ap.add_argument("--web-out-dir", help="Optional output folder for stabilized/tracked 1440p web clips")
+    ap.add_argument("--web-only", action="store_true", help="Skip cutting raw clips; render web clips from existing --raw-out-dir (post-tracking stage)")
+    ap.add_argument("--reencode-raw", action="store_true", help="Force H.264 re-encode on local raw cuts instead of fast lossless -c copy")
+    ap.add_argument("--mocap-dir", help="Optional GK mocap JSON dir to drive post-tracking GK+far-threat framing")
+    ap.add_argument("--calib", help="Optional 3D GK fisheye calibration JSON (used with --mocap-dir)")
+    ap.add_argument("--zoom", type=float, default=1.28, help="Max auto-zoom factor for web clips (default: 1.28)")
     ap.add_argument("--only", default="", help="Comma-separated highlight IDs to process (default: all)")
     args = ap.parse_args()
+
+    if not args.web_only and not args.source and not args.youtube_url:
+        ap.error("Provide --source or --youtube-url (or pass --web-only to render web clips from existing --raw-out-dir)")
 
     stats = json.loads(Path(args.stats).read_text(encoding="utf-8"))
     items = stats.get("highlights") or stats.get("clips") or []
@@ -204,9 +321,11 @@ def main():
 
     raw_dir = Path(args.raw_out_dir).expanduser().resolve()
     web_dir = Path(args.web_out_dir).expanduser().resolve() if args.web_out_dir else None
+    mocap_dir = Path(args.mocap_dir).expanduser().resolve() if args.mocap_dir else None
+    calib_p = Path(args.calib).expanduser().resolve() if args.calib else None
 
     vid_url, aud_url = ("", "")
-    if args.youtube_url:
+    if args.youtube_url and not args.web_only:
         vid_url, aud_url = resolve_youtube_streams(args.youtube_url)
 
     for h in items:
@@ -215,16 +334,26 @@ def main():
             continue
         fn = h["filename"]
         raw_p = raw_dir / fn
-        if args.source:
-            cut_raw_clip_local(Path(args.source).expanduser().resolve(), h["start"], h["end"], raw_p)
-        else:
-            cut_raw_clip_youtube(vid_url, aud_url, h["start"], h["end"], raw_p)
-        print(f"CUT  #{cid:02d} -> {raw_p.name} ({raw_p.stat().st_size / 1e6:.1f} MB)")
+        if not args.web_only:
+            if args.source:
+                cut_raw_clip_local(
+                    Path(args.source).expanduser().resolve(),
+                    h["start"], h["end"], raw_p,
+                    copy_stream=(not args.reencode_raw),
+                )
+            else:
+                cut_raw_clip_youtube(vid_url, aud_url, h["start"], h["end"], raw_p)
+            print(f"CUT  #{cid:02d} -> {raw_p.name} ({raw_p.stat().st_size / 1e6:.1f} MB)")
 
         if web_dir is not None:
             web_p = web_dir / fn
-            render_stabilized_autozoom(raw_p, web_p, zoom_factor=args.zoom)
-            print(f"ZOOM #{cid:02d} -> {web_p.name} ({web_p.stat().st_size / 1e6:.1f} MB)")
+            mc_p = (mocap_dir / f"mocap_{cid:02d}.json") if mocap_dir else None
+            if mc_p and mc_p.exists() and calib_p and calib_p.exists():
+                render_tracked_gk_framing(raw_p, web_p, mc_p, calib_p, max_zoom=args.zoom)
+                print(f"TRACKED-ZOOM #{cid:02d} -> {web_p.name} ({web_p.stat().st_size / 1e6:.1f} MB)")
+            else:
+                render_stabilized_autozoom(raw_p, web_p, zoom_factor=args.zoom)
+                print(f"ZOOM #{cid:02d} -> {web_p.name} ({web_p.stat().st_size / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

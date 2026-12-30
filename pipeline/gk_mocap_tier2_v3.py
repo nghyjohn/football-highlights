@@ -482,17 +482,19 @@ def clean_ball_bounce_rays(cam, raw_b):
     return cleaned
 
 
-def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_out=None, clip_label=""):
+def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_out=None, clip_label="", skip_mp=False):
     t0 = time.time()
-    mp_opts = mp_vision.PoseLandmarkerOptions(
-        base_options=mp_python.BaseOptions(model_asset_path=MP_TASK_PATH),
-        running_mode=mp_vision.RunningMode.IMAGE,
-        num_poses=1,
-        min_pose_detection_confidence=0.30,
-        min_pose_presence_confidence=0.30,
-        min_tracking_confidence=0.30,
-    )
-    landmarker = mp_vision.PoseLandmarker.create_from_options(mp_opts)
+    landmarker = None
+    if not skip_mp:
+        mp_opts = mp_vision.PoseLandmarkerOptions(
+            base_options=mp_python.BaseOptions(model_asset_path=MP_TASK_PATH),
+            running_mode=mp_vision.RunningMode.IMAGE,
+            num_poses=1,
+            min_pose_detection_confidence=0.30,
+            min_pose_presence_confidence=0.30,
+            min_tracking_confidence=0.30,
+        )
+        landmarker = mp_vision.PoseLandmarker.create_from_options(mp_opts)
 
     cap = cv2.VideoCapture(clip_mp4)
     fps = cap.get(cv2.CAP_PROP_FPS) or 29.97
@@ -697,60 +699,70 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
         gk_X = smooth_1d(gk_X, rad=4)
         gk_Y = smooth_1d(gk_Y, rad=5)
 
-    # 4. PASS 2: MediaPipe PoseLandmarker Heavy TRUE 3D World Skeleton on tracked 4K GK crops!
-    cap = cv2.VideoCapture(clip_mp4)
+    # 4. PASS 2: MediaPipe PoseLandmarker Heavy (skipped when --skip-mp feeds directly into 2D-IK solver!)
     skel_frames = [None] * N
     mp3d_hits = 0
-    mid_frame_bgr = None
     mid_idx = N // 2
-    for i in range(N):
-        ok, frame = cap.read()
-        if not ok:
-            break
-        if i == mid_idx:
-            mid_frame_bgr = frame.copy()
-        p = gk_det[i]
-        if p is None:
-            continue
-        kxy, kcf = p["kxy"], p["kcf"]
-        z_pel_obs = None
-        if kcf[11] >= 0.30 and kcf[12] >= 0.30:
-            pu = 0.5 * (kxy[11][0] + kxy[12][0]) / cam.W
-            pv = 0.5 * (kxy[11][1] + kxy[12][1]) / cam.H
-            _, z_pel_obs = cam.img_to_3d_at_Y(pu, pv, gk_Y[i])
-
-        gx0, gy0, gx1, gy1 = p["box"]
-        cx, cy = 0.5 * (gx0 + gx1), 0.5 * (gy0 + gy1)
-        side = max(420.0, max(gx1 - gx0, gy1 - gy0) * 1.75)
-        x0 = max(0, int(cx - side * 0.5))
-        y0 = max(0, int(cy - side * 0.5))
-        x1 = min(int(cam.W), int(x0 + side))
-        y1 = min(int(cam.H), int(y0 + side))
-        crop_rgb = cv2.cvtColor(frame[y0:y1, x0:x1], cv2.COLOR_BGR2RGB)
-        mp_img = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(crop_rgb))
-        mp_res = landmarker.detect(mp_img)
-
-        if mp_res.pose_world_landmarks and len(mp_res.pose_world_landmarks) > 0:
-            wl = mp_res.pose_world_landmarks[0]
-            mp_sk = mp3d_to_fifa_skeleton(wl, z_pel_obs)
-            use_yolo_dive = False
-            if min(kcf[5], kcf[6], kcf[11], kcf[12]) >= 0.35:
-                sx2, sy2 = 0.5*(kxy[5][0]+kxy[6][0]), 0.5*(kxy[5][1]+kxy[6][1])
-                hx2, hy2 = 0.5*(kxy[11][0]+kxy[12][0]), 0.5*(kxy[11][1]+kxy[12][1])
-                ang_2d = math.atan2(sx2 - hx2, hy2 - sy2)
-                ang_mp = math.atan2(mp_sk["neck"][0] - mp_sk["pelvis"][0], mp_sk["neck"][2] - mp_sk["pelvis"][2])
-                if abs(math.degrees(ang_2d)) > 36.0 and abs(math.degrees(ang_2d - ang_mp)) > 24.0:
-                    use_yolo_dive = True
-            if use_yolo_dive:
-                ysk = yolo_kps_to_skeleton(cam, kxy, kcf, gk_X[i], gk_Y[i], z_pel_obs)
-                skel_frames[i] = {jn: (ysk[jn][0], mp_sk[jn][1] * 0.6, ysk[jn][2]) for jn in JOINTS}
-            else:
-                skel_frames[i] = mp_sk
-            mp3d_hits += 1
-        else:
+    if skip_mp:
+        for i in range(N):
+            p = gk_det[i]
+            if p is None:
+                continue
+            kxy, kcf = p["kxy"], p["kcf"]
+            z_pel_obs = None
+            if kcf[11] >= 0.30 and kcf[12] >= 0.30:
+                pu = 0.5 * (kxy[11][0] + kxy[12][0]) / cam.W
+                pv = 0.5 * (kxy[11][1] + kxy[12][1]) / cam.H
+                _, z_pel_obs = cam.img_to_3d_at_Y(pu, pv, gk_Y[i])
             skel_frames[i] = yolo_kps_to_skeleton(cam, kxy, kcf, gk_X[i], gk_Y[i], z_pel_obs)
-    cap.release()
-    landmarker.close()
+    else:
+        cap = cv2.VideoCapture(clip_mp4)
+        for i in range(N):
+            ok, frame = cap.read()
+            if not ok:
+                break
+            p = gk_det[i]
+            if p is None:
+                continue
+            kxy, kcf = p["kxy"], p["kcf"]
+            z_pel_obs = None
+            if kcf[11] >= 0.30 and kcf[12] >= 0.30:
+                pu = 0.5 * (kxy[11][0] + kxy[12][0]) / cam.W
+                pv = 0.5 * (kxy[11][1] + kxy[12][1]) / cam.H
+                _, z_pel_obs = cam.img_to_3d_at_Y(pu, pv, gk_Y[i])
+
+            gx0, gy0, gx1, gy1 = p["box"]
+            cx, cy = 0.5 * (gx0 + gx1), 0.5 * (gy0 + gy1)
+            side = max(420.0, max(gx1 - gx0, gy1 - gy0) * 1.75)
+            x0 = max(0, int(cx - side * 0.5))
+            y0 = max(0, int(cy - side * 0.5))
+            x1 = min(int(cam.W), int(x0 + side))
+            y1 = min(int(cam.H), int(y0 + side))
+            crop_rgb = cv2.cvtColor(frame[y0:y1, x0:x1], cv2.COLOR_BGR2RGB)
+            mp_img = mp.Image(image_format=mp.ImageFormat.SRGB, data=np.ascontiguousarray(crop_rgb))
+            mp_res = landmarker.detect(mp_img)
+
+            if mp_res.pose_world_landmarks and len(mp_res.pose_world_landmarks) > 0:
+                wl = mp_res.pose_world_landmarks[0]
+                mp_sk = mp3d_to_fifa_skeleton(wl, z_pel_obs)
+                use_yolo_dive = False
+                if min(kcf[5], kcf[6], kcf[11], kcf[12]) >= 0.35:
+                    sx2, sy2 = 0.5*(kxy[5][0]+kxy[6][0]), 0.5*(kxy[5][1]+kxy[6][1])
+                    hx2, hy2 = 0.5*(kxy[11][0]+kxy[12][0]), 0.5*(kxy[11][1]+kxy[12][1])
+                    ang_2d = math.atan2(sx2 - hx2, hy2 - sy2)
+                    ang_mp = math.atan2(mp_sk["neck"][0] - mp_sk["pelvis"][0], mp_sk["neck"][2] - mp_sk["pelvis"][2])
+                    if abs(math.degrees(ang_2d)) > 36.0 and abs(math.degrees(ang_2d - ang_mp)) > 24.0:
+                        use_yolo_dive = True
+                if use_yolo_dive:
+                    ysk = yolo_kps_to_skeleton(cam, kxy, kcf, gk_X[i], gk_Y[i], z_pel_obs)
+                    skel_frames[i] = {jn: (ysk[jn][0], mp_sk[jn][1] * 0.6, ysk[jn][2]) for jn in JOINTS}
+                else:
+                    skel_frames[i] = mp_sk
+                mp3d_hits += 1
+            else:
+                skel_frames[i] = yolo_kps_to_skeleton(cam, kxy, kcf, gk_X[i], gk_Y[i], z_pel_obs)
+        cap.release()
+        landmarker.close()
 
     default_sk = {jn: (0.0, 0.0, 1.0) for jn in JOINTS}
     valid_sk = [i for i in range(N) if skel_frames[i] is not None]
@@ -1064,7 +1076,8 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
         "players_tracked": len(good_tracks),
         "frames": out_frames,
     }
-    enforce_human_biomechanics(out_frames, fps=float(fps))
+    if not skip_mp:
+        enforce_human_biomechanics(out_frames, fps=float(fps))
     os.makedirs(os.path.dirname(out_json), exist_ok=True)
     with open(out_json, "w") as f:
         json.dump(result, f, separators=(",", ":"))
@@ -1143,13 +1156,16 @@ def main():
     ap.add_argument("--out-dir", required=True)
     ap.add_argument("--verify-sheet", required=True)
     ap.add_argument("--only", default="")
+    ap.add_argument("--skip-mp", action="store_true",
+                    help="Skip CPU MediaPipe Heavy pass when feeding directly into gk_ik_3d_solver.py")
     args = ap.parse_args()
 
     cam = FisheyeCam(json.load(open(args.calib)))
-    hl = json.load(open(args.highlights))
+    raw_hl = json.load(open(args.highlights))
+    hl = raw_hl["highlights"] if isinstance(raw_hl, dict) else raw_hl
     only_ids = set(int(x) for x in args.only.split(",") if x.strip()) if args.only else None
     device = select_torch_device()
-    print(f"Tier 2 v3 Single-Cam 3D MoCap on {device} | Calib RMSE={json.load(open(args.calib)).get('rmse_4k_px')}px | {len(hl)} clips")
+    print(f"Tier 2 v3 Single-Cam 3D MoCap on {device} | skip_mp={args.skip_mp} | Calib RMSE={json.load(open(args.calib)).get('rmse_4k_px')}px | {len(hl)} clips")
     pose_model = YOLO(resolve_model_path("yolo11m-pose.pt"))
     det_model = YOLO(resolve_model_path("yolo11s.pt"))
 
@@ -1160,7 +1176,7 @@ def main():
         clip_p = os.path.join(args.clips_dir, h["filename"])
         out_p = os.path.join(args.out_dir, f"mocap_{h['id']:02d}.json")
         label = f"#{h['id']:02d} {h['type'].upper()}"
-        tile = process_clip(clip_p, out_p, cam, pose_model, det_model, device, verify_out=True, clip_label=label)
+        tile = process_clip(clip_p, out_p, cam, pose_model, det_model, device, verify_out=True, clip_label=label, skip_mp=args.skip_mp)
         if tile is not None:
             v_tiles.append(tile)
 

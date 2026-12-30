@@ -46,6 +46,7 @@ def main():
     ap.add_argument("--worker-url", default=os.environ.get("WORKER_URL", DEFAULT_WORKER_URL), help="Cloudflare Worker video proxy base URL")
     ap.add_argument("--skip-individual", action="store_true", help="Only upload the combined high-res reel (keep existing individual clips)")
     ap.add_argument("--no-git-push", action="store_true", help="Skip git commit & push (upload release & update stats.json only)")
+    ap.add_argument("--dry-run", action="store_true", help="Run pre-publish audit & tests + inspect assets without uploading or pushing")
     args = ap.parse_args()
 
     subdir = "matches" if args.kind == "match" else "gk"
@@ -55,8 +56,26 @@ def main():
     if not stats_path.exists():
         raise FileNotFoundError(f"Missing stats file: {stats_path}")
 
+    # Step 0 (Fail-Fast Gate): Run strict privacy/schema audit + unit tests BEFORE building/uploading large videos!
+    print("[Gate 1/2] Running strict pre-publish data & privacy audit...")
+    subprocess.run([sys.executable, str(REPO_ROOT / "pipeline" / "audit_data.py"), "--strict"], check=True)
+    tests_dir = REPO_ROOT / "tests"
+    if tests_dir.is_dir():
+        print("[Gate 2/2] Running unit tests...")
+        subprocess.run([sys.executable, "-m", "pytest", "-q", str(tests_dir)], cwd=str(REPO_ROOT), check=True)
+
     web_clips_dir = Path(args.web_clips_dir).expanduser().resolve() if args.web_clips_dir else (session_dir / "clips")
     highres_dir = Path(args.highres_clips_dir).expanduser().resolve() if args.highres_clips_dir else web_clips_dir
+
+    if args.dry_run:
+        web_cnt = len(list(web_clips_dir.glob("*.mp4"))) if web_clips_dir.is_dir() else 0
+        hr_cnt = len(list(highres_dir.glob("*.mp4"))) if highres_dir.is_dir() else 0
+        print(
+            f"[DRY-RUN OK] Pre-publish gates passed for '{tag}'. "
+            f"Web clips found: {web_cnt} ({web_clips_dir.name}), high-res clips found: {hr_cnt}. "
+            f"No GitHub Release upload or git push performed."
+        )
+        return
 
     # Step 1: Build (or reuse) combined highest-resolution highlight video
     tmp_dir = None

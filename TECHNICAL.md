@@ -167,21 +167,22 @@ flowchart LR
 
 ## 5. Goalkeeping 3D Rigid-Bone Skeleton Lab (`pipeline/gk_*`)
 
-Off-the-shelf 3D pose estimators guess depth from a single camera, causing skeletons behind a goal net to compress like rubber or lean *backward* instead of forward. Our 4-step pipeline fixes both:
+Off-the-shelf 3D pose estimators guess depth from a single camera, causing skeletons behind a goal net to compress like rubber or lean *backward* instead of forward. Our streamlined pipeline calibrates once up front, skips redundant MediaPipe Heavy inference, solves 3D IK in parallel across CPU cores, and renders tracking-guided 1440p web clips *after* tracking:
 
 ```mermaid
 flowchart LR
-    Clip["4K Behind-Goal\nFisheye Clip"] --> Calib["Fisheye Calib +\nRoot De-Spiker"]
-    Calib --> Pose2D["YOLO11m-Pose 4K\n+ Anti-Inversion Guard"]
-    Pose2D --> IK["Rigid-Bone 2D-IK\n(Fixed Bones, ±93 deg Roll,\nJoint-Angle Interp)"]
-    IK --> Bio["Biomechanics Filter\n(Turf >= 4 cm,\nSpeed <= 8.4 m/s)"]
-    Bio --> View3D["gk.html 3D Lab\n(6 Views, 30 fps)"]
+    Calib["1. Static 3D Calib\n+ 18-yd Box-ROI Scan"] --> Cut["2. Lossless Raw 4K\n(-c copy, 79x Faster)"]
+    Cut --> Pose2D["3. Single-Pass YOLO\n(--skip-mp, Auto Box-Track)"]
+    Pose2D --> IK["4. Parallel 6w 2D-IK\n(Rigid Bones, 5x Faster)"]
+    IK --> Frame["5. Post-Tracking 1440p\n(GK + Far-Threat Framing)"]
+    Frame --> View3D["6. gk.html 3D Lab\n(Exact Angular Coverage)"]
 ```
 
-- **IK (Inverse Kinematics) in Plain English:** Instead of letting joints float freely, we lock every bone to real human lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m`) and rotate the joints until the 3D skeleton's shadow lands right on top of the 4K video pixels (`~1.2–3.9 px` accuracy).
+- **IK (Inverse Kinematics) in Plain English:** Instead of letting joints float freely, we lock every bone to real human lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m`) and rotate the joints until the 3D skeleton's shadow lands right on top of the 4K video pixels (`~1.1–4.0 px` accuracy). Using `--skip-mp` skips the redundant CPU MediaPipe Heavy pass, and `--workers 6` solves overlapping frame chunks in parallel across CPU cores (**`~5×` faster**, ~15–25 s/clip).
 - **Why Forward Lean Works Automatically:** Because a rigid `0.53 m` torso looks shorter on camera when you crouch forward (perspective foreshortening), the IK optimizer *must* tilt the torso forward (`+25° to +38°`) to match the real 4K shoulder & hip pixels!
 - **Anti-Inversion & Background-Player De-Spiking (Dives & Rolls):** During a fast dive roll, pose detectors can briefly mistake bright white socks for a head (180° flip) or jump onto a background defender. Our solver runs a bidirectional trajectory **de-spiker** before 4K cropping, locks mid-dive torso orientation for up to `2.5 s` until the keeper recovers upright, bounds lateral roll to `±93°`, adds a head-above-feet gravity prior, smoothly interpolates joint angles across rejected dive-roll frames, and clamps root speed (`≤ 8.4 m/s`).
-- **Box-Line-Anchored GK Re-Tracking & Planted-Foot Depth (`--retrack-box`):** When a keeper walks behind a vertical goalpost (e.g., setting up a goal kick on the 6-yard line), narrow crop trackers can lose the keeper and latch onto a distant outfield player. Using the calibrated FIFA **goal line (`Y = 0`), 6-yard box (`|X| ≤ 9.16 m, Y ≤ 5.5 m`), and 18-yard box (`|X| ≤ 20.16 m, Y ≤ 16.5 m`)** together with perspective-expected body height (`f × 1.68 / dist`), `retrack_gk_box_anchored()` bridges goalpost occlusions smoothly and anchors depth to the **planted (lower) foot** so a high kicking follow-through never projects the keeper outside the 6-yard box.
+- **Box-Line-Anchored GK Re-Tracking & Planted-Foot Depth (`--retrack-box` / Auto):** When a keeper walks behind a vertical goalpost (e.g., setting up a goal kick on the 6-yard line), narrow crop trackers can lose the keeper and latch onto a distant outfield player. Using the calibrated FIFA **goal line (`Y = 0`), 6-yard box (`|X| ≤ 9.16 m, Y ≤ 5.5 m`), and 18-yard box (`|X| ≤ 20.16 m, Y ≤ 16.5 m`)** together with perspective-expected body height (`f × 1.68 / dist`), `retrack_gk_box_anchored()` auto-triggers on drift using fast sequential `cap.grab()` decoding, bridges goalpost occlusions smoothly, and anchors depth to the **planted (lower) foot** so a high kicking follow-through never projects the keeper outside the 6-yard box.
+- **Post-Tracking 1440p Framing (`cut_and_zoom_clips.py --web-only`):** After 3D tracking finishes, web clips are framed directly from real tracked GK + live ball + box attackers (`Y ≤ 18 m`) with pitch-band vertical bias — trimming wasted sky and automatically widening out to `1.0×` whenever a far-side attacker threatens.
 - **Exact 2D Angular GK–Goalpost Coverage (`gk.html`):** Shot-angle coverage is computed by positive-depth ray-angle intersection (`atan2` rays from the ball/shooter to the calibrated `±3.66 m` goalposts intersected with the keeper's reach arc), strictly gated to live forward shooting sectors (`sy > gy + 1.2 m`, `|sx| ≤ sy × 1.05 + 3.66 m`). When the real ball is tracked, only the ball drives the cone — preventing parried balls rolling wide or near-bench noise from inverting or stretching coverage across to the far goalpost.
 
 ---
@@ -190,12 +191,14 @@ flowchart LR
 
 ```mermaid
 flowchart LR
+    Gate["Fail-Fast Pre-Publish Gate\n(audit --strict + pytest)"] --> Rel["Build Combined High-Res Reel\n& Upload GitHub Release"]
     Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (12 Unit & Physics Tests)"]
     Trigger --> J2["Job 2: Dependency CVE Scan\n- pip-audit vs PyPI / OSV Advisories"]
     Dep["Weekly Dependabot\n(Monday 04:00 UTC)"] --> PR["Automatic Security & Version Update PRs"]
 ```
 
-- **Combined Highest-Res Highlight Reel (`pipeline/build_combined_reel.py`):** Reads exact clip order from `stats.json`. When clips share codec/resolution and fit safely under GitHub Releases' 2 GB cap (`≤ 1.94 GB`), FFmpeg uses **lossless stream-copy (`-c copy`)** in a few seconds with zero quality loss. Otherwise it encodes at the highest H.264 bitrate that fits under `1.94 GB` with `+faststart` for instant browser playback.
+- **Fail-Fast Pre-Publish Gate (`pipeline/publish_release.py`):** Runs `audit_data.py --strict` and `pytest` **before** building reels or uploading any video assets to GitHub Releases (supports `--dry-run` for local verification).
+- **Lossless Raw Cuts & Combined Highest-Res Highlight Reel (`cut_and_zoom_clips.py` & `build_combined_reel.py`):** Local raw 4K cuts default to lossless `-c copy` (~79× faster than re-encoding). When combining clips in `stats.json` order under GitHub Releases' 2 GB cap (`≤ 1.94 GB`), FFmpeg uses **lossless stream-copy (`-c copy`)** in a few seconds with zero quality loss; otherwise it encodes at the highest H.264 bitrate that fits under `1.94 GB` with `+faststart`.
 - **Privacy & Integrity Guard (`pipeline/audit_data.py`):** Automatically blocks any `/Users/` or `/home/` path leaks, secret tokens, duplicate player IDs, `> 11` players/team, teleporting goalkeepers, upside-down 3D GK skeletons, GK root jump spikes (`> 0.45 m/frame`), or broken HTML/JS syntax.
 
 ---
