@@ -1,6 +1,6 @@
 # ⚽ Football & Goalkeeping Video Analytics Hub
 
-> **Language / 語言切換:** **English** | [繁體中文](README.zh-TW.md)
+> **Language / 語言切換:** **English** | [繁體中文（香港）](README.zh-HK.md)
 
 A free, portable, end-to-end football highlight, **2D full-pitch tactical tracking**, and **3D rigid-bone goalkeeping biomechanics** platform hosted on **GitHub Pages + GitHub Releases + Cloudflare Worker**.
 
