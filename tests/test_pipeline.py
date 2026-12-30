@@ -333,3 +333,15 @@ def test_gk_html_stepper_controls_present():
     assert "stepFrame(-1)" in html and "stepFrame(1)" in html
     assert "Push:" in html and "Span " in html
 
+
+def test_gk_warm_cleat_ball_rejector():
+    import cv2
+    from gk_mocap_tier2_v3 import is_warm_cleat_patch
+
+    # Bright neon-pink cleat (H=168, S=180, V=235) must be rejected as a false ball
+    pink = cv2.cvtColor(np.full((60, 60, 3), [168, 180, 235], dtype=np.uint8), cv2.COLOR_HSV2BGR)
+    assert is_warm_cleat_patch(pink, 10, 10, 50, 50) is True
+    # White football (H=0, S=10, V=235) must NOT be rejected
+    white = cv2.cvtColor(np.full((60, 60, 3), [0, 10, 235], dtype=np.uint8), cv2.COLOR_HSV2BGR)
+    assert is_warm_cleat_patch(white, 10, 10, 50, 50) is False
+

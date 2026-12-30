@@ -482,7 +482,21 @@ def clean_ball_bounce_rays(cam, raw_b):
     return cleaned
 
 
-def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_out=None, clip_label="", skip_mp=False, kp_cache_npz=None):
+def is_warm_cleat_patch(frame_bgr, gx0, gy0, gx1, gy1):
+    """Reject neon-pink/red/orange/yellow cleats & socks mistaken for a white match ball."""
+    H, W = frame_bgr.shape[:2]
+    bw, bh = gx1 - gx0, gy1 - gy0
+    px, py = max(1, int(bw * 0.16)), max(1, int(bh * 0.16))
+    patch = frame_bgr[max(0, int(gy0) + py):min(H, int(gy1) - py),
+                      max(0, int(gx0) + px):min(W, int(gx1) - px)]
+    if patch.size < 9:
+        return False
+    hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
+    warm = float(np.mean(((hsv[:, :, 0] <= 38) | (hsv[:, :, 0] >= 150)) & (hsv[:, :, 1] >= 55) & (hsv[:, :, 2] >= 100)))
+    return warm >= 0.22
+
+
+def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_out=None, clip_label="", skip_mp=False, kp_cache_npz=None, att_kit="light"):
     t0 = time.time()
     landmarker = None
     if not skip_mp:
@@ -501,7 +515,7 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
     frames_people = []
     frames_ball_yolo = []
 
-    # 6 tight 1.5x zoomed far-box tiles (y=940..1500 covers goal line to midfield!) + 2 close GK goal-mouth tiles
+    # 6 zoomed far-box tiles + 2 close wing tiles + 2 close goal-mouth tiles (zero left/right wing blind spots!)
     POSE_TILES = [
         (0,    940,  760, 560),
         (640,  940,  760, 560),
@@ -509,14 +523,16 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
         (1920, 940,  760, 560),
         (2560, 940,  760, 560),
         (3080, 940,  760, 560),
+        (140,  820, 1080, 760),  # Close left-wing / near-post closeup (1v1 sweeps & cutbacks!)
         (980,  740, 1080, 880),  # Left/center goal-mouth GK closeup
         (1780, 740, 1080, 880),  # Center/right goal-mouth GK closeup
+        (2620, 820, 1080, 760),  # Close right-wing / near-post closeup
     ]
     BALL_TILES = [
-        (280,  520, 980, 980),
-        (1080, 520, 980, 980),
-        (1880, 520, 980, 980),
-        (2640, 520, 980, 980),
+        (80,   520, 1060, 1060),
+        (980,  520, 1040, 1060),
+        (1840, 520, 1040, 1060),
+        (2700, 520, 1060, 1060),
     ]
 
     fidx = 0
@@ -545,8 +561,8 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
                 gx0, gy0, gx1, gy1 = float(bx0 + x0), float(by0 + y0), float(bx1 + x0), float(by1 + y0)
                 u_c = 0.5 * (gx0 + gx1) / cam.W
                 v_bot = gy1 / cam.H
-                # Strict mask: exclude elevated spectator stands & far-left building above turf horizon (v_bot < 0.520)
-                if (u_c > 0.72 and v_bot < 0.520) or (u_c < 0.20 and v_bot < 0.520):
+                # Strict mask: exclude elevated spectator stands & far-left building above turf horizon (v_bot < 0.490)
+                if (u_c > 0.72 and v_bot < 0.510) or (u_c < 0.20 and v_bot < 0.490):
                     continue
                 if v_bot > 0.88:
                     continue
@@ -585,7 +601,7 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
 
         # Batched YOLO11s sports-ball (32) + far-sweeper person (0) backup on 4 overlapping 4K tiles
         b_crops = [frame[y0:y0+ch, x0:x0+cw] for (x0, y0, cw, ch) in BALL_TILES]
-        b_res = det_model.predict(b_crops, imgsz=640, conf=0.16, classes=[0, 32], device=device, verbose=False)
+        b_res = det_model.predict(b_crops, imgsz=768, conf=0.16, classes=[0, 32], device=device, verbose=False)
         b_dets = []
         for (x0, y0, cw, ch), r in zip(BALL_TILES, b_res):
             if r.boxes is None:
@@ -599,9 +615,12 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
                 if clss[bi] == 32:
                     if bw > 88 or bh > 88 or bw < 4 or bh < 4:
                         continue
+                    gx0_b, gy0_b, gx1_b, gy1_b = x0 + bx0, y0 + by0, x0 + bx1, y0 + by1
+                    if is_warm_cleat_patch(frame, gx0_b, gy0_b, gx1_b, gy1_b):
+                        continue  # reject neon-pink/red/orange/yellow cleats & socks!
                     bu = (x0 + 0.5 * (bx0 + bx1)) / cam.W
                     bv = (y0 + 0.5 * (by0 + by1)) / cam.H
-                    if (bu > 0.72 and bv < 0.520) or (bu < 0.20 and bv < 0.520):
+                    if (bu > 0.72 and bv < 0.510) or (bu < 0.20 and bv < 0.490):
                         continue
                     if not any(math.hypot(bu - ou, bv - ov) < 0.008 for ou, ov, _ in b_dets):
                         b_dets.append((bu, bv, float(confs[bi])))
@@ -609,7 +628,7 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
                     gx0, gy0, gx1, gy1 = float(bx0 + x0), float(by0 + y0), float(bx1 + x0), float(by1 + y0)
                     u_c = 0.5 * (gx0 + gx1) / cam.W
                     v_bot = gy1 / cam.H
-                    if (u_c > 0.72 and v_bot < 0.520) or (u_c < 0.20 and v_bot < 0.520) or v_bot > 0.88 or v_bot < 0.515:
+                    if (u_c > 0.72 and v_bot < 0.510) or (u_c < 0.20 and v_bot < 0.490) or v_bot > 0.88 or v_bot < 0.490:
                         continue
                     box_g = (gx0, gy0, gx1, gy1)
                     # Add ONLY if not already detected by pose model on this frame
@@ -794,20 +813,24 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
         gk_box = gk_p["box"] if gk_p is not None else None
         dets = []
         for p in frames_people[i]:
-            if p is gk_p or p["conf"] < 0.34:
-                continue
-            if gk_box is not None and (box_iou(p["box"], gk_box) > 0.22 or
-               (gk_box[0] <= p["cx"] <= gk_box[2] and gk_box[1] <= p["cy"] <= gk_box[3])):
+            if p is gk_p or p["conf"] < 0.30:
                 continue
             px, py = p["px"], p["py"]
             if not (-24.0 <= px <= 24.0 and -1.0 <= py <= 32.0):
                 continue
-            if math.hypot(px - gk_X[i], py - gk_Y[i]) < 1.05:
+            d_gk = math.hypot(px - gk_X[i], py - gk_Y[i])
+            # Only reject true GK self-duplicates (never delete a 1v1 striker dribbling 0.7-2.0m past the GK!)
+            if gk_box is not None and (box_iou(p["box"], gk_box) > 0.50 or
+               (gk_box[0] <= p["cx"] <= gk_box[2] and gk_box[1] <= p["cy"] <= gk_box[3] and d_gk < 0.85)):
+                continue
+            if d_gk < 0.60:
                 continue
             dets.append(p)
 
         pairs = []
         for di, p in enumerate(dets):
+            det_light = (p["light"] >= 0.30 and p["light"] > p["dark"] * 1.1)
+            det_dark = (p["dark"] >= 0.45 and p["light"] < 0.15)
             for ti, tk in enumerate(tracks):
                 dt = i - tk["last_f"]
                 if dt <= 0 or dt > 30:
@@ -815,8 +838,16 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
                 pred_x = tk["x"] + tk["vx"] * min(dt, 10)
                 pred_y = tk["y"] + tk["vy"] * min(dt, 10)
                 d = math.hypot(p["px"] - pred_x, p["py"] - pred_y)
-                if d < 1.8 + 0.14 * min(dt, 18):
-                    pairs.append((d, di, ti))
+                pen = 0.0
+                if tk["w_sum"] >= 8.0 and (det_light or det_dark):
+                    tl = tk["light_sum"] / tk["w_sum"]
+                    td = tk["dark_sum"] / tk["w_sum"]
+                    tk_light = (tl >= 0.25 and tl > td * 0.95)
+                    tk_dark = (td >= 0.35 and tl < 0.18)
+                    if (tk_light and det_dark) or (tk_dark and det_light):
+                        pen = 4.0
+                if d + pen < 1.8 + 0.14 * min(dt, 18):
+                    pairs.append((d + pen, di, ti))
         pairs.sort(key=lambda x: x[0])
 
         used_d, used_t = set(), set()
@@ -840,7 +871,7 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
             tk["dark_sum"] += p["dark"] * wc
             tk["w_sum"] += wc
             tk["conf_sum"] += p["conf"]
-            if math.hypot(p["px"] - gk_X[i], p["py"] - gk_Y[i]) < 2.2:
+            if math.hypot(p["px"] - gk_X[i], p["py"] - gk_Y[i]) < 0.95:
                 tk["near_gk"] += 1
             used_d.add(di); used_t.add(ti)
 
@@ -853,19 +884,34 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
                 "last_f": i, "pts": [(i, p["px"], p["py"])],
                 "light_sum": p["light"] * wc, "dark_sum": p["dark"] * wc, "w_sum": wc,
                 "conf_sum": p["conf"],
-                "near_gk": 1 if math.hypot(p["px"] - gk_X[i], p["py"] - gk_Y[i]) < 2.2 else 0,
+                "near_gk": 1 if math.hypot(p["px"] - gk_X[i], p["py"] - gk_Y[i]) < 0.95 else 0,
             })
             next_tid += 1
 
-    # Merge fragmented tracklets
+    # Merge fragmented tracklets of the SAME kit tone (Light vs Dark)
+    def _kit_hint(tk_obj):
+        if tk_obj["w_sum"] < 2.0:
+            return 0
+        la = tk_obj["light_sum"] / tk_obj["w_sum"]
+        da = tk_obj["dark_sum"] / tk_obj["w_sum"]
+        if la >= 0.25 and la > da * 0.95:
+            return 1
+        if da >= 0.35 and la < 0.18:
+            return 2
+        return 0
+
     tracks.sort(key=lambda tk: tk["pts"][0][0])
     merged = []
     for tk in tracks:
         if len(tk["pts"]) < 3:
             continue
         f0, x0, y0 = tk["pts"][0]
+        k_tk = _kit_hint(tk)
         best_m, best_d = None, 3.0
         for m in merged:
+            k_m = _kit_hint(m)
+            if k_tk != 0 and k_m != 0 and k_tk != k_m:
+                continue
             fe, xe, ye = m["pts"][-1]
             gap = f0 - fe
             if 1 <= gap <= 40:
@@ -891,8 +937,12 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
             continue
         l_avg = tk["light_sum"] / max(1e-5, tk["w_sum"])
         d_avg = tk["dark_sum"] / max(1e-5, tk["w_sum"])
-        team = 1 if (l_avg >= 0.22 and l_avg > d_avg * 0.85) else 2
-        if team == 2 and tk["near_gk"] / len(tk["pts"]) > 0.45:
+        is_light = (l_avg >= 0.22 and l_avg > d_avg * 0.85)
+        if att_kit == "dark":
+            team = 2 if is_light else 1
+        else:
+            team = 1 if is_light else 2
+        if (not is_light) and tk["near_gk"] / len(tk["pts"]) > 0.72:
             continue
         tk["team"] = team
         good_tracks.append(tk)
@@ -927,11 +977,12 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
         fs = sorted(by_f.keys())
         for k in range(len(fs) - 1):
             a, b = fs[k], fs[k + 1]
-            if 1 < b - a <= 20:
+            if 1 < b - a <= 45:
                 xa, ya = by_f[a]; xb, yb = by_f[b]
-                for f in range(a + 1, b):
-                    u = (f - a) / (b - a)
-                    by_f[f] = (xa + (xb - xa) * u, ya + (yb - ya) * u)
+                if math.hypot(xb - xa, yb - ya) / ((b - a) / max(1.0, float(fps))) <= 9.5:
+                    for f in range(a + 1, b):
+                        u = (f - a) / (b - a)
+                        by_f[f] = (xa + (xb - xa) * u, ya + (yb - ya) * u)
         fs_all = sorted(by_f.keys())
         xs = smooth_1d([by_f[f][0] for f in fs_all], rad=3)
         ys = smooth_1d([by_f[f][1] for f in fs_all], rad=3)
@@ -992,13 +1043,35 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
 
     occupied = [False] * N
     real_ball = {}
+    accepted_seg_bounds = []  # (f0, x0, y0, f1, x1, y1) for physical cross-segment teleportation guard
     aerial_fits = 0
     kept_segs = 0
     for score, f0, f1, pts in valid_segs:
         if any(occupied[f] for f in range(f0, f1 + 1)):
             continue
+        # Estimate ground endpoints of candidate segment to reject teleporting cleat/sock islands!
+        sx0, sy0 = cam.img_to_plane_z(pts[0][1], max(cam.v_horizon + 0.005, pts[0][2]), 0.11)
+        sx1, sy1 = cam.img_to_plane_z(pts[-1][1], max(cam.v_horizon + 0.005, pts[-1][2]), 0.11)
+        teleport_outlier = False
+        for af0, ax0, ay0, af1, ax1, ay1 in accepted_seg_bounds:
+            if f0 > af1:
+                dt_s = max(0.1, (f0 - af1) / fps)
+                jump_d = math.hypot(sx0 - ax1, sy0 - ay1)
+            elif af0 > f1:
+                dt_s = max(0.1, (af0 - f1) / fps)
+                jump_d = math.hypot(ax0 - sx1, ay0 - sy1)
+            else:
+                continue
+            if dt_s <= 1.8 and jump_d >= 7.5 and (jump_d / dt_s) > 22.0:
+                d_gk_seg = min(math.hypot(sx0 - gk_X[f0], sy0 - gk_Y[f0]), math.hypot(sx1 - gk_X[f1], sy1 - gk_Y[f1]))
+                if d_gk_seg > 5.0:
+                    teleport_outlier = True
+                    break
+        if teleport_outlier:
+            continue
         for f in range(f0, f1 + 1):
             occupied[f] = True
+        accepted_seg_bounds.append((f0, sx0, sy0, f1, sx1, sy1))
         min_v = min(v for _, _, v, _ in pts)
         max_v = max(v for _, _, v, _ in pts)
         is_aerial = (min_v < cam.v_horizon - 0.006) or ((max_v - min_v) > 0.085 and len(pts) >= 7)
@@ -1176,6 +1249,8 @@ def main():
                     help="Skip CPU MediaPipe Heavy pass when feeding directly into gk_ik_3d_solver.py")
     ap.add_argument("--kp-cache-dir", default="",
                     help="Optional directory to cache 4K GK 2D keypoints (.npz) for fast reuse in gk_ik_3d_solver.py")
+    ap.add_argument("--att-kit", choices=["light", "dark"], default="light",
+                    help="Which jersey lightness corresponds to Attackers/Opponents (team=1): 'light' (default) or 'dark'")
     args = ap.parse_args()
 
     cam = FisheyeCam(json.load(open(args.calib)))
@@ -1197,7 +1272,7 @@ def main():
         label = f"#{h['id']:02d} {h['type'].upper()}"
         tile = process_clip(
             clip_p, out_p, cam, pose_model, det_model, device,
-            verify_out=True, clip_label=label, skip_mp=args.skip_mp, kp_cache_npz=kp_p,
+            verify_out=True, clip_label=label, skip_mp=args.skip_mp, kp_cache_npz=kp_p, att_kit=args.att_kit,
         )
         if tile is not None:
             v_tiles.append(tile)
