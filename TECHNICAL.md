@@ -2,152 +2,192 @@
 
 > **Language / 語言切換:** **English** | [繁體中文（香港）](TECHNICAL.zh-HK.md)
 
-This guide explains the full system from raw 4K camera footage to interactive 2D tactical maps, 3D goalkeeping skeletons, and free high-res video streaming — in plain language with diagrams.
+This guide explains **every tool, dependency, and algorithm** in this project in plain language — with diagrams showing what each step actually does from raw 4K video to your phone's browser.
 
 ---
 
-## 1. System Overview (Big Picture)
+## 1. Quick Glossary: Every Dependency & Tool Explained Simply
 
-Instead of paying for expensive video servers or cloud GPU APIs, this project splits the work cleanly into **local AI analysis** (free, runs on your own laptop) and **static web hosting** (free forever on GitHub + Cloudflare):
+You don't need a computer-vision degree to understand this stack. Here is what every single package in `requirements.txt` and every cloud tool does:
+
+### Core Python Dependencies (`requirements.txt`)
+| Dependency | What It Means in Plain English | What We Use It For |
+| :--- | :--- | :--- |
+| **`ultralytics` (YOLO11)** | A fast AI model ("You Only Look Once") that draws boxes around objects in images | Finds every **player**, **goalkeeper**, **football**, and **2D body joint** (shoulders, knees, ankles) in 4K frames |
+| **`torch` & `torchvision` (PyTorch)** | Deep-learning engine that runs AI models on your graphics chip (**CUDA** on NVIDIA GPUs, **MPS** on Apple Silicon Macs, or **CPU** anywhere) | Powers YOLO11 inference so 4K video processes in ~1 minute per clip instead of hours |
+| **`opencv-contrib-python-headless` (OpenCV)** | Classic computer-vision toolkit for reading videos, cropping images, checking colors, and matching landmarks | Reads video frames, runs **SIFT** landmark matching to track camera panning, checks jersey colors (**HSV/LAB**), and draws verification overlays |
+| **`numpy`** | Fast math library for lists and grids of numbers (matrices) | Computes 3×3 pitch-mapping matrices, player distances, speeds, and smooth averages |
+| **`scipy`** | Scientific optimization & math toolkit | Runs **least-squares optimization** in the 3D Goalkeeper IK solver to fit rigid bones to 4K pixels |
+| **`mediapipe`** | Google's ready-made human body pose & landmark tracker | Provides initial 3D body landmark estimates behind the goal net before rigid-bone IK refinement |
+| **`pillow` & `matplotlib`** | Image saving and chart/plot rendering libraries | Used internally by Ultralytics/OpenCV utilities and for saving verification contact sheets |
+| **`requests` & `urllib3`** | Standard Python web-download libraries | Downloads YOLO11 model weights automatically the first time you run the pipeline on a new machine |
+
+### Dev, Security & External Tools (`requirements-dev.txt` & System Tools)
+| Tool | Plain-English Meaning | What We Use It For |
+| :--- | :--- | :--- |
+| **`FFmpeg` / `ffprobe`** | Universal command-line video editor & inspector | Cuts clips, extracts 10 fps frames, builds **lossless combined 4K/1440p highlight reels**, and probes video resolution/bitrate |
+| **`Node.js`** | JavaScript runtime | Lets `pipeline/audit_data.py` check inline JavaScript in `index.html`, `match.html`, and `gk.html` for syntax bugs |
+| **`pytest`** | Automated Python test runner | Runs our 11 unit tests (ball physics, referee filter, rigid-bone biomechanics, privacy check) in ~1 second |
+| **`pip-audit`** | Python security vulnerability scanner | Checks all installed Python libraries against the PyPI / OSV **CVE** (known security vulnerability) database every week |
+| **`bandit`** | Static code security analyzer (**SAST**) | Scans our Python scripts in `pipeline/` for risky coding patterns (command injection, hardcoded passwords, etc.) |
+| **GitHub Pages** | Free static website host built into GitHub | Hosts `index.html`, `match.html`, `gk.html`, and lightweight JSON files (`< 5 MB` total) |
+| **GitHub Releases** | Free large-file hosting attached to a GitHub repo (up to **2 GB per file**, unlimited releases) | Stores individual highlight `.mp4` clips and the **combined highest-res highlight reel** |
+| **Cloudflare Worker** | Tiny free serverless script running on Cloudflare's global network | Streams GitHub Release `.mp4` files with proper `video/mp4` headers so iPhones/Safari play inline instead of downloading |
+| **Dependabot** | GitHub's built-in dependency update bot | Checks weekly for outdated or vulnerable Python/GitHub Action packages and opens automatic update PRs |
+
+---
+
+## 2. Big Picture: System & Video Streaming Architecture
+
+Instead of paying for video servers or cloud GPUs, we do **heavy AI analysis locally for free** and host only tiny JSON files + static HTML on GitHub Pages while videos live on GitHub Releases:
 
 ```mermaid
 flowchart LR
-    Raw["4K Match / GK Video"] --> Cut["Highlight Clips + Combined High-Res Reel"]
-    Raw --> AI["Python Pipeline (pipeline/)"]
-    AI --> JSON["Lightweight JSONs (<100 KB/clip)"]
-    Cut --> GHRel["GitHub Releases (Unlimited Free, <=2 GB/file)"]
-    GHRel --> CF["Cloudflare Worker (video/mp4 + Range Streaming)"]
+    Raw["Raw 4K Match / GK Video"] --> Cut["Individual Clips + Combined High-Res Reel (FFmpeg)"]
+    Raw --> AI["Local Python AI Pipeline (pipeline/)"]
+    AI --> JSON["Lightweight Tracking JSONs (<100 KB/clip)"]
+    Cut --> GHRel["GitHub Releases (Free, <=2 GB/file)"]
+    GHRel --> CF["Cloudflare Worker (video/mp4 + Range)"]
     JSON --> GHPages["GitHub Pages (index.html, match.html, gk.html)"]
-    CF --> Browser["Phone / Laptop Browser (Synced Video + 2D/3D Canvas)"]
+    CF --> Browser["Phone / Laptop Browser (Synced Video + 2D/3D)"]
     GHPages --> Browser
 ```
 
-### Why Use a Cloudflare Worker in Front of GitHub Releases?
-GitHub Releases gives you **unlimited free hosting** for files up to **2 GB** each, which is awesome for 4K football videos. However, GitHub serves `.mp4` assets with the HTTP header `Content-Type: application/octet-stream` (which tells iPhones and Safari to *download* the file instead of playing it inline).
+### Why Do We Need a Cloudflare Worker in Front of GitHub Releases?
+GitHub Releases sends `.mp4` files labeled as `application/octet-stream` ("generic download file"), which causes iOS Safari to download instead of playing inside `<video>`. Our ~70-line proxy (`worker/cloudflare_worker.js`) fixes that cleanly:
 
-The tiny proxy in `worker/cloudflare_worker.js` (~70 lines of JS, free Cloudflare tier) sits in front of GitHub Releases and:
-1. Validates the URL path against a strict regex allowlist (preventing SSRF or path traversal),
-2. Forwards `Range` byte headers so scrubbing/seeking works instantaneously,
-3. Rewrites `Content-Type` to `video/mp4` and caches video chunks at Cloudflare's edge.
+```mermaid
+sequenceDiagram
+    participant Phone as "Phone / Browser"
+    participant CF as "Cloudflare Worker"
+    participant GH as "GitHub Releases"
+    Phone->>CF: "GET /match-20261219/HL_08.mp4 (Range: bytes=0-1MB)"
+    Note over CF: "1. Validate path with strict allowlist (blocks SSRF)"
+    CF->>GH: "Forward GET + Range header"
+    GH-->>CF: "206 Partial Content (Content-Type: application/octet-stream)"
+    Note over CF: "2. Rewrite Content-Type -> video/mp4 + Edge Cache"
+    CF-->>Phone: "206 Partial Content (video/mp4 -> plays & scrubs instantly!)"
+```
 
 ---
 
-## 2. How 11v11 Match 2D Tactical Tracking Works (`pipeline/match_tactics_tracker.py`)
+## 3. Match 2D Tactical Tracking (`pipeline/match_tactics_tracker.py`)
 
-Turning a single sideline camera into a top-down FIFA tactical radar takes **5 stages**:
+Converting a single sideline camera into a top-down 2D tactical radar happens in **5 stages**:
 
 ```mermaid
 flowchart TD
-    A["1. 4-Anchor Pitch Calibration\n(Left / Mid / Center / Right)"] --> B["2. Zero-Lag Homography Cross-Fade\n(Smooth camera pan tracking)"]
-    B --> C["3. 6-Tile High-Recall YOLO11s\n(4 zoomed far tiles + 2 near tiles)"]
-    C --> D["4. Persistent Player Memory\n(Occlusion foot recovery, Ref/Flag/GK logic)"]
-    D --> E["5. Physics Ball Solver\n(2nd-Order Viterbi DP + Goal Completion)"]
+    S1["1. 4-Anchor Pitch Calibration\n(Map video pixels -> pitch meters)"] --> S2["2. Camera Pan Tracking + Cross-Fade\n(SIFT matching + smooth anchor handoff)"]
+    S2 --> S3["3. 6-Tile 4K AI Detection\n(YOLO11s + Occlusion Foot Recovery)"]
+    S3 --> S4["4. Smart Filtering & Player Memory\n(Drop Refs/Flags, Keep Yellow GK, 2.5s ID Memory)"]
+    S4 --> S5["5. Physics Ball Solver\n(Zero Zigzags + Occluded Goal Finish)"]
 ```
 
-### Stage 1: Pitch Geometry & 4-Anchor Homography Calibration
-A camera sees the flat football pitch in perspective (parallel lines appear to converge). A **3×3 homography matrix (`H`)** mathematically converts any pixel `(u, v)` on the video into real-world pitch meters `(X, Y)` on a `101.2 m × 62.0 m` (or `68.0 m`) pitch.
+### Stage 1 & 2: Mapping Camera Pixels to Real Pitch Meters (Homography & SIFT)
+- **Homography (Perspective Mapping Matrix):** A 3×3 math matrix that flattens a tilted camera view of the grass into a top-down `101.2 m × 62.0 m` map — so any player's foot pixel `(u, v)` converts directly into real meters `(X, Y)`.
+- **4 Anchors (`left`, `mid`, `center`, `right`):** Because the sideline camera pans left and right, we calibrate 4 reference views using painted white lines (18-yd box, 6-yd box, center circle, halfway line). Keeping calibration on crisp interior white lines (avoiding wide-angle lens curvature at the very bottom edge) achieves **11–20 px accuracy on 4K** (~0.25–0.4 m on the field).
+- **SIFT (Scale-Invariant Feature Transform):** Finds hundreds of stationary visual "fingerprints" (buildings, fences, goalposts, trees) in each frame to measure exactly how far the camera panned from the nearest calibrated anchor.
+- **Zero-Lag Anchor Cross-Fade:** When panning from `mid` to `left`, a small ~3–5 m alignment step between anchors could split players into duplicate tracks. We blend the matrices symmetrically over `±5` frames around anchor switches — **zero motion lag** and **zero duplicate players**.
 
-- Because an auto-tracking camera (like XbotGo Falcon) pans left and right, we calibrate **4 reference anchor frames** (`left`, `mid`, `center`, `right`) by clicking known painted pitch landmarks (18-yard box corners, 6-yard box, goalposts, center circle, halfway line).
-- Tip we learned the hard way: **Never force wide-angle-curved bottom touchline points into a straight pinhole homography** — it warps the penalty box by up to 5 meters! Using crisp interior painted lines keeps reprojection error around **11–20 pixels on 4K** (~0.25–0.4 m real-world accuracy).
+### Stage 3: 6-Tile 4K Detection & Bottom-Occlusion Foot Recovery
+A single resized YOLO pass misses tiny players on the far touchline and small white balls. We slice every 4K frame into **6 overlapping tiles**:
+- **4 Zoomed Far-Band Tiles (`1.5×` magnified)** along the upper pitch so distant players and balls stay sharp.
+- **2 Near-Band Tiles (`1.0×`)** reaching all the way to the bottom edge (`y = 2160`) with a **`400 px` vertical overlap** so foreground wingers near the bottom edge are never cut off.
 
-### Stage 2: Bidirectional SIFT Matching + Zero-Lag Pan Cross-Fade
-For every clip (sampled at `10 fps`):
-1. OpenCV **SIFT** matches static background features (buildings, fences, trees, turf lines) on each keyframe against the 4 calibrated anchors.
-2. If a fast pan causes motion blur on a frame, **bidirectional chaining** walks forward and backward from the nearest locked anchor.
-3. **Zero-Lag Cross-Fade:** Whenever the camera hands off from one anchor to another (e.g., `mid → left`), tiny calibration differences can cause a 3–5 m step jump that would split every player into two overlapping tracks. A symmetric 7-frame Gaussian cross-fade around anchor transitions smooths the step cleanly with **zero motion lag**.
+**What Bottom-Occlusion Foot Recovery Does:**
+```mermaid
+flowchart LR
+    BBox["Rear Player's Legs Hidden\nBehind Front Player"] --> CutBox["YOLO Box Stops at Waist\n(Projects ~5m Too Far Back!)"]
+    CutBox --> Check{"Box Bottom Inside Front Player\nAND Height < 78% Expected?"}
+    Check -- "Yes" --> Fix["Estimate True Ground Foot\nFrom Head Y + Front Player Scale"]
+    Check -- "No" --> Keep["Use Normal Shoe-Sole Foot Y"]
+    Fix --> Pitch["Accurate (X, Y) Pitch Position"]
+    Keep --> Pitch
+```
 
-### Stage 3: Tiled 4K Detection + Bottom-Occlusion Foot Recovery
-A single downscaled YOLO pass misses small players on the far touchline and the white football. Instead, we crop each 4K frame into **6 overlapping tiles**:
-- **4 zoomed far-band tiles (`1.5×` magnified)** covering the upper/far half of the pitch so distant players and balls stay crisp,
-- **2 near-band tiles (`1.0×`)** extending all the way down to `y = 2160` with a **`400 px` vertical overlap** so tall foreground wingers near the bottom edge are never clipped or dropped on a tile seam.
+### Stage 4: Jersey Colors, Filtering Non-Players & Persistent Player Memory
+- **HSV & LAB Color Spaces (Plain English):** Instead of raw Red/Green/Blue (which breaks when a player runs from bright sunlight into dark shade), **HSV** separates *Hue* (color tint like Orange vs Sky-Blue vs Yellow), *Saturation* (vividness), and *Value* (brightness), while **LAB** compares a jersey's lightness directly against the grass right beside their feet!
+- **Keeping Real Players & Goalkeepers, Filtering Everything Else:**
+  - **Referees & Assistant Referees:** Bright yellow (`H 22–32`) and pale cream-yellow (`H 10–31`, low saturation, zero blue) kits are rejected **outside** the penalty box.
+  - **Yellow/Lime Goalkeeper Protection:** Inside the penalty box, the referee filter is disabled and distinct neon lime/yellow GK jerseys (`H 30–62`) get priority as **`GK`**. We also widen the goal-mouth X margin (`±3.5 m`) so goal-line/leaping keepers are never clipped off the map.
+  - **Corner Flags & Goalpost Spectators:** Stationary corner poles (`< 1.2 m` movement near pitch corners) and frozen non-team spectators behind the goalposts (`< 0.65 m` movement with zero team/GK color) are automatically removed.
+- **Persistent Player Memory (Why 2D Doesn't Randomly Add/Drop Players):**
+```mermaid
+flowchart LR
+    Det["Current Frame Detections"] --> Match["Team-Consistent Velocity Matching\n(Remembers Hidden Players up to 2.5s)"]
+    Match --> Stitch["Handoff Track Stitcher\n(Merges Parallel Pan Tracks)"]
+    Stitch --> Birth["Anti-Flicker Gate\n(Must Persist >= 0.8s)"]
+    Birth --> GKStitch["GK Tracklet Stitcher\n(One Continuous GK Dot, <= 7.2 m/s)"]
+    GKStitch --> Stable["Stable 2D Pitch (<= 11/team, Long IDs)"]
+```
 
-**Bottom-Occlusion Foot Recovery:** When Player A stands behind Player B, YOLO's bounding box for Player A stops at Player B's waist instead of reaching the ground — projecting Player A ~5 m too far upfield! Whenever a box bottom stops inside a closer overlapping player's body and is `< 78%` of expected perspective height, we recover Player A's true ground-plane foot `Y` from their head height and the occluder's perspective scale.
+### Stage 5: Physics Ball Solver (`solve_physics_ball_trajectory`)
+YOLO often mistakes white shorts, bright yellow socks, or turf spots for a football. We solve the true ball path using **2nd-Order Viterbi DP** (a dynamic-programming pathfinder that tests thousands of possible ball sequences and picks the single most physically realistic path):
 
-### Stage 4: Jersey Classification, Referee/Flag Filtering & Persistent Player Memory
-- **Team Classification:** Uses lighting-invariant HSV (Orange vs Sky-Blue) or LAB lightness relative to local grass (Light vs Dark), voting mostly on isolated non-overlapping frames so tackles don't confuse team colors.
-- **Smart Referee, Corner-Flag, & Spectator Rejection:**
-  - Rejects bright yellow Assistant Referees (`H 22–32`) and pale cream-yellow Main Referees (`H 10–31`, low saturation, zero blue) **outside** the goalkeeper penalty box.
-  - **Exempts the goalkeeper box** and scores distinct neon lime/yellow-green GK kits (`H 30–62`) so moving yellow-jersey goalkeepers are always preserved and prioritized as `GK`!
-  - Widens the goal-mouth X margin (`±3.5 m`) so goal-line/leaping keepers aren't clipped, while filtering motionless non-team spectators behind the goalposts (`rad65 < 0.65 m`, zero team/GK color).
-  - Removes stationary corner flags/poles (`rad65 < 1.2 m` near pitch corners on evenly spaced interpolated frames).
-- **Persistent Player Memory:**
-  - Keeps occluded players in memory for **2.5 seconds** with exponentially damped velocity projection and team-consistency penalties so tracks don't steal opponents' IDs.
-  - Stitches parallel handoff tracks and enforces an anti-flicker minimum lifetime (`≥ 0.8 s`) so players don't randomly pop in or double-count.
-  - Stitches split GK tracklets into one continuous white-ringed `GK` dot and clamps GK speed (`≤ 7.2 m/s`) to eliminate box-edge jitter.
-
-### Stage 5: Physics-Coupled Ball Trajectory Solver (`solve_physics_ball_trajectory`)
-Raw YOLO ball detections contain many false positives (white shorts, bright yellow socks, turf markers, spare balls). Our ball solver enforces real football physics:
-1. **White-Shorts & Bright-Sock Filter:** Rejects low-confidence detections inside player torsos AND rejects inner-core warm yellow/orange detections (`warm ≥ 22%`) that come from neon socks/cleats.
-2. **Static Marker Rejection:** Rejects detections stuck in empty grass (`≥ 5` hits far from all players).
-3. **2nd-Order Edge Viterbi DP:** Scores candidate trajectories over directed frame edges `(i → j)` with hard physical laws:
-   - **Free-flight law:** When no player is within `2.8 m`, a ball **cannot** turn `> 28°` (zero mid-air zigzags!) and **cannot** self-accelerate.
-   - **Player contact:** Passes, cutbacks, and shots may change direction/speed right at player feet (`≤ 2.8 m`), with bonuses when aimed at teammates or the goal mouth.
-   - **Global cross-chain reachability (`≤ 34 m/s`):** Prevents a lower-scoring false chain from teleporting the ball across the pitch.
-4. **Occluded Pass & Goal-Finish Completion (`complete_occluded_ball_paths`):**
-   - Bridges short occluded pass gaps (`≤ 1.4 s`) with smooth turf-drag deceleration.
-   - On confirmed `type == "goal"` clips (unless flagged `off_camera_goal: true`), trims any frozen post-shot shoe/shorts tail and completes the occluded finishing shot cleanly across the goal line into the net.
-
----
-
-## 3. How Live Tap-to-Track Player Speed (`km/h`) Works (`match.html`)
-
-When you tap any player dot on the 2D pitch in `match.html`:
-1. The canvas hit-tests your tap against the rendered pixel coordinates of every player in the current frame (`24 px` touch radius).
-2. Speed is computed from a **centered `0.4 s` window** (`±2 frames` at `10 fps`):
-   $$\text{speed}_{\text{km/h}} = \text{clamp}\!\left(\frac{\sqrt{(x_{t+0.2} - x_{t-0.2})^2 + (y_{t+0.2} - y_{t-0.2})^2}}{\Delta t} \times 3.6,\; 0,\; 36\right)$$
-3. An exponential moving average (`alpha = 0.22`) keeps the live floating badge smooth at `60 fps` while the clip plays, color-coded by pace zone (`< 6` Walk, `6–14` Jog, `14–21` Run, `≥ 21 km/h` Sprint), and tracks live peak speed.
-4. If the tracked player briefly disappears behind another player (`< 0.8 s`), `match.html` automatically re-attaches to the closest same-team player within `4.0 m` of their predicted position.
+```mermaid
+flowchart TD
+    RawB["Raw YOLO Ball Detections"] --> F1["1. Reject Inside-Torso White Shorts\n& Inner-Core Yellow/Orange Socks (warm >= 22%)"]
+    F1 --> F2["2. Reject Static Empty-Grass Spots\n(>= 5 Hits Far From All Players)"]
+    F2 --> DP["3. 2nd-Order Viterbi DP\n- Empty grass: NO turns > 28 deg, NO self-acceleration\n- Near player (<= 2.8m): Passes/Shots allowed\n- Cross-chain speed <= 34 m/s (Zero teleports)"]
+    DP --> Comp["4. Occluded Path & Goal Completion\n- Bridge <= 1.4s straight passes\n- On confirmed goals: trim frozen post-shot tail\n  & finish shot cleanly into the net"]
+```
 
 ---
 
-## 4. How Goalkeeping 3D Rigid-Bone Skeleton Analysis Works (`pipeline/gk_*`)
+## 4. Live Tap-to-Track Player Speed (`km/h`) in `match.html`
+
+When you click or tap any player dot on the 2D pitch (playing or paused):
 
 ```mermaid
 flowchart LR
-    GK4K["Behind-the-Goal 4K Fisheye Clip"] --> Calib["Equidistant Fisheye Calibration\n(Goalposts + 6yd/18yd Box)"]
-    Calib --> T2["gk_mocap_tier2_v3.py\n(YOLO11m-Pose + Multi-Player + 3D Gravity Ball)"]
-    T2 --> IK["gk_ik_3d_solver.py\n(Rigid-Bone 2D-IK Optimizer)"]
-    IK --> Bio["gk_biomechanics.py\n(Anatomical Limits + Turf Contact)"]
-    Bio --> Web3D["gk.html 3D Interactive Viewer\n(6 Camera Angles, Synced 30fps)"]
+    Tap["Click / Tap Player Dot\n(24 px Touch Radius)"] --> Win["0.4s Centered Window\n(Frames t-0.2s to t+0.2s)"]
+    Win --> Math["Convert m/s -> km/h\n(x 3.6, Clamped 0..36 km/h)"]
+    Math --> EMA["EMA Smooth (alpha=0.22)\nNo Jitter at 60 fps"]
+    EMA --> UI["Pulsing Halo + Floating km/h Badge\n+ HUD Pace Zone & Peak Speed"]
+    UI --> Follow["Brief Occlusion (< 0.8s)?\nAuto Re-Attach to Nearest Same-Team Player"]
 ```
 
-- **Why naive 3D pose estimation fails behind a goal net:** Off-the-shelf 3D pose models guess depth from a single view, causing limbs to expand/compress like rubber and sometimes flipping a crouching keeper to lean *backward* instead of forward!
-- **Our 2D-Reprojection-Locked Rigid-Bone IK Solver (`gk_ik_3d_solver.py`):**
-  - Hard-wires real adult anthropometric bone lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m` — **zero** bone expansion/compression).
-  - Directly minimizes 4K pixel reprojection error against YOLO11m-pose 2D keypoints through the calibrated fisheye lens model (`~1.4–10 px` accuracy).
-  - Because the torso bone is rigid (`0.53 m`), matching crouched 2D shoulder-to-hip pixels **automatically recovers the true forward lean angle (`+25° to +38°`)** instead of leaning backward!
-  - Enforces anatomical elbow/knee hinge limits (never hyper-extends) and turf contact (`min_Z ≥ 0.04 m`).
+- **EMA (Exponential Moving Average):** Blends `22%` of the newest speed reading with `78%` of the previous frame's reading so numbers glide smoothly instead of flickering wildly.
+- **Pace Zones:** `< 6 km/h` Walk (gray), `6–14` Jog (green), `14–21` Run (amber), `≥ 21 km/h` Sprint (red-orange).
 
 ---
 
-## 5. Quality Verification, Testing & Security Architecture
+## 5. Goalkeeping 3D Rigid-Bone Skeleton Lab (`pipeline/gk_*`)
 
-### Automated Verification Checklist (`pipeline/audit_data.py`)
-Every release and CI run automatically checks:
-- **Privacy & Secrets:** Zero `/Users/`, `/home/`, `C:\Users\` paths; zero GitHub/Google/AWS tokens or private keys.
-- **Match Data:** Every clip in `stats.json` has a valid `tactics_XX.json`, `0` duplicate player IDs per frame, `≤ 11` players per team simultaneously, and smooth GK velocity (`≤ 8.5 m/s`).
-- **GK Data:** Every clip in `stats.json` has a valid `mocap_XX.json` with rigid torso bone variance (`CV ≤ 0.15`).
-- **Frontend JS:** Inline `<script>` blocks in `index.html`, `match.html`, and `gk.html` pass `node --check`.
+Off-the-shelf 3D pose estimators guess depth from a single camera, causing skeletons behind a goal net to compress like rubber or lean *backward* instead of forward. Our 4-step pipeline fixes both:
 
-### Combined Highest-Resolution Highlight Reel (`pipeline/build_combined_reel.py`)
-- Reads clip order directly from `stats.json` so the combined reel matches the dashboard sequence.
-- Uses **lossless FFmpeg stream-copy (`-c copy`)** when all clips share the same codec & resolution and total size fits safely under GitHub Releases' 2.0 GB per-asset cap (`≤ 1.94 GB`).
-- Automatically falls back to the highest-bitrate hardware/CPU H.264 encode (`+faststart`) that fits cleanly under `1.94 GB` when clips are larger or mixed-resolution.
+```mermaid
+flowchart LR
+    Clip["4K Behind-Goal Fisheye Clip"] --> Calib["Equidistant Fisheye Calibration\n(Goalposts + 6yd/18yd Box)"]
+    Calib --> Pose2D["YOLO11m-Pose 4K Keypoints\n+ 3D Gravity Ball Tracker"]
+    Pose2D --> IK["Rigid-Bone 2D-IK Solver\n(Fixed Human Bone Lengths +\nMinimize 4K Pixel Error)"]
+    IK --> Bio["Biomechanics Filter\n(No Hyper-Extension +\nTurf Ground Contact >= 4 cm)"]
+    Bio --> View3D["gk.html 3D Interactive Lab\n(6 Camera Views, 30 fps Sync)"]
+```
 
-### Periodic Security Scanning (`.github/`)
-- **Dependabot (`.github/dependabot.yml`):** Opens weekly PRs for vulnerable or outdated `pip` and `github-actions` packages.
-- **GitHub Actions (`.github/workflows/security-and-ci.yml`):** Runs on every push, PR, and weekly Monday cron (`0 3 * * 1`):
-  1. `pip-audit` — checks every installed Python package against PyPI/OSV CVE advisories,
-  2. `bandit` — static security analysis across `pipeline/`,
-  3. `pipeline/audit_data.py` — data integrity, privacy, secret & JS syntax verification,
-  4. `pytest -v tests/` — unit tests for ball physics, referee/GK classifiers, rigid-bone biomechanics, and reel ordering.
+- **IK (Inverse Kinematics) in Plain English:** Instead of letting joints float freely, we lock every bone to real human lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m`) and rotate the joints until the 3D skeleton's shadow lands right on top of the 4K video pixels (`~1.4–10 px` accuracy).
+- **Why Forward Lean Works Automatically:** Because a rigid `0.53 m` torso looks shorter on camera when you crouch forward (perspective foreshortening), the IK optimizer *must* tilt the torso forward (`+25° to +38°`) to match the real 4K shoulder & hip pixels!
 
 ---
 
-## 6. Practical Tips & Advice for Future Matches
+## 6. Combined High-Res Reels, Automated Checks & Weekly Security
 
-1. **Always visually verify before publishing:** Inspect the overlay JPEGs (for Match) or side-view overlay video (for GK) on 1–2 clips first before running a full 20-clip batch.
-2. **Don't trust on-screen scoreboard overlays:** Automated camera scoreboards often miscount goals — verify goal timestamps directly against the video.
-3. **Never rely on crowd noise alone:** Friendly matches have ambient chatter and no whistles; detect events from ball/box motion and confirm visually.
-4. **Match kit color mode to the match:** Set `"color_mode": "orange_vs_blue"` in calibration JSON when teams wear distinct Orange vs Sky-Blue kits, or `"light_vs_dark"` when a team wears mixed light jerseys (White/Orange) against dark jerseys (Blue/Black).
-5. **Keep raw videos outside the Git repo:** Store 20+ GB raw recordings on local/external drives, upload highlight clips + the combined highest-res reel to GitHub Releases via `./publish_match.sh` or `./publish_gk.sh`, and keep the Git repository tiny (`< 5 MB`) forever.
+```mermaid
+flowchart LR
+    Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (11 Unit & Physics Tests)"]
+    Trigger --> J2["Job 2: Dependency CVE Scan\n- pip-audit vs PyPI / OSV Advisories"]
+    Dep["Weekly Dependabot\n(Monday 04:00 UTC)"] --> PR["Automatic Security & Version Update PRs"]
+```
+
+- **Combined Highest-Res Highlight Reel (`pipeline/build_combined_reel.py`):** Reads exact clip order from `stats.json`. When clips share codec/resolution and fit safely under GitHub Releases' 2 GB cap (`≤ 1.94 GB`), FFmpeg uses **lossless stream-copy (`-c copy`)** in a few seconds with zero quality loss. Otherwise it encodes at the highest H.264 bitrate that fits under `1.94 GB` with `+faststart` for instant browser playback.
+- **Privacy & Integrity Guard (`pipeline/audit_data.py`):** Automatically blocks any `/Users/` or `/home/` path leaks, secret tokens, duplicate player IDs, `> 11` players/team, teleporting goalkeepers, or broken HTML/JS syntax.
+
+---
+
+## 7. Practical Advice for Future Analyses
+
+1. **Verify overlays on 1–2 clips first** before running a full 20-clip match batch.
+2. **Never trust automated camera scoreboards** — verify goals directly from the video.
+3. **Focus on ball & box action, not crowd noise** — friendly matches have ambient chatter and no whistles.
+4. **Pick the right jersey color mode** in calibration JSON (`orange_vs_blue` vs `light_vs_dark`).
+5. **Keep raw videos outside Git:** Store 20+ GB recordings locally, upload highlight clips + the combined highest-res reel to GitHub Releases via `./publish_match.sh` or `./publish_gk.sh`, and keep the repo lightweight forever.
