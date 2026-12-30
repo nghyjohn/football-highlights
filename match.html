@@ -311,15 +311,64 @@ const TAC = (() => {
   let viewMode = "auto"; // "auto" | "full" | "left" | "right"
   let showShape = true, showDefLines = true, showTrails = true, showPress = false;
   let curX0 = 0, curX1 = 101.2;
+  let selectedId = null, selectedTeam = null, selectedIsGk = 0;
+  let lastSelPos = null, smoothKmh = 0.0, peakKmh = 0.0, lastScreenPlayers = [];
+
+  function canvasCoords(ev) {
+    const rect = canvas.getBoundingClientRect();
+    return [
+      (ev.clientX - rect.left) * (canvas.width / Math.max(1, rect.width)),
+      (ev.clientY - rect.top) * (canvas.height / Math.max(1, rect.height)),
+    ];
+  }
+
+  function hitTestPlayer(mx, my) {
+    let best = null, bestD = 24;
+    for (const p of lastScreenPlayers) {
+      const d = Math.hypot(p.cx - mx, p.cy - my);
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best;
+  }
+
+  function clearSelection() {
+    selectedId = null; selectedTeam = null; selectedIsGk = 0;
+    lastSelPos = null; smoothKmh = 0.0; peakKmh = 0.0;
+  }
 
   function init(el) {
     canvas = el;
     ctx = canvas.getContext("2d");
+    canvas.style.touchAction = "manipulation";
+    canvas.addEventListener("pointerdown", ev => {
+      const [mx, my] = canvasCoords(ev);
+      const hit = hitTestPlayer(mx, my);
+      if (hit) {
+        if (selectedId === hit.id) {
+          clearSelection();
+        } else {
+          selectedId = hit.id;
+          selectedTeam = hit.team;
+          selectedIsGk = hit.isGk;
+          smoothKmh = hit.kmh;
+          peakKmh = hit.kmh;
+          lastSelPos = { x: hit.x, y: hit.y, vx: hit.vx, vy: hit.vy, t: tSec };
+        }
+      } else if (selectedId !== null) {
+        clearSelection();
+      }
+    });
+    canvas.addEventListener("pointermove", ev => {
+      if (ev.pointerType === "touch") return;
+      const [mx, my] = canvasCoords(ev);
+      canvas.style.cursor = hitTestPlayer(mx, my) ? "pointer" : "default";
+    });
     requestAnimationFrame(loop);
   }
 
   function loadClip(tacJson, durSec) {
     data = tacJson;
+    clearSelection();
     clipDur = (tacJson && tacJson.frames && tacJson.frames.length)
       ? Math.max(durSec || 10, tacJson.frames[tacJson.frames.length - 1].t)
       : (durSec || 15);
@@ -427,7 +476,30 @@ const TAC = (() => {
       const y = pa[4] + (pb[4] - pa[4]) * u;
       const vx = (pb[3] - pp[3]) / dtV;
       const vy = (pb[4] - pp[4]) / dtV;
-      return { id, team, isGk, x, y, vx, vy };
+      // Centered ~0.4s window speed (km/h) for smooth, physically accurate live readout
+      let pA = null, tA = A.t, pB = null, tB = A.t;
+      for (let off = 2; off >= 0; off--) {
+        const idx = i0 - off;
+        if (idx >= 0) {
+          const hit = frs[idx].p.find(q => q[0] === id);
+          if (hit) { pA = hit; tA = frs[idx].t; break; }
+        }
+      }
+      for (let off = 2; off >= 0; off--) {
+        const idx = i0 + off;
+        if (idx < frs.length) {
+          const hit = frs[idx].p.find(q => q[0] === id);
+          if (hit) { pB = hit; tB = frs[idx].t; break; }
+        }
+      }
+      let kmh = 0.0;
+      if (pA && pB && tB - tA >= 0.08) {
+        const dMeters = Math.hypot(pB[3] - pA[3], pB[4] - pA[4]);
+        kmh = Math.min(36.0, Math.max(0.0, (dMeters / (tB - tA)) * 3.6));
+      } else {
+        kmh = Math.min(36.0, Math.hypot(vx, vy) * 3.6);
+      }
+      return { id, team, isGk, x, y, vx, vy, kmh };
     });
 
     let ball = null;
@@ -605,9 +677,10 @@ const TAC = (() => {
       for (const id of Object.keys(trailMap)) {
         const tr = trailMap[id];
         if (tr.pts.length < 2) continue;
+        const isSel = selectedId !== null && String(selectedId) === String(id);
         ctx.save();
-        ctx.strokeStyle = tr.team === 1 ? "rgba(251,146,60,0.42)" : "rgba(96,165,250,0.42)";
-        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = isSel ? "rgba(250,204,21,0.92)" : (tr.team === 1 ? "rgba(251,146,60,0.42)" : "rgba(96,165,250,0.42)");
+        ctx.lineWidth = isSel ? 3.2 : 2.0;
         ctx.lineCap = "round";
         ctx.beginPath();
         tr.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(px(pt[0]), py(pt[1])) : ctx.lineTo(px(pt[0]), py(pt[1])));
@@ -644,26 +717,71 @@ const TAC = (() => {
       }
     }
 
-    // 7. Draw Players (Clean Tactical Dots + Velocity Arrows + GK Ring — NO Skeletons!)
+    // 7. Track Selected Player Continuity + Draw Players (Clean Tactical Dots + Live Speed Badge!)
+    let selPlayer = null;
+    if (selectedId !== null) {
+      selPlayer = samp.players.find(p => p.id === selectedId) || null;
+      // Seamless auto-follow if the player's track ID hands off briefly (< 0.8s, same team, <= 4.0m)
+      if (!selPlayer && lastSelPos && Math.abs(tSec - lastSelPos.t) <= 0.8) {
+        const dtGap = Math.max(0, tSec - lastSelPos.t);
+        const predX = lastSelPos.x + lastSelPos.vx * Math.min(dtGap, 0.4);
+        const predY = lastSelPos.y + lastSelPos.vy * Math.min(dtGap, 0.4);
+        let bestCand = null, bestDist = 4.0;
+        for (const p of samp.players) {
+          if (p.team !== selectedTeam) continue;
+          const d = Math.hypot(p.x - predX, p.y - predY);
+          if (d < bestDist) { bestDist = d; bestCand = p; }
+        }
+        if (bestCand) {
+          selectedId = bestCand.id;
+          selectedIsGk = bestCand.isGk;
+          selPlayer = bestCand;
+        }
+      }
+      if (selPlayer) {
+        if (Math.abs(tSec - (lastSelPos ? lastSelPos.t : tSec)) > 0.5) {
+          smoothKmh = selPlayer.kmh;
+          peakKmh = selPlayer.kmh;
+        } else {
+          smoothKmh += (selPlayer.kmh - smoothKmh) * 0.22;
+          if (selPlayer.kmh > peakKmh) peakKmh = selPlayer.kmh;
+        }
+        lastSelPos = { x: selPlayer.x, y: selPlayer.y, vx: selPlayer.vx, vy: selPlayer.vy, t: tSec };
+      }
+    }
+
+    lastScreenPlayers = [];
     for (const p of samp.players) {
       const cx = px(p.x), cy = py(p.y);
+      lastScreenPlayers.push({ id: p.id, team: p.team, isGk: p.isGk, cx, cy, x: p.x, y: p.y, vx: p.vx, vy: p.vy, kmh: p.kmh });
+      const isSel = selPlayer && p.id === selPlayer.id;
       const spd = Math.hypot(p.vx, p.vy);
       if (spd > 0.7) {
         const len = Math.min(20, spd * 2.8);
         const ang = Math.atan2(p.vy, p.vx);
         const ex = cx + Math.cos(ang) * len, ey = cy + Math.sin(ang) * len;
-        ctx.strokeStyle = p.team === 1 ? "rgba(253,186,116,0.9)" : "rgba(147,197,253,0.9)";
-        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = isSel ? "#fde047" : (p.team === 1 ? "rgba(253,186,116,0.9)" : "rgba(147,197,253,0.9)");
+        ctx.lineWidth = isSel ? 2.6 : 2.0;
         ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+      }
+      if (isSel) {
+        const pulse = 13.5 + Math.sin(performance.now() / 170) * 1.8;
+        ctx.save();
+        ctx.strokeStyle = "rgba(250,204,21,0.92)";
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(cx, cy, pulse, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "rgba(250,204,21,0.16)";
+        ctx.fill();
+        ctx.restore();
       }
       // Subtle drop shadow
       ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.beginPath(); ctx.arc(cx + 1.5, cy + 2, p.isGk ? 9.5 : 7.8, 0, Math.PI * 2); ctx.fill();
       // Main jersey dot
       ctx.fillStyle = p.team === 1 ? "#f97316" : "#3b82f6";
-      ctx.beginPath(); ctx.arc(cx, cy, p.isGk ? 9.2 : 7.4, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = p.isGk ? "#fde047" : "#0f172a";
-      ctx.lineWidth = p.isGk ? 2.4 : 1.7;
+      ctx.beginPath(); ctx.arc(cx, cy, p.isGk ? 9.2 : (isSel ? 8.2 : 7.4), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = isSel ? "#ffffff" : (p.isGk ? "#fde047" : "#0f172a");
+      ctx.lineWidth = isSel ? 2.5 : (p.isGk ? 2.4 : 1.7);
       ctx.stroke();
       if (p.isGk) {
         ctx.fillStyle = "#0b1120";
@@ -672,6 +790,29 @@ const TAC = (() => {
         ctx.fillText("GK", cx, cy + 2.6);
         ctx.textAlign = "left";
       }
+    }
+
+    // Floating Live Speed Badge above selected player (updates smoothly during playback!)
+    if (selPlayer) {
+      const scx = px(selPlayer.x), scy = py(selPlayer.y);
+      const dispKmh = smoothKmh;
+      const spdCol = dispKmh >= 21 ? "#f87171" : (dispKmh >= 14 ? "#fbbf24" : (dispKmh >= 6 ? "#4ade80" : "#cbd5e1"));
+      const txt = `${dispKmh.toFixed(1)} km/h`;
+      ctx.save();
+      ctx.font = "800 11.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      const tw = ctx.measureText(txt).width;
+      const bw = tw + 22, bh = 22;
+      const bx = Math.max(8, Math.min(W - bw - 8, scx - bw * 0.5));
+      const by = scy < 42 ? (scy + 18) : (scy - 38);
+      ctx.fillStyle = "rgba(11,17,32,0.90)";
+      ctx.strokeStyle = spdCol;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = spdCol;
+      ctx.beginPath(); ctx.arc(bx + 9, by + bh * 0.5, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#f8fafc";
+      ctx.fillText(txt, bx + 16, by + 15);
+      ctx.restore();
     }
 
     // 8. Draw Ball
@@ -701,12 +842,21 @@ const TAC = (() => {
       const oBox = orangeOut.filter(p => (p.x <= 17.5 || p.x >= L - 17.5) && p.y >= 13.5 && p.y <= 54.5).length;
       const bBox = blueOut.filter(p => (p.x <= 17.5 || p.x >= L - 17.5) && p.y >= 13.5 && p.y <= 54.5).length;
       const srcTag = (data && data.gk_cam_assisted) ? "DUAL-CAM (+GK CAM)" : "TRACKED";
+      let selHtml = `<span style="color:#94a3b8;">Tap player → km/h</span>`;
+      if (selPlayer) {
+        const pace = smoothKmh >= 21 ? "Sprint" : (smoothKmh >= 14 ? "Run" : (smoothKmh >= 6 ? "Jog" : "Walk"));
+        const pCol = smoothKmh >= 21 ? "#f87171" : (smoothKmh >= 14 ? "#fbbf24" : "#4ade80");
+        const role = selPlayer.isGk ? "GK" : (selPlayer.team === 1 ? "Orange" : "Blue");
+        selHtml = `<span style="color:${pCol};font-weight:700;">⚡ ${role}: ${smoothKmh.toFixed(1)} km/h (${pace} • Peak ${peakKmh.toFixed(1)}) <button onclick="TAC.clearSelection()" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-weight:800;padding:0 3px;">✕</button></span>`;
+      } else if (selectedId !== null) {
+        selHtml = `<span style="color:#94a3b8;">⚡ Player off-screen (Peak ${peakKmh.toFixed(1)} km/h) <button onclick="TAC.clearSelection()" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-weight:800;padding:0 3px;">✕</button></span>`;
+      }
       hud.innerHTML = `
         <span style="color:#4ade80;"><strong>⚽ ${srcTag}</strong> (${tSec.toFixed(1)}s)</span>
-        <span style="color:#fdba74;"><strong>Orange:</strong> ${orangeOut.length} (${span(orangeOut)})</span>
-        <span style="color:#93c5fd;"><strong>Blue:</strong> ${blueOut.length} (${span(blueOut)})</span>
-        <span><strong>Box:</strong> ${oBox}O vs ${bBox}B</span>
-        ${oLineDist != null && bLineDist != null ? `<span><strong>Def Lines:</strong> O:${oLineDist.toFixed(0)}m / B:${bLineDist.toFixed(0)}m</span>` : ""}
+        <span style="color:#fdba74;"><strong>O:</strong> ${orangeOut.length}</span>
+        <span style="color:#93c5fd;"><strong>B:</strong> ${blueOut.length}</span>
+        <span><strong>Box:</strong> ${oBox}O/${bBox}B</span>
+        ${selHtml}
       `;
     }
   }
@@ -732,7 +882,7 @@ const TAC = (() => {
     requestAnimationFrame(loop);
   }
 
-  return { init, loadClip, setView, setSpeed, setSync, setOpt, togglePlay, setSliderFrac };
+  return { init, loadClip, setView, setSpeed, setSync, setOpt, togglePlay, setSliderFrac, clearSelection };
 })();
 
 const params = new URLSearchParams(location.search);
