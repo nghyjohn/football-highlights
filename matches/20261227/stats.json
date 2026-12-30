@@ -1,6 +1,6 @@
 {
   "id": "20261227",
-  "title": "Orange vs Blue \u2014 11v11 Friendly",
+  "title": "Orange vs Blue — 11v11 Friendly",
   "date": "2026-12-27",
   "format": "11v11 Friendly Match",
   "active_minutes": 93,
@@ -13,12 +13,16 @@
   "home_team": {
     "name": "Orange",
     "color": "#f97316",
-    "sub": "Attacking Right \u2192 \u2022 1st-Half 2\u20130 Lead"
+    "sub": "Attacking Right → • 1st-Half 2–0 Lead",
+    "name_zh": "橙隊",
+    "sub_zh": "上半場攻右邊 → • 領先 2–0 就開始鬆懈"
   },
   "away_team": {
     "name": "Blue",
     "color": "#3b82f6",
-    "sub": "\u2190 Attacking Left \u2022 2nd-Half Rally"
+    "sub": "← Attacking Left • 2nd-Half Rally",
+    "name_zh": "藍隊",
+    "sub_zh": "← 攻左邊 • 下半場發神經連追兩粒"
   },
   "score": {
     "home": 3,
@@ -30,19 +34,25 @@
   },
   "narrative": [
     {
-      "heading": "0'\u201346' \u2022 Orange Takes 2\u20130 Control",
+      "heading": "0'–46' • Orange Takes 2–0 Control",
       "color": "#f97316",
-      "text": "Orange opened the scoring at 11:57 and doubled their advantage at 29:02 on a right-flank surge, while the Orange goalkeeper kept Blue out with key saves at 21:36 and 43:05. Orange almost made it 3\u20130 on a 43:57 1v1 breakaway."
+      "text": "Orange opened the scoring at 11:57 and doubled their advantage at 29:02 on a right-flank surge, while the Orange goalkeeper kept Blue out with key saves at 21:36 and 43:05. Orange almost made it 3–0 on a 43:57 1v1 breakaway.",
+      "heading_zh": "0'–46' • 橙隊半場 2–0，差啲以為提早收工",
+      "text_zh": "橙隊 11:57 先開紀錄，29:02 右路再劏穿防線拉開到 2–0；其間靠橙隊龍門 21:36 同 43:05 連環幫手執屎先保住不失。43:57 仲有個單刀射失，如果唔係半場已經炒到對面想退group。"
     },
     {
-      "heading": "48'\u201375' \u2022 Blue Fights Back to 2\u20132",
+      "heading": "48'–75' • Blue Fights Back to 2–2",
       "color": "#3b82f6",
-      "text": "After a diving Blue block denied Orange at 49:26, Blue stormed back with a curling screamer at 55:14, threatened repeatedly (59:28 near miss, 61:15 free kick), and equalized at 74:28 from the top of the box."
+      "text": "After a diving Blue block denied Orange at 49:26, Blue stormed back with a curling screamer at 55:14, threatened repeatedly (59:28 near miss, 61:15 free kick), and equalized at 74:28 from the top of the box.",
+      "heading_zh": "48'–75' • 藍隊醒水反撲，橙隊中場集體斷片變 2–2",
+      "text_zh": "藍隊 49:26 飛身擋波救命之後成隊上晒電：55:14 一記世界波彎死入網吹響反攻號角，跟住狂轟（59:28 險過剃頭、61:15 罰球嚇到出汗），終於 74:28 禁區頂抽入追平 2–2，橙隊成條防線似遊緊魂。"
     },
     {
-      "heading": "76'\u201393' \u2022 Late Orange Winner (3\u20132)",
+      "heading": "76'–93' • Late Orange Winner (3–2)",
       "color": "#22c55e",
-      "text": "Orange regained momentum with a slick 75:43 dribble and struck the decisive 3\u20132 winner at 80:17, before creating two dramatic late breakaways (90:14 scramble, 91:00 wide) to seal the win."
+      "text": "Orange regained momentum with a slick 75:43 dribble and struck the decisive 3–2 winner at 80:17, before creating two dramatic late breakaways (90:14 scramble, 91:00 wide) to seal the win.",
+      "heading_zh": "76'–93' • 橙隊 80 分鐘絕殺 3–2，尾段兩球單刀仲要玩心跳",
+      "text_zh": "畀人追平先識醒！75:43 中場靚轉身搶返氣勢，80:17 終於禁區射入 3–2 絕殺。點知補時連續兩球單刀（90:14 門前混戰、91:00 射去鐵絲網）都唔入，係都要搞到大家食住降血壓藥完場。"
     }
   ],
   "metrics": {
@@ -200,7 +210,9 @@
       "title": "Right-Wing Breakaway",
       "description": "Long through ball down the right wing into the penalty box; shot/cross deflected near goal.",
       "filename": "HL_01_06m28s_CHANCE_Orange.mp4",
-      "size_mb": 27.4
+      "size_mb": 27.4,
+      "title_zh": "右路爆落底，射極都係擦邊球",
+      "description_zh": "一腳直線放去右路空晒，可惜入到禁區嗰下猶豫半秒，射又唔似射、傳又唔似傳，畀人擋走晒啲勢頭。"
     },
     {
       "id": 2,
@@ -212,10 +224,12 @@
       "type": "goal",
       "team": "Orange",
       "score_after": "1-0",
-      "title": "GOAL \u2014 Orange (1\u20130)",
+      "title": "GOAL — Orange (1–0)",
       "description": "Orange breaks through into the right box and slots home the opening goal.",
       "filename": "HL_02_11m50s_GOAL_Orange_1-0.mp4",
-      "size_mb": 31.2
+      "size_mb": 31.2,
+      "title_zh": "入波啦 — 橙隊開齋 (1–0)",
+      "description_zh": "藍隊右邊防線唔知去咗邊度食花生，橙隊順順利利殺入禁區冷靜射入，多謝晒送大禮。"
     },
     {
       "id": 3,
@@ -230,7 +244,9 @@
       "title": "Left-Flank Shot Wide",
       "description": "Blue surges down the left side and fires an effort just wide behind the left goal.",
       "filename": "HL_03_14m42s_CHANCE_Blue.mp4",
-      "size_mb": 39.1
+      "size_mb": 39.1,
+      "title_zh": "藍隊左路抽射打飛機擦柱出界",
+      "description_zh": "藍隊左路殺到落嚟氣勢好勁，點知最後一腳炒咗粉斜出左柱，龍門企喺度目送都唔使郁。"
     },
     {
       "id": 4,
@@ -245,7 +261,9 @@
       "title": "Shot Over the Bar",
       "description": "Orange works an opening near the right corner of the box and blasts the ball over the fence.",
       "filename": "HL_04_19m40s_CHANCE_Orange.mp4",
-      "size_mb": 31.1
+      "size_mb": 31.1,
+      "title_zh": "禁區角大力一腳幫隔離場送波",
+      "description_zh": "橙隊喺右邊禁區角明明有大把時間瞄準，結果一腳抽到飛過鐵絲網，師兄你踢緊欖球咩？"
     },
     {
       "id": 5,
@@ -260,7 +278,9 @@
       "title": "Left-Wing Shot Saved",
       "description": "Blue drives down the left wing and gets a shot off, cleanly caught by the Orange goalkeeper.",
       "filename": "HL_05_21m27s_CHANCE_Blue.mp4",
-      "size_mb": 33.3
+      "size_mb": 33.3,
+      "title_zh": "左路抽射唔夠辣，龍門當熱身接實",
+      "description_zh": "藍隊左翼推到入去起腳，惜在角度正得濟，橙隊龍門舒舒服服雙手攬實，順便影張相都仲得。"
     },
     {
       "id": 6,
@@ -275,7 +295,9 @@
       "title": "Close-Range Chance",
       "description": "Rapid Blue move into the left penalty area produces a sharp effort just denied.",
       "filename": "HL_06_24m56s_CHANCE_Blue.mp4",
-      "size_mb": 25.5
+      "size_mb": 25.5,
+      "title_zh": "近門亂射一通，爭少少就執雞成功",
+      "description_zh": "藍隊左路快速滲入殺到埋門，近距離起腳勁急但係畀人硬擋，前鋒嗰刻應該想揼地。"
     },
     {
       "id": 7,
@@ -290,7 +312,9 @@
       "title": "Counter-Attack Threat",
       "description": "End-to-end Blue counter into the left box ends with a tight chance near the post.",
       "filename": "HL_07_27m54s_CHANCE_Blue.mp4",
-      "size_mb": 29.4
+      "size_mb": 29.4,
+      "title_zh": "快打反擊殺到近柱，差張紙咁厚",
+      "description_zh": "兩邊對攻快過趕地鐵尾班車，藍隊反擊衝到左邊近柱起腳，角度窄到連針都插唔入，最後無功而還。"
     },
     {
       "id": 8,
@@ -302,10 +326,12 @@
       "type": "goal",
       "team": "Orange",
       "score_after": "2-0",
-      "title": "GOAL \u2014 Orange (2\u20130)",
-      "description": "Orange surges down the right flank and finishes clinically to double the lead to 2\u20130.",
+      "title": "GOAL — Orange (2–0)",
+      "description": "Orange surges down the right flank and finishes clinically to double the lead to 2–0.",
       "filename": "HL_08_28m51s_GOAL_Orange_2-0.mp4",
-      "size_mb": 35.0
+      "size_mb": 35.0,
+      "title_zh": "入波啦 — 橙隊再下一城 (2–0)",
+      "description_zh": "又係右路！藍隊左閘好似開咗隱形模式，橙隊推順再冷靜射入，輕輕鬆鬆領先 2–0。"
     },
     {
       "id": 9,
@@ -320,7 +346,9 @@
       "title": "Right-Wing Strike",
       "description": "Fast Orange transition down the right wing ends in a driven effort at the right goal.",
       "filename": "HL_09_35m08s_CHANCE_Orange.mp4",
-      "size_mb": 27.4
+      "size_mb": 27.4,
+      "title_zh": "右翼快攻地波勁抽，嚇親門將",
+      "description_zh": "橙隊轉守為攻又係交右路爆過去，禁區邊抽一腳地波幾有火，不過對面未至於咁快投降。"
     },
     {
       "id": 10,
@@ -335,7 +363,9 @@
       "title": "Left-Box Shot Deflected Wide",
       "description": "Blue attacks the left penalty area before the Orange goalkeeper parries the effort wide.",
       "filename": "HL_10_42m52s_CHANCE_Blue.mp4",
-      "size_mb": 42.8
+      "size_mb": 42.8,
+      "title_zh": "左邊禁區起腳，橙隊龍門一手拍走",
+      "description_zh": "藍隊終於攻到入左路禁區起腳，好彩橙隊龍門未瞓著，反應快手一掌拍出底線救駕。"
     },
     {
       "id": 11,
@@ -350,7 +380,9 @@
       "title": "Dramatic 1v1 Miss",
       "description": "Midfield interception sparks a 1v1 Orange breakaway that narrowly misses, leaving the Blue defender with hands on head.",
       "filename": "HL_11_43m50s_CHANCE_Orange.mp4",
-      "size_mb": 27.2
+      "size_mb": 27.2,
+      "title_zh": "單刀都可以射失？藍隊後衛抱頭感謝上天",
+      "description_zh": "中場截到個靚波變黃金單刀，點知射得仲離譜過傳波！對面藍隊後衛原本都放棄人生，見到出界即刻抱頭笑住執返身彩。"
     },
     {
       "id": 12,
@@ -365,7 +397,9 @@
       "title": "Edge-of-Box Strike & Flying Block",
       "description": "Orange drives down the right and fires from the edge of the box (49:25), denied by a diving block/save for a corner.",
       "filename": "HL_12_49m12s_CHANCE_Orange.mp4",
-      "size_mb": 44.8
+      "size_mb": 44.8,
+      "title_zh": "禁區邊勁抽，藍隊飛身用肉身堵槍眼",
+      "description_zh": "橙隊右路推順喺禁區邊怒射（49:25），點知藍隊條友發神經飛身剷出嚟用成個人擋走變角球，呢球算佢救全家。"
     },
     {
       "id": 13,
@@ -380,7 +414,9 @@
       "title": "Lobbed Effort Over Goal",
       "description": "Fast Blue break into the left half ends with a lofted shot bouncing over the left goal.",
       "filename": "HL_13_52m20s_CHANCE_Blue.mp4",
-      "size_mb": 35.1
+      "size_mb": 35.1,
+      "title_zh": "藍隊扮笠射結果笠高過個龍",
+      "description_zh": "快攻殺到左半場見到龍門出少少，諗住扮朗拿甸奴笠死佢，結果球波高到可以過天橋。"
     },
     {
       "id": 14,
@@ -392,10 +428,12 @@
       "type": "goal",
       "team": "Blue",
       "score_after": "2-1",
-      "title": "GOAL \u2014 Blue (2\u20131) Screamer",
+      "title": "GOAL — Blue (2–1) Screamer",
       "description": "Standout curling strike by Blue into the left goal to pull one back.",
       "filename": "HL_14_55m06s_GOAL_Blue_2-1.mp4",
-      "size_mb": 31.3
+      "size_mb": 31.3,
+      "title_zh": "世界波！藍隊彎死入網追近 (2–1)",
+      "description_zh": "唔講笑，呢球藍隊禁區外起腳彎到似開外掛直飛死角，橙隊龍門跳到盡都係做背景板，全場要寫個服字。"
     },
     {
       "id": 15,
@@ -410,7 +448,9 @@
       "title": "Fierce Near Miss / Save",
       "description": "Blue unleashes a powerful strike at the left goal that narrowly misses.",
       "filename": "HL_15_59m18s_CHANCE_Blue.mp4",
-      "size_mb": 33.3
+      "size_mb": 33.3,
+      "title_zh": "藍隊怒轟一腳，擦柱飛過嚇到腳軟",
+      "description_zh": "追完一粒之後藍隊上晒頭，又喺左路拉弓勁抽，球波貼住門楣/門柱飛過，橙隊防線個個面青青。"
     },
     {
       "id": 16,
@@ -425,7 +465,9 @@
       "title": "Dangerous Free Kick",
       "description": "Direct Blue strike from outside the left box sails inches past the target.",
       "filename": "HL_16_61m09s_CHANCE_Blue.mp4",
-      "size_mb": 25.5
+      "size_mb": 25.5,
+      "title_zh": "危險罰球貼柱掠過，人牆企嚟擺設",
+      "description_zh": "左邊禁區外直射罰球勁有質素，擦住門柱出界，橙隊個人牆基本上只係負責遮住自己龍門視線。"
     },
     {
       "id": 17,
@@ -440,7 +482,9 @@
       "title": "Through Ball Past the Line",
       "description": "Blue slices through the left channel with a pacey through ball that just runs out past the goal line.",
       "filename": "HL_17_69m04s_CHANCE_Blue.mp4",
-      "size_mb": 38.9
+      "size_mb": 38.9,
+      "title_zh": "直線放得太重手，前鋒騎電單車都追唔到",
+      "description_zh": "藍隊左路諗住一腳劏穿防線，創意滿分、腳法零分，球波直飛出底線，隊友跑兩步即刻舉手叫收工。"
     },
     {
       "id": 18,
@@ -452,10 +496,12 @@
       "type": "goal",
       "team": "Blue",
       "score_after": "2-2",
-      "title": "GOAL \u2014 Blue (2\u20132) Equalizer",
-      "description": "After an initial deflection in the left box, Blue collects at the top of the arc and fires home at 74:28 to level at 2\u20132.",
+      "title": "GOAL — Blue (2–2) Equalizer",
+      "description": "After an initial deflection in the left box, Blue collects at the top of the arc and fires home at 74:28 to level at 2–2.",
       "filename": "HL_18_74m12s_GOAL_Blue_2-2.mp4",
-      "size_mb": 46.8
+      "size_mb": 46.8,
+      "title_zh": "入波啦 — 藍隊禁區頂抽入追平 (2–2)！",
+      "description_zh": "橙隊解圍解唔清拖泥帶水，藍隊執到死雞喺禁區頂冷靜一腳抽死入網（74:28）！領先兩球都可以玩到追平，橙隊更衣室要準備開批鬥大會。"
     },
     {
       "id": 19,
@@ -470,7 +516,9 @@
       "title": "Skill Dribble & Run",
       "description": "Slick midfield turn beats the marker and sparks a surging run into the right box.",
       "filename": "HL_19_75m41s_SKILL_Orange.mp4",
-      "size_mb": 27.3
+      "size_mb": 27.3,
+      "title_zh": "中場靚轉身過人，終於有返啲星味",
+      "description_zh": "畀人追平之後橙隊終於肯落力，中場一個乾脆轉身甩開緊逼再帶波殺入右路禁區，似返隊踢波嘅人。"
     },
     {
       "id": 20,
@@ -482,10 +530,12 @@
       "type": "goal",
       "team": "Orange",
       "score_after": "3-2",
-      "title": "GOAL \u2014 Orange (3\u20132) Winner",
-      "description": "Orange converts in the right penalty area to reclaim the lead at 3\u20132.",
+      "title": "GOAL — Orange (3–2) Winner",
+      "description": "Orange converts in the right penalty area to reclaim the lead at 3–2.",
       "filename": "HL_20_80m10s_GOAL_Orange_3-2.mp4",
-      "size_mb": 29.4
+      "size_mb": 29.4,
+      "title_zh": "絕殺啦 — 橙隊 3–2 搶返條命！",
+      "description_zh": "80 分鐘橙隊右邊禁區把握機會一腳搞掂，重奪 3–2 領先，頭先準備好嘅檢討講稿即刻可以撕爛。"
     },
     {
       "id": 21,
@@ -500,7 +550,9 @@
       "title": "End-to-End Counter",
       "description": "Orange effort at the right goal is immediately met by a fast Blue counter-attack.",
       "filename": "HL_21_81m36s_CHANCE_Orange.mp4",
-      "size_mb": 34.9
+      "size_mb": 34.9,
+      "title_zh": "你攻完我又打反擊，兩隊中場已經宣布罷工",
+      "description_zh": "尾段體能見底，橙隊攻完右邊龍門一甩腳，藍隊即刻打番轉頭，兩隊中場全部企喺中間喘氣睇戲。"
     },
     {
       "id": 22,
@@ -515,7 +567,9 @@
       "title": "Right-Box Shot Blocked",
       "description": "Late Orange foray into the right penalty area ends with a shot blocked and cleared behind.",
       "filename": "HL_22_88m45s_CHANCE_Orange.mp4",
-      "size_mb": 33.0
+      "size_mb": 33.0,
+      "title_zh": "尾段殺入右禁區，射門畀人封死",
+      "description_zh": "88 分鐘橙隊仲想多入一粒鎖定勝局，點知禁區起腳慢半拍畀人封晒角度清出底線。"
     },
     {
       "id": 23,
@@ -530,7 +584,9 @@
       "title": "1v1 Breakaway & Scramble",
       "description": "Tense 90th-minute Orange breakaway and goalmouth rebound scramble.",
       "filename": "HL_23_90m06s_CHANCE_Orange.mp4",
-      "size_mb": 32.9
+      "size_mb": 32.9,
+      "title_zh": "90 分鐘單刀變門前大混戰，踢到似打麻雀",
+      "description_zh": "補時單刀又唔一腳解決，搞到門前彈來彈去混戰一輪，睇片都睇到心臟病發。"
     },
     {
       "id": 24,
@@ -545,10 +601,14 @@
       "title": "Late Breakaway Shot Wide",
       "description": "Incisive through ball puts Orange through on the right goal, but the finish sails wide into the fence.",
       "filename": "HL_24_90m51s_CHANCE_Orange.mp4",
-      "size_mb": 33.1
+      "size_mb": 33.1,
+      "title_zh": "最後一擊單刀又射去鐵絲網，收工啦師兄",
+      "description_zh": "隊友一腳絕世直線送你單刀埋齋，結果推完再射出界撞落鐵絲網——好彩已經領先 3–2，唔係今晚實畀隊友喺 group 鞭屍到天光。"
     }
   ],
   "combined_video": "MATCH_20261227_Highlights_1440p.mp4",
   "combined_resolution": "1440p",
-  "combined_size_mb": 795.7
+  "combined_size_mb": 795.7,
+  "format_zh": "11人友誼賽（半場以為贏硬系列）",
+  "camera_zh": "4K30 XbotGo 追波鏡（1440p 防震高清版）"
 }

@@ -12,7 +12,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang HK", "Noto Sans TC", sans-serif;
     background: radial-gradient(circle at top, #13203d 0%, var(--bg) 55%);
     color: var(--text); line-height: 1.5; padding: 20px 16px 64px;
   }
@@ -40,35 +40,46 @@
     background: #070d19; color: #e2e8f0; border: 1px solid #334155; border-radius: 9px;
     padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; max-width: 280px;
   }
+  .lang-switch {
+    display: inline-flex; background: #070d19; border: 1px solid #334155;
+    border-radius: 9px; padding: 2px; gap: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: #94a3b8;
+    font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .lang-btn:hover { color: #fff; }
+  .lang-btn.active { background: #38bdf8; color: #082f49; }
 
   /* Hero */
   .hero {
     background: linear-gradient(135deg, rgba(249,115,22,0.12) 0%, rgba(17,24,39,0.95) 45%, rgba(59,130,246,0.14) 100%);
-    border: 1px solid var(--card-border); border-radius: 20px; padding: 24px 28px;
-    margin-bottom: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    border: 1px solid var(--card-border); border-radius: 16px; padding: 16px 18px;
+    margin-bottom: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.4);
   }
   .hero-meta {
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
-    font-size: 12px; color: var(--muted); margin-bottom: 16px;
-    text-transform: uppercase; letter-spacing: 0.06em;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px;
+    font-size: 12px; color: var(--muted); margin-bottom: 10px;
+    text-transform: uppercase; letter-spacing: 0.05em;
   }
   .scoreboard { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; }
-  .team { display: flex; flex-direction: column; gap: 5px; }
+  .team { display: flex; flex-direction: column; gap: 4px; }
   .team.home { align-items: flex-end; text-align: right; }
   .team.away { align-items: flex-start; text-align: left; }
-  .team-name { font-size: 26px; font-weight: 800; letter-spacing: -0.02em; }
-  .team-sub { font-size: 13px; color: var(--muted); }
+  .team-name { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .team-sub { font-size: 12.5px; color: var(--muted); }
   .score-box {
-    display: flex; align-items: center; gap: 14px; background: rgba(2,6,23,0.75);
-    border: 1px solid #334155; padding: 10px 26px; border-radius: 16px;
-    font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums;
+    display: flex; align-items: center; gap: 10px; background: rgba(2,6,23,0.75);
+    border: 1px solid #334155; padding: 6px 18px; border-radius: 14px;
+    font-size: 34px; font-weight: 900; font-variant-numeric: tabular-nums;
   }
-  .score-sep { color: #475569; font-size: 32px; }
-  .halves { display: flex; justify-content: center; gap: 20px; margin-top: 14px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
+  .score-sep { color: #475569; font-size: 24px; }
+  .halves { display: flex; justify-content: center; gap: 16px; margin-top: 12px; font-size: 13px; color: var(--muted); flex-wrap: wrap; }
   .halves strong { color: var(--text); }
   .goal-scorers-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 24px;
-    margin-top: 14px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.07);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07);
   }
   .goal-list { display: flex; flex-wrap: wrap; gap: 6px; }
   .goal-list.home { justify-content: flex-end; }
@@ -86,14 +97,12 @@
   @media (max-width: 980px) { .compare-grid { grid-template-columns: 1fr; } }
   @media (max-width: 820px) {
     .grid-2 { grid-template-columns: 1fr; }
-    .scoreboard { grid-template-columns: 1fr; text-align: center; }
-    .team.home, .team.away { align-items: center; text-align: center; }
     .goal-scorers-row { grid-template-columns: 1fr; }
     .goal-list.home { justify-content: flex-start; }
   }
   .card {
     background: var(--card); border: 1px solid var(--card-border);
-    border-radius: 16px; padding: 20px 22px; margin-bottom: 20px;
+    border-radius: 16px; padding: 14px 16px; margin-bottom: 14px;
   }
   .grid-2 .card { margin-bottom: 0; }
   .card-title {
@@ -112,9 +121,9 @@
   /* Stat bars */
   .stat-row { margin-bottom: 14px; }
   .stat-row:last-child { margin-bottom: 0; }
-  .stat-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .stat-labels { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; gap: 8px; }
   .stat-val { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .stat-name { color: var(--muted); }
+  .stat-name { color: var(--muted); text-align: center; }
   .bar-track { height: 9px; background: #1e293b; border-radius: 999px; overflow: hidden; display: flex; gap: 2px; }
   .bar-o { background: linear-gradient(90deg, #ea580c, #fb923c); height: 100%; border-radius: 999px 0 0 999px; }
   .bar-m { background: #334155; height: 100%; }
@@ -147,7 +156,7 @@
   .nav-btn:hover:not(:disabled) { background: #334155; border-color: #64748b; }
   .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .nav-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 44px; text-align: center; }
-  .player-desc { flex: 1 1 200px; color: #cbd5e1; font-size: 12.5px; line-height: 1.42; }
+  .player-desc { flex: 1 1 200px; color: #cbd5e1; font-size: 12.5px; line-height: 1.45; }
   .auto-next { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
 
   /* Side-by-Side Interactive Tactical Pitch Board */
@@ -186,20 +195,13 @@
   }
   .tac-opts label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; user-select: none; }
 
-  /* Tactical Breakdown Box below side-by-side pair */
-  .coach-box {
-    background: #0b1324; border: 1px solid #1e293b; border-radius: 14px; padding: 15px 18px; margin-bottom: 16px;
-  }
-  .coach-head {
-    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-    margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.07);
-  }
+  /* Tactical Breakdown & Always-Open Sections */
   .tac-meta-pill { font-size: 11.5px; color: #93c5fd; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
   .coach-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 780px) { .coach-cols { grid-template-columns: 1fr; } }
   .coach-sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 7px; }
   .coach-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: #cbd5e1; }
-  .coach-list li { position: relative; padding-left: 16px; line-height: 1.45; }
+  .coach-list li { position: relative; padding-left: 16px; line-height: 1.5; }
   .coach-list.good li::before { content: "▸"; position: absolute; left: 0; color: #4ade80; font-weight: 900; }
   .coach-list.imp li::before { content: "▸"; position: absolute; left: 0; color: #fbbf24; font-weight: 900; }
 
@@ -231,26 +233,19 @@
   .btn-sm:hover { background: #334155; }
   .err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 18px; border-radius: 12px; }
 
-  /* Clean collapsible sections & mobile-first polish */
+  /* Always-open sections (user can still manually fold if desired, never auto-hidden) */
   details.fold-box {
     background: #0b1324; border: 1px solid #1e293b; border-radius: 14px; margin-bottom: 14px; overflow: hidden;
   }
   details.fold-box > summary {
     list-style: none; cursor: pointer; padding: 12px 16px; font-size: 13.5px; font-weight: 700;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #e2e8f0;
-    user-select: none;
+    user-select: none; flex-wrap: wrap;
   }
   details.fold-box > summary::-webkit-details-marker { display: none; }
   details.fold-box > summary::after { content: "▾"; color: var(--muted); transition: transform 0.15s; }
   details.fold-box[open] > summary::after { transform: rotate(180deg); }
   .fold-body { padding: 0 16px 16px; }
-  .hero { padding: 16px 18px; margin-bottom: 14px; border-radius: 16px; }
-  .hero-meta { margin-bottom: 10px; }
-  .score-box { font-size: 34px; padding: 6px 18px; gap: 10px; }
-  .score-sep { font-size: 24px; }
-  .team-name { font-size: 21px; }
-  .goal-scorers-row { margin-top: 10px; padding-top: 10px; gap: 8px; }
-  .card { padding: 14px 16px; margin-bottom: 14px; }
   .filters::-webkit-scrollbar, .view-bar::-webkit-scrollbar { display: none; }
 
   @media (max-width: 720px) {
@@ -258,14 +253,16 @@
     .top-nav { padding: 8px 10px; margin-bottom: 10px; gap: 8px; }
     .nav-right { width: 100%; justify-content: space-between; }
     .sess-select { flex: 1; max-width: none; }
-    #topMatchId, .team-sub, .halves, .card-sub, .tac-meta-pill { display: none; }
     .hero { padding: 13px 14px; }
     .scoreboard { grid-template-columns: 1fr auto 1fr; gap: 8px; }
     .team.home { align-items: flex-end; text-align: right; }
     .team.away { align-items: flex-start; text-align: left; }
     .team-name { font-size: 16px; }
+    .team-sub { font-size: 11px; }
+    .halves { font-size: 11.5px; gap: 8px; }
     .score-box { font-size: 24px; padding: 4px 12px; gap: 6px; border-radius: 10px; }
     .score-sep { font-size: 18px; }
+    .tac-meta-pill { font-size: 10.5px; width: 100%; }
     .card { padding: 12px 10px; border-radius: 14px; }
     .card-title { font-size: 14px; margin-bottom: 10px; }
     .compare-grid { gap: 10px; margin-bottom: 12px; }
@@ -277,10 +274,7 @@
     .view-btn, .filter-btn { white-space: nowrap; flex-shrink: 0; }
     .tac-hud { font-size: 11px; padding: 6px 10px; }
     .tac-ctrl, .tac-opts { padding: 8px 10px; }
-    .hl-table th:nth-child(4), .hl-table td:nth-child(4),
-    .hl-table th:nth-child(5), .hl-table td:nth-child(5),
-    .hl-table th:nth-child(7), .hl-table td:nth-child(7) { display: none; }
-    .hl-table td { padding: 11px 6px; font-size: 12.5px; }
+    .hl-table td { padding: 10px 6px; font-size: 12.5px; }
     .hl-table th { padding: 8px 6px; }
   }
 </style>
@@ -289,14 +283,18 @@
 <div class="container">
   <div class="top-nav">
     <div class="nav-left">
-      <a class="back-link" href="index.html">← Hub</a>
+      <a class="back-link" id="backHubLink" href="index.html">← Hub</a>
       <div class="page-switch" id="pageSwitchBar">
-        <span class="ps-btn active">⚽ Match Tactics</span>
+        <span class="ps-btn active" id="psMatchLabel">⚽ Match Tactics</span>
         <a class="ps-btn gk-link" id="switchToGk" href="gk.html">🧤 Goalkeeping Lab</a>
       </div>
     </div>
     <div class="nav-right">
       <select class="sess-select" id="sessionJump" aria-label="Switch Match or GK Session" style="display:none;"></select>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">廣東話</button>
+      </div>
       <span class="mono" id="topMatchId"></span>
     </div>
   </div>
@@ -304,6 +302,114 @@
 </div>
 
 <script>
+const LANG_KEY = "fh_lang";
+function detectLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "zh" || q === "en") {
+    try { localStorage.setItem(LANG_KEY, q); } catch {}
+    return q;
+  }
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "zh" || saved === "en") return saved;
+  } catch {}
+  return "en";
+}
+let LANG = detectLang();
+function isZh() { return LANG === "zh"; }
+function pick(obj, key) {
+  if (!obj) return "";
+  return isZh() ? (obj[key + "_zh"] || obj[key] || "") : (obj[key] || "");
+}
+let MATCH_DATA = null;
+let REG_CACHE = null;
+let LAST_TAC = null;
+let LAST_CLIP = null;
+
+function setLang(l) {
+  LANG = (l === "zh") ? "zh" : "en";
+  try { localStorage.setItem(LANG_KEY, LANG); } catch {}
+  document.documentElement.lang = isZh() ? "zh-HK" : "en";
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
+  updateTopNavLabels();
+  if (REG_CACHE) renderSessionSwitcher(REG_CACHE);
+  if (MATCH_DATA && window._refreshMatchLang) window._refreshMatchLang();
+}
+
+function updateTopNavLabels() {
+  const zh = isZh();
+  const bh = document.getElementById("backHubLink");
+  if (bh) bh.textContent = zh ? "← 主頁" : "← Hub";
+  const pm = document.getElementById("psMatchLabel");
+  if (pm) pm.textContent = zh ? "⚽ 全場戰術" : "⚽ Match Tactics";
+}
+
+function translateZoneZh(z) {
+  const s = (z || "").toLowerCase();
+  if (s.includes("left") && s.includes("box")) return "左邊禁區大混戰";
+  if (s.includes("right") && s.includes("box")) return "右邊禁區埋牙";
+  if (s.includes("left")) return "左路半場交鋒";
+  if (s.includes("right")) return "右路半場攻防";
+  if (s.includes("mid")) return "中場拉鋸戰";
+  return z || "全場動態";
+}
+
+function buildCantoneseTacticsNotes(t, clip) {
+  const s = t.summary || {};
+  const H = MATCH_DATA ? MATCH_DATA.home_team : { name: "Orange" };
+  const A = MATCH_DATA ? MATCH_DATA.away_team : { name: "Blue" };
+  const hName = pick(H, "name");
+  const aName = pick(A, "name");
+  const attIsHome = clip ? (clip.team === H.name) : true;
+  const attTeam = attIsHome ? hName : aName;
+  const defTeam = attIsHome ? aName : hName;
+  const attAvg = attIsHome ? (s.orange_avg || 0) : (s.blue_avg || 0);
+  const defAvg = attIsHome ? (s.blue_avg || 0) : (s.orange_avg || 0);
+  const attComp = attIsHome ? (s.orange_compact || [0, 0]) : (s.blue_compact || [0, 0]);
+  const defComp = attIsHome ? (s.blue_compact || [0, 0]) : (s.orange_compact || [0, 0]);
+  const attBox = attIsHome ? (s.orange_box_peak || 0) : (s.blue_box_peak || 0);
+  const defBox = attIsHome ? (s.blue_box_peak || 0) : (s.orange_box_peak || 0);
+
+  const attNotes = [];
+  if (attComp[1] >= 32) {
+    attNotes.push(`${attTeam} 今球肯拉闊到 ${attComp[1]}m 闊度，總算識得拉扯對面條防線，唔會十個波友擠埋一嚿撞車。`);
+  } else if (attComp[1] > 0) {
+    attNotes.push(`${attTeam} 進攻闊度得 ${attComp[1]}m，成班人迫晒喺中路係咪準備開大會？兩邊翼位行開啲拉空檔啦！`);
+  }
+  if (attBox >= 3) {
+    attNotes.push(`禁區殺到入去足足 ${attBox} 個 ${attTeam} 球員爭食，呢波肯衝點夠搏命，對面中堅睇到眼都花。`);
+  } else if (attBox === 2) {
+    attNotes.push(`禁區有 ${attBox} 個接應點算交到功課，仲多一個後上就真係睇對面點守。`);
+  } else {
+    attNotes.push(`殺到禁區得 ${attBox} 個隊友喺裡面，前鋒孤零零似去咗荒島求生，中場大佬行快兩步支援得唔得呀？`);
+  }
+  if (clip && clip.type === "goal") {
+    attNotes.push(`結果一針見血射入收割！平時笑你哋把握力差，呢球抵讚，記得請傳波嗰個飲凍檸茶。`);
+  } else if (clip && clip.type === "skill") {
+    attNotes.push(`個人技術＋推進夠晒招積，對面追到氣咳都掂唔到波皮。`);
+  } else {
+    attNotes.push(`場上平均捉到 ${attAvg} 個 ${attTeam} 球員參與推進，威脅係有嘅，爭在埋門一腳唔好腳軟。`);
+  }
+
+  const defNotes = [];
+  if (defComp[0] >= 32 || defComp[1] >= 36) {
+    defNotes.push(`${defTeam} 條防線拉到散晒（${defComp[0]}×${defComp[1]}m），中場同後衛之間個空檔大到泊到架雙層巴士都仲有位剩！`);
+  } else if (defComp[0] > 0) {
+    defNotes.push(`${defTeam} 防守隊型縮到 ${defComp[0]}×${defComp[1]}m，算係肯齊上齊落冇完全佛系行路睇波。`);
+  }
+  if (defBox < attBox && attBox >= 2) {
+    defNotes.push(`禁區防守得 ${defBox} 個頂對面 ${attBox} 個——邊個中場偷懶企喺半場食花生？快啲撳個波點睇下邊個跑速得 4 km/h！`);
+  } else {
+    defNotes.push(`禁區內最多回防到 ${defBox} 個 ${defTeam} 球員（平均捉到 ${defAvg} 人），人頭係夠嘅，最緊要睇實人唔好淨係掛住睇個波。`);
+  }
+  if (clip && clip.type === "goal") {
+    defNotes.push(`最終都係失波收場——呢球防線漏晒氣，返到 WhatsApp group 準備接受公開處刑。`);
+  } else {
+    defNotes.push(`好彩最後頂住冇失波執返身彩，唔好再下下靠對面射失或者龍門幫手執屎啦！`);
+  }
+  return { attNotes, defNotes };
+}
+
 /* ===== Interactive 2D Full-Pitch Tactical Board Engine (Synced 1:1 to Match Video) ===== */
 const TAC = (() => {
   let canvas, ctx, data = null, clipDur = 15.0;
@@ -375,7 +481,6 @@ const TAC = (() => {
     tSec = 0.0;
     const vid = document.getElementById("videoPlayer");
     if (vid && syncVideo) vid.playbackRate = speed;
-    // Snap auto-zoom viewport immediately to clip's active zone
     const L = (tacJson && tacJson.pitch_length) || 101.2;
     const mx = (tacJson && tacJson.summary && tacJson.summary.mean_x != null) ? tacJson.summary.mean_x : L * 0.5;
     const [tx0, tx1] = targetViewportX(L, mx);
@@ -386,7 +491,6 @@ const TAC = (() => {
     if (viewMode === "full") return [-2.5, L + 2.5];
     if (viewMode === "left") return [-2.5, L * 0.56];
     if (viewMode === "right") return [L * 0.44, L + 2.5];
-    // "auto": show a ~64m tactical window centered on active play (clamped cleanly to pitch!)
     const span = Math.min(L + 5, 66.0);
     let x0 = focusX - span * 0.5;
     let x1 = focusX + span * 0.5;
@@ -476,7 +580,6 @@ const TAC = (() => {
       const y = pa[4] + (pb[4] - pa[4]) * u;
       const vx = (pb[3] - pp[3]) / dtV;
       const vy = (pb[4] - pp[4]) / dtV;
-      // Centered ~0.4s window speed (km/h) for smooth, physically accurate live readout
       let pA = null, tA = A.t, pB = null, tB = A.t;
       for (let off = 2; off >= 0; off--) {
         const idx = i0 - off;
@@ -514,6 +617,7 @@ const TAC = (() => {
   function render() {
     if (!canvas || !ctx) return;
     const W = canvas.width, H = canvas.height;
+    const zh = isZh();
     ctx.fillStyle = "#081c11";
     ctx.fillRect(0, 0, W, H);
 
@@ -521,7 +625,7 @@ const TAC = (() => {
       ctx.fillStyle = "#94a3b8";
       ctx.font = "600 14px -apple-system, BlinkMacSystemFont, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Loading tactical pitch tracking…", W * 0.5, H * 0.5);
+      ctx.fillText(zh ? "載入緊 2D 戰術追蹤…" : "Loading tactical pitch tracking…", W * 0.5, H * 0.5);
       ctx.textAlign = "left";
       return;
     }
@@ -531,7 +635,6 @@ const TAC = (() => {
     const samp = sampleFrame(tSec);
     if (!samp) return;
 
-    // Smooth camera pan in "auto" mode following active players + ball
     let focusX = (data.summary && data.summary.mean_x != null) ? data.summary.mean_x : L * 0.5;
     if (samp.ball) {
       focusX = samp.ball[0] * 0.55 + (samp.players.length ? samp.players.reduce((s,p)=>s+p.x,0)/samp.players.length : focusX) * 0.45;
@@ -542,7 +645,6 @@ const TAC = (() => {
     curX0 += (tx0 - curX0) * 0.12;
     curX1 += (tx1 - curX1) * 0.12;
 
-    // Compute uniform aspect-preserving pitch-to-canvas transform!
     const padX = 18, padY = 18;
     const spanX = Math.max(20, curX1 - curX0);
     const spanY = PW + 4.0;
@@ -553,14 +655,12 @@ const TAC = (() => {
     const px = x => offX + x * sc;
     const py = y => offY + y * sc;
 
-    // 1. Mowed Green FIFA Turf Stripes
     const stripeW = L / 18;
     for (let k = 0; k < 18; k++) {
       ctx.fillStyle = k % 2 === 0 ? "#13522d" : "#165f34";
       ctx.fillRect(px(k * stripeW), py(0), stripeW * sc + 0.6, PW * sc);
     }
 
-    // Subtle attacking-third dashed guides
     ctx.save();
     ctx.strokeStyle = "rgba(255,255,255,0.12)";
     ctx.setLineDash([5, 5]);
@@ -570,17 +670,14 @@ const TAC = (() => {
     }
     ctx.restore();
 
-    // 2. Crisp FIFA Pitch Markings
     ctx.strokeStyle = "rgba(255,255,255,0.82)";
     ctx.lineWidth = 1.8;
     ctx.strokeRect(px(0), py(0), L * sc, PW * sc);
-    // Halfway line & center circle
     ctx.beginPath(); ctx.moveTo(px(L/2), py(0)); ctx.lineTo(px(L/2), py(PW)); ctx.stroke();
     ctx.beginPath(); ctx.arc(px(L/2), py(PW/2), 9.15 * sc, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = "#fff";
     ctx.beginPath(); ctx.arc(px(L/2), py(PW/2), 2.5, 0, Math.PI * 2); ctx.fill();
 
-    // Both penalty boxes, 6yd boxes, penalty spots, arcs & goals
     for (const side of [0, 1]) {
       const gx = side === 0 ? 0 : L;
       const dir = side === 0 ? 1 : -1;
@@ -590,7 +687,6 @@ const TAC = (() => {
       ctx.lineWidth = 1.7;
       ctx.strokeRect(px(bx18), py(PW/2 - 20.16), 16.5 * sc, 40.32 * sc);
       ctx.strokeRect(px(bx6), py(PW/2 - 9.16), 5.5 * sc, 18.32 * sc);
-      // Penalty spot & arc
       const psx = gx + dir * 11.0;
       ctx.fillStyle = "#fff";
       ctx.beginPath(); ctx.arc(px(psx), py(PW/2), 2.2, 0, Math.PI * 2); ctx.fill();
@@ -599,7 +695,6 @@ const TAC = (() => {
       const ang1 = side === 0 ? 0.92 : Math.PI + 0.92;
       ctx.arc(px(psx), py(PW/2), 9.15 * sc, ang0, ang1);
       ctx.stroke();
-      // Goal net box
       const netX = side === 0 ? -2.2 : L;
       ctx.fillStyle = "rgba(255,255,255,0.12)";
       ctx.fillRect(px(netX), py(PW/2 - 3.66), 2.2 * sc, 7.32 * sc);
@@ -611,7 +706,6 @@ const TAC = (() => {
     const orangeOut = samp.players.filter(p => p.team === 1 && !p.isGk);
     const blueOut = samp.players.filter(p => p.team === 2 && !p.isGk);
 
-    // 3. Team Shape Convex Hulls & Centroids
     if (showShape) {
       for (const [grp, fill, stroke] of [
         [orangeOut, "rgba(249,115,22,0.14)", "rgba(251,146,60,0.55)"],
@@ -625,7 +719,6 @@ const TAC = (() => {
           ctx.closePath();
           ctx.fillStyle = fill; ctx.fill();
           ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]); ctx.stroke();
-          // Centroid +
           const cx = grp.reduce((s, p) => s + p.x, 0) / grp.length;
           const cy = grp.reduce((s, p) => s + p.y, 0) / grp.length;
           ctx.setLineDash([]); ctx.strokeStyle = stroke; ctx.lineWidth = 1.8;
@@ -638,9 +731,7 @@ const TAC = (() => {
       }
     }
 
-    // 4. Defensive Back-Lines (Deepest outfield player on the active goal side!)
     const activeLeft = focusX < L * 0.5;
-    let oLineDist = null, bLineDist = null;
     if (showDefLines) {
       const drawLine = (grp, col, lbl) => {
         if (grp.length < 2) return null;
@@ -658,11 +749,10 @@ const TAC = (() => {
         ctx.restore();
         return distGoal;
       };
-      oLineDist = drawLine(orangeOut, "rgba(251,146,60,0.85)", "O");
-      bLineDist = drawLine(blueOut, "rgba(96,165,250,0.85)", "B");
+      drawLine(orangeOut, "rgba(251,146,60,0.85)", zh ? "橙線" : "O");
+      drawLine(blueOut, "rgba(96,165,250,0.85)", zh ? "藍線" : "B");
     }
 
-    // 5. Player Movement Trails (past 1.8 seconds)
     const frs = data.frames;
     const fpsNow = data.fps || 10;
     if (showTrails) {
@@ -689,7 +779,6 @@ const TAC = (() => {
       }
     }
 
-    // 6. Ball Trail & Pressing / Support Lanes
     const bStart = Math.max(0, samp.i0 - Math.round(fpsNow * 1.6));
     for (let k = bStart; k < samp.i0; k++) {
       const b1 = frs[k].b, b2 = frs[k + 1].b;
@@ -712,16 +801,14 @@ const TAC = (() => {
         ctx.lineWidth = 1.5; ctx.setLineDash([4, 3]);
         ctx.beginPath(); ctx.moveTo(px(carrier.p.x), py(carrier.p.y)); ctx.lineTo(px(opp.p.x), py(opp.p.y)); ctx.stroke();
         ctx.fillStyle = "#fde047"; ctx.font = "700 10px ui-monospace, monospace";
-        ctx.fillText(`${opp.d.toFixed(1)}m press`, px(0.5*(carrier.p.x+opp.p.x))+4, py(0.5*(carrier.p.y+opp.p.y))-4);
+        ctx.fillText(zh ? `${opp.d.toFixed(1)}m 逼搶` : `${opp.d.toFixed(1)}m press`, px(0.5*(carrier.p.x+opp.p.x))+4, py(0.5*(carrier.p.y+opp.p.y))-4);
         ctx.restore();
       }
     }
 
-    // 7. Track Selected Player Continuity + Draw Players (Clean Tactical Dots + Live Speed Badge!)
     let selPlayer = null;
     if (selectedId !== null) {
       selPlayer = samp.players.find(p => p.id === selectedId) || null;
-      // Seamless auto-follow if the player's track ID hands off briefly (< 0.8s, same team, <= 4.0m)
       if (!selPlayer && lastSelPos && Math.abs(tSec - lastSelPos.t) <= 0.8) {
         const dtGap = Math.max(0, tSec - lastSelPos.t);
         const predX = lastSelPos.x + lastSelPos.vx * Math.min(dtGap, 0.4);
@@ -774,10 +861,8 @@ const TAC = (() => {
         ctx.fill();
         ctx.restore();
       }
-      // Subtle drop shadow
       ctx.fillStyle = "rgba(0,0,0,0.38)";
       ctx.beginPath(); ctx.arc(cx + 1.5, cy + 2, p.isGk ? 9.5 : 7.8, 0, Math.PI * 2); ctx.fill();
-      // Main jersey dot
       ctx.fillStyle = p.team === 1 ? "#f97316" : "#3b82f6";
       ctx.beginPath(); ctx.arc(cx, cy, p.isGk ? 9.2 : (isSel ? 8.2 : 7.4), 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = isSel ? "#ffffff" : (p.isGk ? "#fde047" : "#0f172a");
@@ -792,7 +877,6 @@ const TAC = (() => {
       }
     }
 
-    // Floating Live Speed Badge above selected player (updates smoothly during playback!)
     if (selPlayer) {
       const scx = px(selPlayer.x), scy = py(selPlayer.y);
       const dispKmh = smoothKmh;
@@ -815,7 +899,6 @@ const TAC = (() => {
       ctx.restore();
     }
 
-    // 8. Draw Ball
     if (samp.ball) {
       const bx = px(samp.ball[0]), by = py(samp.ball[1]);
       ctx.fillStyle = "rgba(250,204,21,0.28)";
@@ -825,37 +908,40 @@ const TAC = (() => {
       ctx.strokeStyle = "#0f172a"; ctx.lineWidth = 1.6; ctx.stroke();
     }
 
-    // Top-left canvas pill
+    const vNamesZh = { auto: "自動追波", full: "全場", left: "左半場", right: "右半場" };
+    const pillTxt = zh
+      ? `2D 戰術板 (${L.toFixed(0)}×${PW.toFixed(0)}m) • ${vNamesZh[viewMode] || viewMode}`
+      : `TACTICAL PITCH (${L.toFixed(0)}×${PW.toFixed(0)}m) • ${viewMode.toUpperCase()}`;
     ctx.fillStyle = "rgba(11,17,32,0.78)";
-    ctx.beginPath(); ctx.roundRect(10, 10, 250, 22, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(10, 10, 260, 22, 6); ctx.fill();
     ctx.fillStyle = "#86efac"; ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText(`TACTICAL PITCH (${L.toFixed(0)}×${PW.toFixed(0)}m) • ${viewMode.toUpperCase()}`, 18, 24.5);
+    ctx.fillText(pillTxt, 18, 24.5);
 
-    // Update live HUD metrics
     const hud = document.getElementById("tacHud");
     if (hud) {
-      const span = grp => {
-        if (grp.length < 2) return "–";
-        const xs = grp.map(p => p.x), ys = grp.map(p => p.y);
-        return `${(Math.max(...xs)-Math.min(...xs)).toFixed(0)}×${(Math.max(...ys)-Math.min(...ys)).toFixed(0)}m`;
-      };
       const oBox = orangeOut.filter(p => (p.x <= 17.5 || p.x >= L - 17.5) && p.y >= 13.5 && p.y <= 54.5).length;
       const bBox = blueOut.filter(p => (p.x <= 17.5 || p.x >= L - 17.5) && p.y >= 13.5 && p.y <= 54.5).length;
-      const srcTag = (data && data.gk_cam_assisted) ? "DUAL-CAM (+GK CAM)" : "TRACKED";
-      let selHtml = `<span style="color:#94a3b8;">Tap player → km/h</span>`;
+      const srcTag = zh
+        ? ((data && data.gk_cam_assisted) ? "雙鏡合體 (+龍門鏡)" : "即時追蹤")
+        : ((data && data.gk_cam_assisted) ? "DUAL-CAM (+GK CAM)" : "TRACKED");
+      let selHtml = `<span style="color:#94a3b8;">${zh ? "篤個球員捉佢係咪行路睇波 → km/h" : "Tap player → km/h"}</span>`;
       if (selPlayer) {
-        const pace = smoothKmh >= 21 ? "Sprint" : (smoothKmh >= 14 ? "Run" : (smoothKmh >= 6 ? "Jog" : "Walk"));
+        const pace = zh
+          ? (smoothKmh >= 21 ? "爆速衝刺" : (smoothKmh >= 14 ? "落力追波" : (smoothKmh >= 6 ? "慢跑熱身" : "行路睇波")))
+          : (smoothKmh >= 21 ? "Sprint" : (smoothKmh >= 14 ? "Run" : (smoothKmh >= 6 ? "Jog" : "Walk")));
         const pCol = smoothKmh >= 21 ? "#f87171" : (smoothKmh >= 14 ? "#fbbf24" : "#4ade80");
-        const role = selPlayer.isGk ? "GK" : (selPlayer.team === 1 ? "Orange" : "Blue");
-        selHtml = `<span style="color:${pCol};font-weight:700;">⚡ ${role}: ${smoothKmh.toFixed(1)} km/h (${pace} • Peak ${peakKmh.toFixed(1)}) <button onclick="TAC.clearSelection()" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-weight:800;padding:0 3px;">✕</button></span>`;
+        const role = selPlayer.isGk
+          ? (zh ? "龍門" : "GK")
+          : (selPlayer.team === 1 ? (zh ? "橙隊" : "Orange") : (zh ? "藍隊" : "Blue"));
+        selHtml = `<span style="color:${pCol};font-weight:700;">⚡ ${role}: ${smoothKmh.toFixed(1)} km/h (${pace} • ${zh ? "最快" : "Peak"} ${peakKmh.toFixed(1)}) <button onclick="TAC.clearSelection()" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-weight:800;padding:0 3px;">✕</button></span>`;
       } else if (selectedId !== null) {
-        selHtml = `<span style="color:#94a3b8;">⚡ Player off-screen (Peak ${peakKmh.toFixed(1)} km/h) <button onclick="TAC.clearSelection()" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-weight:800;padding:0 3px;">✕</button></span>`;
+        selHtml = `<span style="color:#94a3b8;">⚡ ${zh ? `球員出咗鏡 (最快 ${peakKmh.toFixed(1)} km/h)` : `Player off-screen (Peak ${peakKmh.toFixed(1)} km/h)`} <button onclick="TAC.clearSelection()" style="background:none;border:0;color:#94a3b8;cursor:pointer;font-weight:800;padding:0 3px;">✕</button></span>`;
       }
       hud.innerHTML = `
         <span style="color:#4ade80;"><strong>⚽ ${srcTag}</strong> (${tSec.toFixed(1)}s)</span>
-        <span style="color:#fdba74;"><strong>O:</strong> ${orangeOut.length}</span>
-        <span style="color:#93c5fd;"><strong>B:</strong> ${blueOut.length}</span>
-        <span><strong>Box:</strong> ${oBox}O/${bBox}B</span>
+        <span style="color:#fdba74;"><strong>${zh ? "橙" : "O"}:</strong> ${orangeOut.length}</span>
+        <span style="color:#93c5fd;"><strong>${zh ? "藍" : "B"}:</strong> ${blueOut.length}</span>
+        <span><strong>${zh ? "禁區" : "Box"}:</strong> ${oBox}${zh ? "橙" : "O"}/${bBox}${zh ? "藍" : "B"}</span>
         ${selHtml}
       `;
     }
@@ -876,7 +962,7 @@ const TAC = (() => {
     const pb = document.getElementById("tacPlayBtn");
     if (pb) {
       const isP = syncVideo ? (vid && !vid.paused) : playing;
-      pb.textContent = isP ? "⏸ Pause" : "▶ Play";
+      pb.textContent = isP ? (isZh() ? "⏸ 暫停" : "⏸ Pause") : (isZh() ? "▶ 播放" : "▶ Play");
     }
     render();
     requestAnimationFrame(loop);
@@ -888,18 +974,18 @@ const TAC = (() => {
 const params = new URLSearchParams(location.search);
 const matchId = params.get("id") || "20261227";
 document.getElementById("topMatchId").textContent = matchId;
+setLang(LANG);
 
 fetch(`matches/${encodeURIComponent(matchId)}/stats.json`)
   .then(r => { if (!r.ok) throw new Error("Match not found"); return r.json(); })
-  .then(DATA => initMatch(DATA))
+  .then(DATA => { MATCH_DATA = DATA; initMatch(DATA); })
   .catch(() => {
     document.getElementById("app").innerHTML =
-      `<div class="err">Could not load <code>matches/${matchId}/stats.json</code>. If viewing locally, run <code>python3 -m http.server 8000</code> in this repo folder and open <code>http://localhost:8000</code>.</div>`;
+      `<div class="err">${isZh() ? `載入唔到 <code>matches/${matchId}/stats.json</code>。` : `Could not load <code>matches/${matchId}/stats.json</code>. If viewing locally, run <code>python3 -m http.server 8000</code> in this repo folder and open <code>http://localhost:8000</code>.`}</div>`;
   });
 
 function initMatch(DATA) {
   const H = DATA.home_team, A = DATA.away_team, S = DATA.score, M = DATA.metrics;
-  document.title = `${H.name} ${S.home}–${S.away} ${A.name} (${DATA.date}) • Tactics Lab`;
   const durMin = Math.floor(M.total_highlight_sec / 60);
   const durSec = String(M.total_highlight_sec % 60).padStart(2, "0");
 
@@ -924,13 +1010,13 @@ function initMatch(DATA) {
   document.getElementById("app").innerHTML = `
     <section class="hero">
       <div class="hero-meta">
-        <span>${DATA.format} • ${DATA.date}</span>
-        <span>Active Play: ${DATA.active_minutes}' • ${DATA.camera}</span>
+        <span id="heroFormat"></span>
+        <span id="heroCam"></span>
       </div>
       <div class="scoreboard">
         <div class="team home">
-          <div class="team-name" style="color:${H.color}">${H.name.toUpperCase()}</div>
-          <div class="team-sub">${H.sub || ""}</div>
+          <div class="team-name" id="homeNameEl" style="color:${H.color}"></div>
+          <div class="team-sub" id="homeSubEl"></div>
         </div>
         <div class="score-box">
           <span style="color:${H.color}">${S.home}</span>
@@ -938,15 +1024,11 @@ function initMatch(DATA) {
           <span style="color:${A.color}">${S.away}</span>
         </div>
         <div class="team away">
-          <div class="team-name" style="color:${A.color}">${A.name.toUpperCase()}</div>
-          <div class="team-sub">${A.sub || ""}</div>
+          <div class="team-name" id="awayNameEl" style="color:${A.color}"></div>
+          <div class="team-sub" id="awaySubEl"></div>
         </div>
       </div>
-      <div class="halves">
-        <span>1st Half: <strong>${H.name} ${S.home_1h} – ${S.away_1h} ${A.name}</strong></span>
-        <span>•</span>
-        <span>2nd Half: <strong>${H.name} ${S.home_2h} – ${S.away_2h} ${A.name}</strong></span>
-      </div>
+      <div class="halves" id="halvesRow"></div>
       <div class="goal-scorers-row">
         <div class="goal-list home" id="homeGoalPills"></div>
         <div class="goal-list away" id="awayGoalPills"></div>
@@ -955,8 +1037,8 @@ function initMatch(DATA) {
 
     <section class="card" id="clipsSection">
       <div class="card-title">
-        <span>Highlight Clip & 2D Tactical Pitch</span>
-        <span class="card-sub">Prev / Next or ← / → keys</span>
+        <span id="secClipsTitle">Highlight Clip & 2D Tactical Pitch</span>
+        <span class="card-sub" id="secClipsSub">Prev / Next or ← / → keys</span>
       </div>
 
       <!-- Side-by-Side 50/50 Split: Video Left | Full-Pitch Tactical Radar Right -->
@@ -965,31 +1047,31 @@ function initMatch(DATA) {
           <div class="player-bar">
             <div class="player-title" id="playerTitle">Select a clip</div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              ${DATA.combined_video ? `<a class="btn-sm" href="${DATA.video_base_url ? DATA.video_base_url.replace(/\/+$/, "") + "/" + encodeURIComponent(DATA.combined_video) : encodeURIComponent(DATA.combined_video)}" target="_blank" rel="noopener" style="text-decoration:none;" title="Open or download full combined highlight reel">⬇ Full ${DATA.combined_resolution || "HD"} Reel</a>` : ""}
-              <button class="btn-sm" id="copyLinkBtn" title="Copy direct link to this clip">🔗 Share</button>
+              ${DATA.combined_video ? `<a class="btn-sm" id="fullReelBtn" href="${DATA.video_base_url ? DATA.video_base_url.replace(/\/+$/, "") + "/" + encodeURIComponent(DATA.combined_video) : encodeURIComponent(DATA.combined_video)}" target="_blank" rel="noopener" style="text-decoration:none;">⬇ Full ${DATA.combined_resolution || "HD"} Reel</a>` : ""}
+              <button class="btn-sm" id="copyLinkBtn">🔗 Share</button>
               <div id="playerMeta" class="mono"></div>
             </div>
           </div>
           <video id="videoPlayer" controls playsinline preload="metadata"></video>
           <div class="player-nav-row">
             <div class="nav-buttons">
-              <button class="nav-btn" id="prevBtn" title="Previous clip (Left Arrow)">◀ Prev</button>
+              <button class="nav-btn" id="prevBtn">◀ Prev</button>
               <span class="nav-counter" id="navCounter">1 / ${DATA.highlights.length}</span>
-              <button class="nav-btn" id="nextBtn" title="Next clip (Right Arrow)">Next ▶</button>
+              <button class="nav-btn" id="nextBtn">Next ▶</button>
             </div>
             <div class="player-desc" id="playerDesc"></div>
-            <label class="auto-next"><input type="checkbox" id="autoNextChk" checked> Auto-next</label>
+            <label class="auto-next"><input type="checkbox" id="autoNextChk" checked> <span id="autoNextLbl">Auto-next</span></label>
           </div>
         </div>
 
         <div class="tac-box">
           <div class="tac-head">
-            <span class="tac-title">🗺️ 2D Tactical Pitch</span>
+            <span class="tac-title" id="tacBoxTitle">🗺️ 2D Tactical Pitch</span>
             <div class="view-bar">
-              <button class="view-btn active" data-view="auto" onclick="TAC.setView('auto')">Auto</button>
-              <button class="view-btn" data-view="full" onclick="TAC.setView('full')">Full</button>
-              <button class="view-btn" data-view="left" onclick="TAC.setView('left')">Left</button>
-              <button class="view-btn" data-view="right" onclick="TAC.setView('right')">Right</button>
+              <button class="view-btn active" data-view="auto" id="vAuto" onclick="TAC.setView('auto')">Auto</button>
+              <button class="view-btn" data-view="full" id="vFull" onclick="TAC.setView('full')">Full</button>
+              <button class="view-btn" data-view="left" id="vLeft" onclick="TAC.setView('left')">Left</button>
+              <button class="view-btn" data-view="right" id="vRight" onclick="TAC.setView('right')">Right</button>
             </div>
           </div>
           <canvas id="tacCanvas" width="768" height="432"></canvas>
@@ -1005,85 +1087,71 @@ function initMatch(DATA) {
           </div>
           <div class="tac-opts">
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <label><input type="checkbox" checked onchange="TAC.setSync(this.checked)"> Sync</label>
-              <label><input type="checkbox" checked onchange="TAC.setOpt('shape', this.checked)"> Shape</label>
-              <label><input type="checkbox" checked onchange="TAC.setOpt('lines', this.checked)"> Lines</label>
-              <label><input type="checkbox" checked onchange="TAC.setOpt('trails', this.checked)"> Trails</label>
-              <label><input type="checkbox" onchange="TAC.setOpt('press', this.checked)"> Press</label>
+              <label><input type="checkbox" checked onchange="TAC.setSync(this.checked)"> <span id="optSync">Sync</span></label>
+              <label><input type="checkbox" checked onchange="TAC.setOpt('shape', this.checked)"> <span id="optShape">Shape</span></label>
+              <label><input type="checkbox" checked onchange="TAC.setOpt('lines', this.checked)"> <span id="optLines">Lines</span></label>
+              <label><input type="checkbox" checked onchange="TAC.setOpt('trails', this.checked)"> <span id="optTrails">Trails</span></label>
+              <label><input type="checkbox" onchange="TAC.setOpt('press', this.checked)"> <span id="optPress">Press</span></label>
             </div>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span><span class="legend-dot" style="background:${H.color}"></span>${H.name}</span>
-              <span><span class="legend-dot" style="background:${A.color}"></span>${A.name}</span>
-              <span><span class="legend-dot" style="background:#fde047;border:1px solid #0f172a"></span>Ball/GK</span>
-            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tacLegend"></div>
           </div>
         </div>
       </div>
 
-      <!-- Collapsible Tactical Positioning Notes -->
-      <details class="fold-box">
+      <!-- Always-Open Tactical Positioning Notes -->
+      <details class="fold-box" open>
         <summary>
-          <span>📋 Tactical Breakdown</span>
+          <span id="tacFoldTitle">📋 Tactical Breakdown</span>
           <span class="tac-meta-pill" id="tacMeta" style="margin-left:auto;"></span>
         </summary>
         <div class="fold-body">
           <div class="coach-cols">
             <div>
-              <div class="coach-sec-title" style="color:#4ade80;">Attacking Shape</div>
+              <div class="coach-sec-title" id="attSecTitle" style="color:#4ade80;">Attacking Shape</div>
               <ul class="coach-list good" id="tacAttNotes"></ul>
             </div>
             <div>
-              <div class="coach-sec-title" style="color:#fbbf24;">Defensive Structure</div>
+              <div class="coach-sec-title" id="defSecTitle" style="color:#fbbf24;">Defensive Structure</div>
               <ul class="coach-list imp" id="tacDefNotes"></ul>
             </div>
           </div>
         </div>
       </details>
 
-      <div class="filters" id="filterBar">
-        <button class="filter-btn active" data-filter="all">All (${DATA.highlights.length})</button>
-        <button class="filter-btn" data-filter="goal">Goals (${S.home + S.away})</button>
-        <button class="filter-btn" data-filter="${H.name}">${H.name} (${M.home_key_chances})</button>
-        <button class="filter-btn" data-filter="${A.name}">${A.name} (${M.away_key_chances})</button>
-        <button class="filter-btn" data-filter="non-goal">Chances (${DATA.highlights.length - S.home - S.away})</button>
-      </div>
+      <div class="filters" id="filterBar"></div>
 
       <div style="overflow-x:auto;">
         <table class="hl-table">
-          <thead><tr><th>#</th><th>Time</th><th>Type</th><th>Team</th><th>Score</th><th>Highlight</th><th>File</th></tr></thead>
+          <thead><tr id="hlHeadRow"></tr></thead>
           <tbody id="hlBody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Collapsible Match Stats, Narrative & Momentum Chart -->
-    <details class="fold-box">
-      <summary><span>📊 Match Stats, Narrative & Momentum</span></summary>
+    <!-- Always-Open Match Stats, Narrative & Momentum Chart -->
+    <details class="fold-box" open>
+      <summary><span id="statsFoldTitle">📊 Match Stats, Narrative & Momentum</span></summary>
       <div class="fold-body">
         <section class="kpi-grid" style="margin-bottom:14px;">
-          <div class="kpi"><div class="kpi-num" style="color:var(--green)">${S.home + S.away}</div><div class="kpi-lbl">Goals</div></div>
-          <div class="kpi"><div class="kpi-num">${DATA.highlights.length}</div><div class="kpi-lbl">Clips</div></div>
-          <div class="kpi"><div class="kpi-num">${durMin}m ${durSec}s</div><div class="kpi-lbl">Reel Length</div></div>
-          <div class="kpi"><div class="kpi-num">${M.home_box_entries + M.away_box_entries}</div><div class="kpi-lbl">Box Entries</div></div>
+          <div class="kpi"><div class="kpi-num" style="color:var(--green)">${S.home + S.away}</div><div class="kpi-lbl" id="kpiLblGoals">Goals</div></div>
+          <div class="kpi"><div class="kpi-num">${DATA.highlights.length}</div><div class="kpi-lbl" id="kpiLblClips">Clips</div></div>
+          <div class="kpi"><div class="kpi-num">${durMin}m ${durSec}s</div><div class="kpi-lbl" id="kpiLblDur">Reel Length</div></div>
+          <div class="kpi"><div class="kpi-num">${M.home_box_entries + M.away_box_entries}</div><div class="kpi-lbl" id="kpiLblBox">Box Entries</div></div>
         </section>
         <div class="grid-2" style="margin-bottom:14px;">
           <section class="card">
-            <div class="card-title"><span>Team Comparison</span></div>
+            <div class="card-title"><span id="teamCompTitle">Team Comparison</span></div>
             <div id="statBars"></div>
           </section>
           <section class="card">
-            <div class="card-title"><span>Match Summary</span></div>
+            <div class="card-title"><span id="matchSumTitle">Match Summary</span></div>
             <div id="narrativeBox" style="font-size:13px;color:#cbd5e1;display:flex;flex-direction:column;gap:10px;"></div>
           </section>
         </div>
         <section class="card" style="margin-bottom:0;">
           <div class="card-title">
-            <span>Territory Momentum (0' – ${DATA.active_minutes}')</span>
-            <div class="legend">
-              <span><i class="legend-dot" style="background:${H.color}"></i>${H.name}</span>
-              <span><i class="legend-dot" style="background:${A.color}"></i>${A.name}</span>
-              <span><i class="legend-dot" style="background:var(--gold)"></i>Goal</span>
-            </div>
+            <span id="momChartTitle"></span>
+            <div class="legend" id="momLegend"></div>
           </div>
           <svg id="momentumChart" class="chart" viewBox="0 0 1000 240"></svg>
         </section>
@@ -1093,43 +1161,6 @@ function initMatch(DATA) {
 
   TAC.init(document.getElementById("tacCanvas"));
 
-  // Populate Narrative
-  const nBox = document.getElementById("narrativeBox");
-  (DATA.narrative || []).forEach(n => {
-    const d = document.createElement("div");
-    d.innerHTML = `<strong style="color:${n.color}">${n.heading}:</strong> ${n.text}`;
-    nBox.appendChild(d);
-  });
-
-  // Populate Stat Bars
-  const statRows = [
-    { label: "Goals", o: S.home, b: S.away, fmt: v => v },
-    { label: "Verified Key Chances (incl. Goals)", o: M.home_key_chances, b: M.away_key_chances, fmt: v => v },
-    { label: "Goal Conversion (of Key Chances)", o: M.home_conversion, b: M.away_conversion, fmt: v => v + "%" },
-    { label: `Attacking-Third Territory (Midfield ${M.midfield_pct}%)`, o: M.home_territory_pct, b: M.away_territory_pct, mid: M.midfield_pct, fmt: v => v + "%" },
-    { label: "Deep Final-Third / Box Entries", o: M.home_box_entries, b: M.away_box_entries, fmt: v => v },
-    { label: "Fast Counter-Attack Transitions", o: M.home_counters, b: M.away_counters, fmt: v => v },
-  ];
-  const sb = document.getElementById("statBars");
-  statRows.forEach(r => {
-    const tot = (r.o + r.b + (r.mid || 0)) || 1;
-    const d = document.createElement("div");
-    d.className = "stat-row";
-    d.innerHTML = `
-      <div class="stat-labels">
-        <span class="stat-val" style="color:${H.color}">${r.fmt(r.o)}</span>
-        <span class="stat-name">${r.label}</span>
-        <span class="stat-val" style="color:${A.color}">${r.fmt(r.b)}</span>
-      </div>
-      <div class="bar-track">
-        <div class="bar-o" style="width:${(100*r.o/tot).toFixed(1)}%"></div>
-        ${r.mid ? `<div class="bar-m" style="width:${(100*r.mid/tot).toFixed(1)}%"></div>` : ""}
-        <div class="bar-b" style="width:${(100*r.b/tot).toFixed(1)}%"></div>
-      </div>`;
-    sb.appendChild(d);
-  });
-
-  // Player & Controls
   let activeFilter = "all";
   let playingId = DATA.highlights[0]?.id || null;
   const video = document.getElementById("videoPlayer");
@@ -1138,6 +1169,16 @@ function initMatch(DATA) {
   const navCounter = document.getElementById("navCounter");
   const autoNextChk = document.getElementById("autoNextChk");
   const copyLinkBtn = document.getElementById("copyLinkBtn");
+
+  function typeLabel(t) {
+    if (!isZh()) return t;
+    return t === "goal" ? "入波" : (t === "skill" ? "靚技" : "攻勢");
+  }
+  function teamDisp(name) {
+    if (name === H.name) return pick(H, "name");
+    if (name === A.name) return pick(A, "name");
+    return name;
+  }
 
   function getFilteredList() {
     return DATA.highlights.filter(h => {
@@ -1156,21 +1197,164 @@ function initMatch(DATA) {
     navCounter.textContent = idx === -1 ? `– / ${list.length}` : `${idx + 1} / ${list.length}`;
   }
 
-  function renderTacticsBreakdown(t) {
+  function renderTacticsBreakdown(t, clip) {
+    LAST_TAC = t;
+    LAST_CLIP = clip || LAST_CLIP;
     const metaEl = document.getElementById("tacMeta");
     const attEl = document.getElementById("tacAttNotes");
     const defEl = document.getElementById("tacDefNotes");
+    const zh = isZh();
     if (!t || !t.summary) {
-      metaEl.textContent = "Tactical tracking data not available for this clip yet.";
-      attEl.innerHTML = "<li>Run match_tactics_tracker.py on the wide match video to generate player positioning data.</li>";
-      defEl.innerHTML = "<li>Tactical pitch radar & defensive line metrics will appear here automatically.</li>";
+      metaEl.textContent = zh ? "呢條片未有 2D 戰術數據住。" : "Tactical tracking data not available for this clip yet.";
+      attEl.innerHTML = `<li>${zh ? "跑一次 match_tactics_tracker.py 就會出齊球員走位。" : "Run match_tactics_tracker.py on the wide match video to generate player positioning data."}</li>`;
+      defEl.innerHTML = `<li>${zh ? "防線高度同隊型數據之後會自動彈出嚟。" : "Tactical pitch radar & defensive line metrics will appear here automatically."}</li>`;
       return;
     }
     const s = t.summary;
-    const gkTag = t.gk_cam_assisted ? ` • 🎥 GK-Cam Assisted (+${t.gk_cam_frames_added || 0}f)` : "";
-    metaEl.textContent = `🗺️ ${s.active_zone} • Avg Tracked: ${s.orange_avg} Orange (${s.orange_compact[0]}×${s.orange_compact[1]}m) vs ${s.blue_avg} Blue (${s.blue_compact[0]}×${s.blue_compact[1]}m) • Peak Box: ${s.orange_box_peak}O vs ${s.blue_box_peak}B${gkTag}`;
-    attEl.innerHTML = (s.attack_notes || []).map(x => `<li>${x}</li>`).join("");
-    defEl.innerHTML = (s.defense_notes || []).map(x => `<li>${x}</li>`).join("");
+    const hName = pick(H, "name"), aName = pick(A, "name");
+    if (zh) {
+      const gkTag = t.gk_cam_assisted ? ` • 🎥 龍門鏡幫拖 (+${t.gk_cam_frames_added || 0}格)` : "";
+      metaEl.textContent = `🗺️ ${translateZoneZh(s.active_zone)} • 平均捉到：${s.orange_avg} ${hName} (${s.orange_compact[0]}×${s.orange_compact[1]}m) vs ${s.blue_avg} ${aName} (${s.blue_compact[0]}×${s.blue_compact[1]}m) • 禁區頂峰：${s.orange_box_peak}對${s.blue_box_peak}${gkTag}`;
+      const zhNotes = buildCantoneseTacticsNotes(t, LAST_CLIP);
+      attEl.innerHTML = zhNotes.attNotes.map(x => `<li>${x}</li>`).join("");
+      defEl.innerHTML = zhNotes.defNotes.map(x => `<li>${x}</li>`).join("");
+    } else {
+      const gkTag = t.gk_cam_assisted ? ` • 🎥 GK-Cam Assisted (+${t.gk_cam_frames_added || 0}f)` : "";
+      metaEl.textContent = `🗺️ ${s.active_zone} • Avg Tracked: ${s.orange_avg} Orange (${s.orange_compact[0]}×${s.orange_compact[1]}m) vs ${s.blue_avg} Blue (${s.blue_compact[0]}×${s.blue_compact[1]}m) • Peak Box: ${s.orange_box_peak}O vs ${s.blue_box_peak}B${gkTag}`;
+      attEl.innerHTML = (s.attack_notes || []).map(x => `<li>${x}</li>`).join("");
+      defEl.innerHTML = (s.defense_notes || []).map(x => `<li>${x}</li>`).join("");
+    }
+  }
+
+  function renderHeroAndChrome() {
+    const zh = isZh();
+    const hName = pick(H, "name"), aName = pick(A, "name");
+    document.title = zh
+      ? `${hName} ${S.home}–${S.away} ${aName} (${DATA.date}) • 毒舌戰術復盤`
+      : `${H.name} ${S.home}–${S.away} ${A.name} (${DATA.date}) • Tactics Lab`;
+    document.getElementById("heroFormat").textContent = `${pick(DATA, "format")} • ${DATA.date}`;
+    document.getElementById("heroCam").textContent = zh
+      ? `實踢時間：${DATA.active_minutes}' • ${pick(DATA, "camera")}`
+      : `Active Play: ${DATA.active_minutes}' • ${DATA.camera}`;
+    document.getElementById("homeNameEl").textContent = zh ? hName : H.name.toUpperCase();
+    document.getElementById("homeSubEl").textContent = pick(H, "sub");
+    document.getElementById("awayNameEl").textContent = zh ? aName : A.name.toUpperCase();
+    document.getElementById("awaySubEl").textContent = pick(A, "sub");
+    document.getElementById("halvesRow").innerHTML = zh
+      ? `<span>上半場：<strong>${hName} ${S.home_1h} – ${S.away_1h} ${aName}</strong></span><span>•</span><span>下半場：<strong>${hName} ${S.home_2h} – ${S.away_2h} ${aName}</strong></span>`
+      : `<span>1st Half: <strong>${H.name} ${S.home_1h} – ${S.away_1h} ${A.name}</strong></span><span>•</span><span>2nd Half: <strong>${H.name} ${S.home_2h} – ${S.away_2h} ${A.name}</strong></span>`;
+
+    document.getElementById("secClipsTitle").textContent = zh ? "精華重播 & 2D 戰術板（同步捉人）" : "Highlight Clip & 2D Tactical Pitch";
+    document.getElementById("secClipsSub").textContent = zh ? "撳上一條 / 下一條，或者用 ← / → 鍵" : "Prev / Next or ← / → keys";
+    const reelBtn = document.getElementById("fullReelBtn");
+    if (reelBtn) reelBtn.textContent = zh ? `⬇ 下載足本 ${DATA.combined_resolution || "HD"} 精華` : `⬇ Full ${DATA.combined_resolution || "HD"} Reel`;
+    copyLinkBtn.textContent = zh ? "🔗 掟畀波友" : "🔗 Share";
+    prevBtn.textContent = zh ? "◀ 上一條" : "◀ Prev";
+    nextBtn.textContent = zh ? "下一條 ▶" : "Next ▶";
+    document.getElementById("autoNextLbl").textContent = zh ? "自動連播" : "Auto-next";
+
+    document.getElementById("tacBoxTitle").textContent = zh ? "🗺️ 2D 戰術照妖鏡" : "🗺️ 2D Tactical Pitch";
+    document.getElementById("vAuto").textContent = zh ? "自動" : "Auto";
+    document.getElementById("vFull").textContent = zh ? "全場" : "Full";
+    document.getElementById("vLeft").textContent = zh ? "左邊" : "Left";
+    document.getElementById("vRight").textContent = zh ? "右邊" : "Right";
+    document.getElementById("optSync").textContent = zh ? "同步" : "Sync";
+    document.getElementById("optShape").textContent = zh ? "隊型" : "Shape";
+    document.getElementById("optLines").textContent = zh ? "防線" : "Lines";
+    document.getElementById("optTrails").textContent = zh ? "軌跡" : "Trails";
+    document.getElementById("optPress").textContent = zh ? "逼搶" : "Press";
+    document.getElementById("tacLegend").innerHTML = `
+      <span><span class="legend-dot" style="background:${H.color}"></span>${hName}</span>
+      <span><span class="legend-dot" style="background:${A.color}"></span>${aName}</span>
+      <span><span class="legend-dot" style="background:#fde047;border:1px solid #0f172a"></span>${zh ? "波/龍門" : "Ball/GK"}</span>
+    `;
+
+    document.getElementById("tacFoldTitle").textContent = zh ? "📋 毒舌戰術復盤" : "📋 Tactical Breakdown";
+    document.getElementById("attSecTitle").textContent = zh ? "進攻組織點評" : "Attacking Shape";
+    document.getElementById("defSecTitle").textContent = zh ? "防線結構批鬥" : "Defensive Structure";
+    document.getElementById("statsFoldTitle").textContent = zh ? "📊 全場數據、賽後毒舌總結 & 氣勢走勢" : "📊 Match Stats, Narrative & Momentum";
+    document.getElementById("kpiLblGoals").textContent = zh ? "總入球" : "Goals";
+    document.getElementById("kpiLblClips").textContent = zh ? "精華條數" : "Clips";
+    document.getElementById("kpiLblDur").textContent = zh ? "片長" : "Reel Length";
+    document.getElementById("kpiLblBox").textContent = zh ? "殺入禁區次數" : "Box Entries";
+    document.getElementById("teamCompTitle").textContent = zh ? "兩隊數據對決" : "Team Comparison";
+    document.getElementById("matchSumTitle").textContent = zh ? "賽後毒舌總結" : "Match Summary";
+    document.getElementById("momChartTitle").textContent = zh
+      ? `全場形勢拉鋸圖 (0' – ${DATA.active_minutes}')`
+      : `Territory Momentum (0' – ${DATA.active_minutes}')`;
+    document.getElementById("momLegend").innerHTML = `
+      <span><i class="legend-dot" style="background:${H.color}"></i>${hName}</span>
+      <span><i class="legend-dot" style="background:${A.color}"></i>${aName}</span>
+      <span><i class="legend-dot" style="background:var(--gold)"></i>${zh ? "入波" : "Goal"}</span>
+    `;
+
+    // Filters
+    const fb = document.getElementById("filterBar");
+    const fDefs = [
+      ["all", zh ? `全部 (${DATA.highlights.length})` : `All (${DATA.highlights.length})`],
+      ["goal", zh ? `入波 (${S.home + S.away})` : `Goals (${S.home + S.away})`],
+      [H.name, `${hName} (${M.home_key_chances})`],
+      [A.name, `${aName} (${M.away_key_chances})`],
+      ["non-goal", zh ? `攻門/浪費機會 (${DATA.highlights.length - S.home - S.away})` : `Chances (${DATA.highlights.length - S.home - S.away})`],
+    ];
+    fb.innerHTML = fDefs.map(([k, lbl]) =>
+      `<button class="filter-btn${k === activeFilter ? " active" : ""}" data-filter="${k}">${lbl}</button>`
+    ).join("");
+    fb.querySelectorAll(".filter-btn").forEach(btn => btn.onclick = () => setFilter(btn.dataset.filter));
+
+    // Table header
+    document.getElementById("hlHeadRow").innerHTML = zh
+      ? "<th>#</th><th>時間</th><th>類別</th><th>球隊</th><th>比數</th><th>毒舌精華逐格睇</th><th>檔案</th>"
+      : "<th>#</th><th>Time</th><th>Type</th><th>Team</th><th>Score</th><th>Highlight</th><th>File</th>";
+
+    // Narrative
+    const nBox = document.getElementById("narrativeBox");
+    nBox.innerHTML = "";
+    (DATA.narrative || []).forEach(n => {
+      const d = document.createElement("div");
+      d.innerHTML = `<strong style="color:${n.color}">${pick(n, "heading")}：</strong> ${pick(n, "text")}`;
+      nBox.appendChild(d);
+    });
+
+    // Stat Bars
+    const statRows = [
+      { label: zh ? "入球" : "Goals", o: S.home, b: S.away, fmt: v => v },
+      { label: zh ? "有效威脅攻勢（連入球）" : "Verified Key Chances (incl. Goals)", o: M.home_key_chances, b: M.away_key_chances, fmt: v => v },
+      { label: zh ? "埋門把握力（唔計打飛機）" : "Goal Conversion (of Key Chances)", o: M.home_conversion, b: M.away_conversion, fmt: v => v + "%" },
+      { label: zh ? `前場壓迫領土（中場混戰 ${M.midfield_pct}%）` : `Attacking-Third Territory (Midfield ${M.midfield_pct}%)`, o: M.home_territory_pct, b: M.away_territory_pct, mid: M.midfield_pct, fmt: v => v + "%" },
+      { label: zh ? "殺入禁區次數" : "Deep Final-Third / Box Entries", o: M.home_box_entries, b: M.away_box_entries, fmt: v => v },
+      { label: zh ? "高速打反擊次數" : "Fast Counter-Attack Transitions", o: M.home_counters, b: M.away_counters, fmt: v => v },
+    ];
+    const sb = document.getElementById("statBars");
+    sb.innerHTML = "";
+    statRows.forEach(r => {
+      const tot = (r.o + r.b + (r.mid || 0)) || 1;
+      const d = document.createElement("div");
+      d.className = "stat-row";
+      d.innerHTML = `
+        <div class="stat-labels">
+          <span class="stat-val" style="color:${H.color}">${r.fmt(r.o)}</span>
+          <span class="stat-name">${r.label}</span>
+          <span class="stat-val" style="color:${A.color}">${r.fmt(r.b)}</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-o" style="width:${(100*r.o/tot).toFixed(1)}%"></div>
+          ${r.mid ? `<div class="bar-m" style="width:${(100*r.mid/tot).toFixed(1)}%"></div>` : ""}
+          <div class="bar-b" style="width:${(100*r.b/tot).toFixed(1)}%"></div>
+        </div>`;
+      sb.appendChild(d);
+    });
+
+    // Current playing clip title/desc
+    const curH = DATA.highlights.find(x => x.id === playingId);
+    if (curH) {
+      document.getElementById("playerTitle").textContent = `#${String(curH.id).padStart(2,'0')} • ${pick(curH, "title")} (${curH.start_str} – ${curH.end_str})`;
+      document.getElementById("playerDesc").textContent = pick(curH, "description");
+      document.getElementById("playerMeta").textContent = `${curH.duration}s • ${curH.size_mb} MB`;
+    }
+    renderTable();
+    renderMomentumSvg();
+    if (LAST_TAC !== null || LAST_CLIP !== null) renderTacticsBreakdown(LAST_TAC, curH);
   }
 
   function playClip(id, autoplay = true, scroll = false) {
@@ -1179,8 +1363,8 @@ function initMatch(DATA) {
     playingId = id;
     video.src = clipUrl(h);
     if (autoplay) video.play().catch(() => {});
-    document.getElementById("playerTitle").textContent = `#${String(h.id).padStart(2,'0')} • ${h.title} (${h.start_str} – ${h.end_str})`;
-    document.getElementById("playerDesc").textContent = h.description;
+    document.getElementById("playerTitle").textContent = `#${String(h.id).padStart(2,'0')} • ${pick(h, "title")} (${h.start_str} – ${h.end_str})`;
+    document.getElementById("playerDesc").textContent = pick(h, "description");
     document.getElementById("playerMeta").textContent = `${h.duration}s • ${h.size_mb} MB`;
     history.replaceState(null, "", `#clip=${h.id}`);
     renderTable();
@@ -1188,11 +1372,12 @@ function initMatch(DATA) {
     fetchTactics(h, t => {
       if (playingId !== h.id) return;
       TAC.loadClip(t, h.duration);
-      renderTacticsBreakdown(t);
+      renderTacticsBreakdown(t, h);
     });
     if (scroll) document.getElementById("clipsSection").scrollIntoView({ behavior: "smooth", block: "start" });
   }
   window._playClip = playClip;
+  window._refreshMatchLang = renderHeroAndChrome;
 
   function stepClip(delta) {
     const list = getFilteredList();
@@ -1212,8 +1397,8 @@ function initMatch(DATA) {
   copyLinkBtn.onclick = () => {
     const url = location.href;
     navigator.clipboard?.writeText(url).then(() => {
-      copyLinkBtn.textContent = "✓ Copied!";
-      setTimeout(() => copyLinkBtn.textContent = "🔗 Copy Clip Link", 1400);
+      copyLinkBtn.textContent = isZh() ? "✓ 複製咗啦！" : "✓ Copied!";
+      setTimeout(() => copyLinkBtn.textContent = isZh() ? "🔗 掟畀波友" : "🔗 Share", 1400);
     });
   };
 
@@ -1237,17 +1422,15 @@ function initMatch(DATA) {
       tr.innerHTML = `
         <td class="mono">${String(h.id).padStart(2,'0')}</td>
         <td class="mono">${h.start_str}–${h.end_str}<br><span style="color:#64748b">${h.duration}s</span></td>
-        <td><span class="badge ${bCls}">${h.type}</span></td>
-        <td><span class="team-dot" style="background:${tCol}"></span>${h.team}</td>
+        <td><span class="badge ${bCls}">${typeLabel(h.type)}</span></td>
+        <td><span class="team-dot" style="background:${tCol}"></span>${teamDisp(h.team)}</td>
         <td class="mono">${h.score_after}</td>
-        <td><strong>${h.title}</strong><div style="color:#94a3b8;font-size:12px;margin-top:2px;">${h.description}</div></td>
+        <td><strong>${pick(h, "title")}</strong><div style="color:#94a3b8;font-size:12px;margin-top:2px;">${pick(h, "description")}</div></td>
         <td><a class="btn-sm" href="${clipUrl(h)}" download onclick="event.stopPropagation()">MP4</a></td>
       `;
       tbody.appendChild(tr);
     });
   }
-
-  document.querySelectorAll(".filter-btn").forEach(btn => btn.onclick = () => setFilter(btn.dataset.filter));
 
   // Goal Pills in Hero
   const hp = document.getElementById("homeGoalPills");
@@ -1261,90 +1444,99 @@ function initMatch(DATA) {
     (isH ? hp : ap).appendChild(pill);
   });
 
-  // Momentum Chart SVG
-  const svg = document.getElementById("momentumChart");
-  const W = 1000, CH = 240, padL = 44, padR = 16, padT = 28, padB = 34;
-  const midY = padT + (CH - padT - padB) / 2, maxH = (CH - padT - padB) / 2 - 6, plotW = W - padL - padR;
-  const maxMin = DATA.active_minutes || 90;
-  let out = "";
-  if (DATA.break_range) {
-    const x1 = padL + (DATA.break_range[0] / maxMin) * plotW;
-    const x2 = padL + (DATA.break_range[1] / maxMin) * plotW;
-    out += `<rect x="${x1}" y="${padT}" width="${x2-x1}" height="${CH-padT-padB}" fill="rgba(148,163,184,0.1)"/>`;
-    out += `<text x="${(x1+x2)/2}" y="${padT-8}" fill="#64748b" font-size="10" text-anchor="middle">Break</text>`;
+  function renderMomentumSvg() {
+    const svg = document.getElementById("momentumChart");
+    const W = 1000, CH = 240, padL = 48, padR = 16, padT = 28, padB = 34;
+    const midY = padT + (CH - padT - padB) / 2, maxH = (CH - padT - padB) / 2 - 6, plotW = W - padL - padR;
+    const maxMin = DATA.active_minutes || 90;
+    const hLbl = isZh() ? pick(H, "name") : H.name.slice(0,3).toUpperCase();
+    const aLbl = isZh() ? pick(A, "name") : A.name.slice(0,3).toUpperCase();
+    let out = "";
+    if (DATA.break_range) {
+      const x1 = padL + (DATA.break_range[0] / maxMin) * plotW;
+      const x2 = padL + (DATA.break_range[1] / maxMin) * plotW;
+      out += `<rect x="${x1}" y="${padT}" width="${x2-x1}" height="${CH-padT-padB}" fill="rgba(148,163,184,0.1)"/>`;
+      out += `<text x="${(x1+x2)/2}" y="${padT-8}" fill="#64748b" font-size="10" text-anchor="middle">${isZh() ? "半場抖氣" : "Break"}</text>`;
+    }
+    out += `<line x1="${padL}" y1="${midY}" x2="${W-padR}" y2="${midY}" stroke="#334155" stroke-width="1.5"/>`;
+    out += `<text x="6" y="${padT+14}" fill="${H.color}" font-size="11" font-weight="700">${hLbl}</text>`;
+    out += `<text x="6" y="${CH-padB-6}" fill="${A.color}" font-size="11" font-weight="700">${aLbl}</text>`;
+    const bw = Math.max(4, plotW / Math.max(1, DATA.momentum.length) - 4);
+    DATA.momentum.forEach(b => {
+      const x = padL + (b.min / maxMin) * plotW + 2;
+      const bh = Math.max(3, (Math.abs(b.val) / 65) * maxH);
+      const y = b.val >= 0 ? midY - bh : midY;
+      out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${b.val>=0?H.color:A.color}" fill-opacity="0.75"/>`;
+      if (b.min % 9 === 0) out += `<text x="${(x+bw/2).toFixed(1)}" y="${CH-10}" fill="#64748b" font-size="11" text-anchor="middle">${b.min}'</text>`;
+    });
+    DATA.highlights.filter(h => h.type === "goal").forEach(h => {
+      const gx = padL + ((h.start / 60) / maxMin) * plotW;
+      const isH = h.team === H.name;
+      const gy = isH ? padT + 10 : CH - padB - 10;
+      const col = isH ? H.color : A.color;
+      out += `<line x1="${gx.toFixed(1)}" y1="${midY}" x2="${gx.toFixed(1)}" y2="${gy}" stroke="${col}" stroke-dasharray="2,2" stroke-opacity="0.7"/>`;
+      out += `<g style="cursor:pointer" onclick="_playClip(${h.id}, true, true)">
+        <circle cx="${gx.toFixed(1)}" cy="${gy}" r="7.5" fill="${col}" stroke="#0b1120" stroke-width="2"/>
+        <text x="${gx.toFixed(1)}" y="${isH ? gy - 11 : gy + 18}" fill="#fde047" font-size="10" font-weight="700" text-anchor="middle">${h.score_after}</text>
+      </g>`;
+    });
+    svg.innerHTML = out;
   }
-  out += `<line x1="${padL}" y1="${midY}" x2="${W-padR}" y2="${midY}" stroke="#334155" stroke-width="1.5"/>`;
-  out += `<text x="6" y="${padT+14}" fill="${H.color}" font-size="11" font-weight="700">${H.name.slice(0,3).toUpperCase()}</text>`;
-  out += `<text x="6" y="${CH-padB-6}" fill="${A.color}" font-size="11" font-weight="700">${A.name.slice(0,3).toUpperCase()}</text>`;
-  const bw = Math.max(4, plotW / Math.max(1, DATA.momentum.length) - 4);
-  DATA.momentum.forEach(b => {
-    const x = padL + (b.min / maxMin) * plotW + 2;
-    const bh = Math.max(3, (Math.abs(b.val) / 65) * maxH);
-    const y = b.val >= 0 ? midY - bh : midY;
-    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${bw.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${b.val>=0?H.color:A.color}" fill-opacity="0.75"/>`;
-    if (b.min % 9 === 0) out += `<text x="${(x+bw/2).toFixed(1)}" y="${CH-10}" fill="#64748b" font-size="11" text-anchor="middle">${b.min}'</text>`;
-  });
-  DATA.highlights.filter(h => h.type === "goal").forEach(h => {
-    const gx = padL + ((h.start / 60) / maxMin) * plotW;
-    const isH = h.team === H.name;
-    const gy = isH ? padT + 10 : CH - padB - 10;
-    const col = isH ? H.color : A.color;
-    out += `<line x1="${gx.toFixed(1)}" y1="${midY}" x2="${gx.toFixed(1)}" y2="${gy}" stroke="${col}" stroke-dasharray="2,2" stroke-opacity="0.7"/>`;
-    out += `<g style="cursor:pointer" onclick="_playClip(${h.id}, true, true)">
-      <circle cx="${gx.toFixed(1)}" cy="${gy}" r="7.5" fill="${col}" stroke="#0b1120" stroke-width="2"/>
-      <text x="${gx.toFixed(1)}" y="${isH ? gy - 11 : gy + 18}" fill="#fde047" font-size="10" font-weight="700" text-anchor="middle">${h.score_after}</text>
-    </g>`;
-  });
-  svg.innerHTML = out;
 
+  renderHeroAndChrome();
   const hashMatch = location.hash.match(/clip=(\d+)/);
   const startId = hashMatch ? parseInt(hashMatch[1], 10) : (DATA.highlights[0]?.id || null);
   if (startId) playClip(startId, false, false);
 }
 
-// Hydrate Cross-Page Match <-> GK Switcher & Session Picker
-(function initSwitcher() {
+function renderSessionSwitcher(reg) {
   const curId = new URLSearchParams(location.search).get("id") || "20261227";
+  const zh = isZh();
+  const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const gkLink = document.getElementById("switchToGk");
+  const swBar = document.getElementById("pageSwitchBar");
+  const sameDay = gks.find(g => g.id === curId);
+  if (gkLink && sameDay) {
+    gkLink.href = `gk.html?id=${encodeURIComponent(sameDay.id)}`;
+    gkLink.textContent = zh ? `🧤 ${sameDay.date} 龍門鏡` : `🧤 ${sameDay.date} GK Lab`;
+  } else if (swBar) {
+    swBar.style.display = "none";
+  }
+  const sel = document.getElementById("sessionJump");
+  if (sel) {
+    sel.innerHTML = "";
+    if (ms.length) {
+      const og = document.createElement("optgroup"); og.label = zh ? "⚽ 全場波" : "⚽ Full Matches";
+      ms.forEach(m => {
+        const o = document.createElement("option");
+        o.value = `match.html?id=${encodeURIComponent(m.id)}`;
+        o.textContent = `⚽ ${m.date} • ${pick(m, "home_name")} ${m.home_score}–${m.away_score} ${pick(m, "away_name")}`;
+        if (m.id === curId) o.selected = true;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    }
+    if (gks.length) {
+      const og = document.createElement("optgroup"); og.label = zh ? "🧤 龍門精華" : "🧤 Goalkeeping Lab";
+      gks.forEach(g => {
+        const o = document.createElement("option");
+        o.value = `gk.html?id=${encodeURIComponent(g.id)}`;
+        o.textContent = `🧤 ${g.date} • ${pick(g, "title").slice(0, 34)}`;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    }
+    sel.style.display = "inline-block";
+    sel.onchange = () => { if (sel.value) location.href = sel.value; };
+  }
+}
+
+(function initSwitcher() {
   fetch("matches.json").then(r => r.ok ? r.json() : null).then(reg => {
     if (!reg) return;
-    const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-    const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-    const gkLink = document.getElementById("switchToGk");
-    const swBar = document.getElementById("pageSwitchBar");
-    const sameDay = gks.find(g => g.id === curId);
-    if (gkLink && sameDay) {
-      gkLink.href = `gk.html?id=${encodeURIComponent(sameDay.id)}`;
-      gkLink.textContent = `🧤 ${sameDay.date} GK Lab`;
-    } else if (swBar) {
-      swBar.style.display = "none";
-    }
-    const sel = document.getElementById("sessionJump");
-    if (sel) {
-      sel.innerHTML = "";
-      if (ms.length) {
-        const og = document.createElement("optgroup"); og.label = "⚽ Full Matches";
-        ms.forEach(m => {
-          const o = document.createElement("option");
-          o.value = `match.html?id=${encodeURIComponent(m.id)}`;
-          o.textContent = `⚽ ${m.date} • ${m.home_name} ${m.home_score}–${m.away_score} ${m.away_name}`;
-          if (m.id === curId) o.selected = true;
-          og.appendChild(o);
-        });
-        sel.appendChild(og);
-      }
-      if (gks.length) {
-        const og = document.createElement("optgroup"); og.label = "🧤 Goalkeeping Lab";
-        gks.forEach(g => {
-          const o = document.createElement("option");
-          o.value = `gk.html?id=${encodeURIComponent(g.id)}`;
-          o.textContent = `🧤 ${g.date} • ${g.title.slice(0, 34)}`;
-          og.appendChild(o);
-        });
-        sel.appendChild(og);
-      }
-      sel.style.display = "inline-block";
-      sel.onchange = () => { if (sel.value) location.href = sel.value; };
-    }
+    REG_CACHE = reg;
+    renderSessionSwitcher(reg);
   }).catch(() => {});
 })();
 </script>

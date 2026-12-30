@@ -12,7 +12,7 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang HK", "Noto Sans TC", sans-serif;
     background: radial-gradient(circle at top, #0f2537 0%, var(--bg) 55%);
     color: var(--text); line-height: 1.5; padding: 20px 16px 64px;
   }
@@ -40,20 +40,31 @@
     background: #070d19; color: #e2e8f0; border: 1px solid #334155; border-radius: 9px;
     padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; max-width: 280px;
   }
+  .lang-switch {
+    display: inline-flex; background: #070d19; border: 1px solid #334155;
+    border-radius: 9px; padding: 2px; gap: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: #94a3b8;
+    font-size: 11.5px; font-weight: 700; padding: 5px 9px; border-radius: 7px;
+    cursor: pointer; white-space: nowrap;
+  }
+  .lang-btn:hover { color: #fff; }
+  .lang-btn.active { background: #22c55e; color: #052e16; }
 
   .hero {
     background: linear-gradient(135deg, rgba(34,197,94,0.12) 0%, rgba(17,24,39,0.96) 48%, rgba(56,189,248,0.14) 100%);
-    border: 1px solid var(--border); border-radius: 20px; padding: 24px 26px; margin-bottom: 20px;
+    border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 14px;
     box-shadow: 0 20px 50px rgba(0,0,0,0.4);
   }
   .hero-meta {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px;
     font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 10px;
   }
-  .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
-  .hero-sub { color: #cbd5e1; font-size: 14px; margin-bottom: 16px; }
-  .quick-pills { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.08); }
-  .q-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.14s; }
+  .hero h1 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px; }
+  .hero-sub { color: #cbd5e1; font-size: 12.5px; margin-bottom: 10px; }
+  .quick-pills { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .q-pill { padding: 5px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; transition: transform 0.14s; white-space: nowrap; flex-shrink: 0; }
   .q-pill:hover { transform: translateY(-1px); }
   .q-pill.save { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.38); }
   .q-pill.warmup { background: rgba(20,184,166,0.16); color: #5eead4; border: 1px solid rgba(20,184,166,0.38); }
@@ -67,7 +78,7 @@
   .kpi-num { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px 22px; margin-bottom: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 14px 16px; margin-bottom: 14px; }
   .card-title {
     font-size: 15px; font-weight: 700; margin-bottom: 14px;
     display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
@@ -90,9 +101,6 @@
   }
   .player-title { font-weight: 700; font-size: 13.5px; }
   video { width: 100%; aspect-ratio: 16 / 9; display: block; background: #000; object-fit: contain; }
-  .q-toggle { display: inline-flex; background: #0f172a; border: 1px solid #334155; border-radius: 8px; overflow: hidden; }
-  .q-btn { background: transparent; color: var(--muted); border: none; padding: 5px 10px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
-  .q-btn.active { background: #22c55e; color: #052e16; }
 
   .player-nav-row {
     padding: 11px 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
@@ -106,10 +114,10 @@
   .nav-btn:hover:not(:disabled) { background: #334155; border-color: #64748b; }
   .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
   .nav-counter { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 42px; text-align: center; }
-  .player-desc { flex: 1 1 200px; color: #cbd5e1; font-size: 12.5px; line-height: 1.42; }
+  .player-desc { flex: 1 1 200px; color: #cbd5e1; font-size: 12.5px; line-height: 1.45; }
   .auto-next { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); cursor: pointer; user-select: none; }
 
-  /* 3D Real Video MoCap Box (matched 16:9 height alongside Video!) */
+  /* 3D Real Video MoCap Box */
   .t3d-box { background: #060d1b; border: 1px solid #1e293b; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
   .t3d-head {
     padding: 9px 14px; background: #0b1426; border-bottom: 1px solid #1e293b;
@@ -141,22 +149,16 @@
   }
   .t3d-opts label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; color: #cbd5e1; font-weight: 600; }
 
-  /* Full-width 2-Column Biomechanical Coaching Panel below the Side-by-Side Pair */
-  .coach-box {
-    background: #0b1426; border: 1px solid #1e293b; border-radius: 14px; padding: 15px 18px;
-    display: flex; flex-direction: column; gap: 11px; margin-bottom: 18px;
-  }
   .coach-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   @media (max-width: 780px) { .coach-cols { grid-template-columns: 1fr; } }
-  .coach-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .mocap-meta { font-size: 11px; color: #86efac; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); padding: 5px 10px; border-radius: 8px; }
-  .rating-pill { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .mocap-meta { font-size: 11px; color: #86efac; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.3); padding: 4px 9px; border-radius: 8px; }
+  .rating-pill { padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; white-space: nowrap; }
   .r-excellent { background: rgba(34,197,94,0.18); color: #86efac; border: 1px solid rgba(34,197,94,0.45); }
   .r-good { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.45); }
   .r-improve { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.45); }
   .coach-sec-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
   .coach-list { list-style: none; display: flex; flex-direction: column; gap: 7px; font-size: 13px; color: #cbd5e1; }
-  .coach-list li { padding-left: 16px; position: relative; line-height: 1.45; }
+  .coach-list li { padding-left: 16px; position: relative; line-height: 1.5; }
   .coach-list.good li::before { content: "✓"; position: absolute; left: 0; color: #4ade80; font-weight: 800; }
   .coach-list.imp li::before { content: "▲"; position: absolute; left: 0; color: #fbbf24; font-size: 10px; top: 2px; }
 
@@ -197,26 +199,20 @@
   .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
   .err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 18px; border-radius: 12px; }
 
-  /* Clean collapsible sections & mobile-first polish */
+  /* Always-open sections (user can still fold manually if desired, never auto-hidden) */
   details.fold-box {
     background: #0b1426; border: 1px solid #1e293b; border-radius: 14px; margin-bottom: 14px; overflow: hidden;
   }
   details.fold-box > summary {
     list-style: none; cursor: pointer; padding: 12px 16px; font-size: 13.5px; font-weight: 700;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #e2e8f0;
-    user-select: none;
+    user-select: none; flex-wrap: wrap;
   }
   details.fold-box > summary::-webkit-details-marker { display: none; }
   details.fold-box > summary::after { content: "▾"; color: var(--muted); transition: transform 0.15s; }
   details.fold-box[open] > summary::after { transform: rotate(180deg); }
   .fold-body { padding: 0 16px 16px; }
-  .hero { padding: 16px 18px; margin-bottom: 14px; border-radius: 16px; }
-  .hero h1 { font-size: 21px; margin-bottom: 4px; }
-  .hero-sub { font-size: 12.5px; margin-bottom: 10px; }
-  .quick-pills { padding-top: 10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .quick-pills::-webkit-scrollbar, .cam-bar::-webkit-scrollbar, .filters::-webkit-scrollbar { display: none; }
-  .q-pill { white-space: nowrap; flex-shrink: 0; }
-  .card { padding: 14px 16px; margin-bottom: 14px; }
 
   @media (max-width: 720px) {
     body { padding: 10px 10px 44px; }
@@ -225,7 +221,8 @@
     .sess-select { flex: 1; max-width: none; }
     .hero { padding: 13px 14px; }
     .hero h1 { font-size: 18px; }
-    .hero-sub, .mocap-meta, .card-sub { display: none; }
+    .hero-sub { font-size: 11.5px; }
+    .mocap-meta { font-size: 10px; }
     .card { padding: 12px 10px; border-radius: 14px; }
     .card-title { font-size: 14px; margin-bottom: 10px; }
     .compare-grid { gap: 10px; margin-bottom: 12px; }
@@ -237,10 +234,7 @@
     .cam-btn, .filter-btn { white-space: nowrap; flex-shrink: 0; }
     .bio-hud { font-size: 11px; padding: 6px 10px; gap: 8px; }
     .t3d-ctrl, .t3d-opts { padding: 8px 10px; }
-    .hl-table th:nth-child(5), .hl-table td:nth-child(5),
-    .hl-table th:nth-child(6), .hl-table td:nth-child(6),
-    .hl-table th:nth-child(7), .hl-table td:nth-child(7) { display: none; }
-    .hl-table td { padding: 11px 6px; font-size: 12.5px; }
+    .hl-table td { padding: 10px 6px; font-size: 12.5px; }
     .hl-table th { padding: 8px 6px; }
   }
 </style>
@@ -249,14 +243,18 @@
 <div class="container" id="app">
   <div class="top-nav">
     <div class="nav-left">
-      <a class="back-link" href="index.html">← Hub</a>
+      <a class="back-link" id="backHubLink" href="index.html">← Hub</a>
       <div class="page-switch" id="pageSwitchBar">
         <a class="ps-btn match-link" id="switchToMatch" href="match.html">⚽ Match Tactics</a>
-        <span class="ps-btn active">🧤 Goalkeeping Lab</span>
+        <span class="ps-btn active" id="psGkLabel">🧤 Goalkeeping Lab</span>
       </div>
     </div>
     <div class="nav-right">
       <select class="sess-select" id="sessionJump" aria-label="Switch GK or Match Session" style="display:none;"></select>
+      <div class="lang-switch" role="group" aria-label="Language switch">
+        <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">廣東話</button>
+      </div>
       <button class="btn-sm" id="copyPageBtn">🔗 Copy Session Link</button>
     </div>
   </div>
@@ -272,7 +270,7 @@
 
   <section class="card" id="playerSection">
     <div class="card-title">
-      <span>Clip & 3D Skeleton</span>
+      <span id="secPlayerTitle">Clip & 3D Skeleton</span>
       <span class="card-sub" id="clipCountSub"></span>
     </div>
 
@@ -294,28 +292,28 @@
             <button class="nav-btn" id="nextBtn">Next →</button>
           </div>
           <div class="player-desc" id="pDesc">Play or scrub the video — 3D skeleton stays synced 1:1.</div>
-          <label class="auto-next"><input type="checkbox" id="autoNext" checked> Auto-next</label>
+          <label class="auto-next"><input type="checkbox" id="autoNext" checked> <span id="autoNextLbl">Auto-next</span></label>
         </div>
       </div>
 
       <div class="t3d-box">
         <div class="t3d-head">
-          <span class="t3d-title">🦴 3D Skeleton</span>
+          <span class="t3d-title" id="t3dTitle">🦴 3D Skeleton</span>
           <div class="cam-bar">
-            <button class="cam-btn" data-cam="real_cam" onclick="T3D.setPreset('real_cam')">Match</button>
-            <button class="cam-btn" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK 3D</button>
-            <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind</button>
-            <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker</button>
-            <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top</button>
-            <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side</button>
+            <button class="cam-btn" data-cam="real_cam" id="camReal" onclick="T3D.setPreset('real_cam')">Match</button>
+            <button class="cam-btn" data-cam="gk_closeup" id="camClose" onclick="T3D.setPreset('gk_closeup')">GK 3D</button>
+            <button class="cam-btn active" data-cam="behind" id="camBehind" onclick="T3D.setPreset('behind')">Behind</button>
+            <button class="cam-btn" data-cam="striker" id="camStriker" onclick="T3D.setPreset('striker')">Striker</button>
+            <button class="cam-btn" data-cam="tactical" id="camTop" onclick="T3D.setPreset('tactical')">Top</button>
+            <button class="cam-btn" data-cam="side" id="camSide" onclick="T3D.setPreset('side')">Side</button>
           </div>
         </div>
         <canvas id="t3dCanvas" width="768" height="432"></canvas>
         <div class="bio-hud" id="bioHud">Loading 3D MoCap…</div>
         <div class="t3d-ctrl">
           <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">▶ Play</button>
-          <button class="btn-sm" title="Step back 1 frame (,)" onclick="T3D.stepFrame(-1)">◀ -1f</button>
-          <button class="btn-sm" title="Step forward 1 frame (.)" onclick="T3D.stepFrame(1)">+1f ▶</button>
+          <button class="btn-sm" id="stepBackBtn" title="Step back 1 frame (,)" onclick="T3D.stepFrame(-1)">◀ -1f</button>
+          <button class="btn-sm" id="stepFwdBtn" title="Step forward 1 frame (.)" onclick="T3D.stepFrame(1)">+1f ▶</button>
           <input type="range" id="t3dSlider" min="0" max="1000" value="0" oninput="T3D.setSliderFrac(this.value/1000)">
           <div style="display:flex;gap:4px;">
             <button class="spd-btn" data-spd="0.25" onclick="T3D.setSpeed(0.25)">0.25×</button>
@@ -325,11 +323,11 @@
         </div>
         <div class="t3d-opts">
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <label><input type="checkbox" checked onchange="T3D.setSync(this.checked)"> Sync</label>
-            <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> Ghost</label>
-            <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> Angles</label>
+            <label><input type="checkbox" checked onchange="T3D.setSync(this.checked)"> <span id="optSync">Sync</span></label>
+            <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> <span id="optGhost">Ghost</span></label>
+            <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> <span id="optAngles">Angles</span></label>
           </div>
-          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" id="t3dLegend">
             <span><span class="legend-dot" style="background:#34d399"></span>L</span>
             <span><span class="legend-dot" style="background:#60a5fa"></span>R</span>
             <span><span class="legend-dot" style="background:#ef4444"></span>ATT</span>
@@ -339,11 +337,11 @@
       </div>
     </div>
 
-    <!-- Collapsible Coaching Breakdown -->
-    <details class="fold-box">
+    <!-- Always-Open Coaching Breakdown -->
+    <details class="fold-box" open>
       <summary>
-        <span>🧤 Coaching Notes</span>
-        <span style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+        <span id="coachFoldTitle">🧤 Coaching Notes</span>
+        <span style="display:flex;align-items:center;gap:8px;margin-left:auto;flex-wrap:wrap;">
           <span class="mocap-meta" id="mocapMeta"></span>
           <span class="rating-pill r-good" id="cRating">–</span>
         </span>
@@ -351,11 +349,11 @@
       <div class="fold-body">
         <div class="coach-cols">
           <div>
-            <div class="coach-sec-title" style="color:#4ade80;">What Worked Well</div>
+            <div class="coach-sec-title" id="goodSecTitle" style="color:#4ade80;">What Worked Well</div>
             <ul class="coach-list good" id="cGood"></ul>
           </div>
           <div>
-            <div class="coach-sec-title" style="color:#fbbf24;">How to Improve</div>
+            <div class="coach-sec-title" id="impSecTitle" style="color:#fbbf24;">How to Improve</div>
             <ul class="coach-list imp" id="cImp"></ul>
           </div>
         </div>
@@ -367,37 +365,103 @@
     <div style="overflow-x:auto;">
       <table class="hl-table">
         <thead>
-          <tr><th>#</th><th>Time</th><th>Type</th><th>Highlight</th><th>Rating</th><th>Len</th><th>File</th></tr>
+          <tr id="hlHeadRow"><th>#</th><th>Time</th><th>Type</th><th>Highlight</th><th>Rating</th><th>Len</th><th>File</th></tr>
         </thead>
         <tbody id="hlBody"></tbody>
       </table>
     </div>
   </section>
 
-  <!-- Collapsible Session Stats & Pressure Timeline -->
-  <details class="fold-box">
-    <summary><span>📊 Session Stats & Pressure Timeline</span></summary>
+  <!-- Always-Open Session Stats & Pressure Timeline -->
+  <details class="fold-box" open>
+    <summary><span id="statsFoldTitle">📊 Session Stats & Pressure Timeline</span></summary>
     <div class="fold-body">
       <section class="kpi-grid" style="margin-bottom:14px;">
-        <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl">Saves</div></div>
-        <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl">Sweeps</div></div>
-        <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl">Dist.</div></div>
-        <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl">Conceded</div></div>
-        <div class="kpi"><div class="kpi-num" style="color:#38bdf8" id="kSavePct">–</div><div class="kpi-lbl">Save Rate</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl" id="klSaves">Saves</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl" id="klSweeps">Sweeps</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl" id="klDist">Dist.</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl" id="klConc">Conceded</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:#38bdf8" id="kSavePct">–</div><div class="kpi-lbl" id="klRate">Save Rate</div></div>
       </section>
-      <div class="legend" style="margin-bottom:10px;">
-        <span><span class="legend-dot" style="background:var(--save)"></span>Save</span>
-        <span><span class="legend-dot" style="background:var(--sweep)"></span>Sweep</span>
-        <span><span class="legend-dot" style="background:var(--dist)"></span>Dist.</span>
-        <span><span class="legend-dot" style="background:var(--review)"></span>Review</span>
-        <span><span class="legend-dot" style="background:var(--conceded)"></span>Conceded</span>
-      </div>
+      <div class="legend" id="chartLegend" style="margin-bottom:10px;"></div>
       <svg id="pressureChart" class="chart" viewBox="0 0 1040 190"></svg>
     </div>
   </details>
 </div>
 
 <script>
+const LANG_KEY = "fh_lang";
+function detectLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "zh" || q === "en") {
+    try { localStorage.setItem(LANG_KEY, q); } catch {}
+    return q;
+  }
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "zh" || saved === "en") return saved;
+  } catch {}
+  return "en";
+}
+let LANG = detectLang();
+function isZh() { return LANG === "zh"; }
+function pick(obj, key) {
+  if (!obj) return "";
+  return isZh() ? (obj[key + "_zh"] || obj[key] || "") : (obj[key] || "");
+}
+let REG_CACHE = null;
+
+function setLang(l) {
+  LANG = (l === "zh") ? "zh" : "en";
+  try { localStorage.setItem(LANG_KEY, LANG); } catch {}
+  document.documentElement.lang = isZh() ? "zh-HK" : "en";
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
+  updateStaticChrome();
+  if (REG_CACHE) renderGkSwitcher(REG_CACHE);
+  if (DATA) refreshGkLang();
+}
+
+function updateStaticChrome() {
+  const zh = isZh();
+  document.getElementById("backHubLink").textContent = zh ? "← 主頁" : "← Hub";
+  document.getElementById("psGkLabel").textContent = zh ? "🧤 龍門實驗室" : "🧤 Goalkeeping Lab";
+  document.getElementById("copyPageBtn").textContent = zh ? "🔗 複製連結" : "🔗 Copy Session Link";
+  document.getElementById("secPlayerTitle").textContent = zh ? "精華片 & 3D 骨架照妖鏡" : "Clip & 3D Skeleton";
+  document.getElementById("copyClipBtn").textContent = zh ? "🔗 掟畀波友" : "🔗 Share";
+  document.getElementById("prevBtn").textContent = zh ? "← 上一條" : "← Prev";
+  document.getElementById("nextBtn").textContent = zh ? "下一條 →" : "Next →";
+  document.getElementById("autoNextLbl").textContent = zh ? "自動連播" : "Auto-next";
+  document.getElementById("t3dTitle").textContent = zh ? "🦴 3D 骨架實況" : "🦴 3D Skeleton";
+  document.getElementById("camReal").textContent = zh ? "原鏡" : "Match";
+  document.getElementById("camClose").textContent = zh ? "近鏡" : "GK 3D";
+  document.getElementById("camBehind").textContent = zh ? "龍門後" : "Behind";
+  document.getElementById("camStriker").textContent = zh ? "前鋒視角" : "Striker";
+  document.getElementById("camTop").textContent = zh ? "俯瞰" : "Top";
+  document.getElementById("camSide").textContent = zh ? "側面" : "Side";
+  document.getElementById("stepBackBtn").textContent = zh ? "◀ 退1格" : "◀ -1f";
+  document.getElementById("stepFwdBtn").textContent = zh ? "進1格 ▶" : "+1f ▶";
+  document.getElementById("optSync").textContent = zh ? "同步" : "Sync";
+  document.getElementById("optGhost").textContent = zh ? "教練幽靈" : "Ghost";
+  document.getElementById("optAngles").textContent = zh ? "角度" : "Angles";
+  document.getElementById("t3dLegend").innerHTML = zh
+    ? `<span><span class="legend-dot" style="background:#34d399"></span>左手腳</span><span><span class="legend-dot" style="background:#60a5fa"></span>右手腳</span><span><span class="legend-dot" style="background:#ef4444"></span>攻方</span><span><span class="legend-dot" style="background:#facc15"></span>波</span>`
+    : `<span><span class="legend-dot" style="background:#34d399"></span>L</span><span><span class="legend-dot" style="background:#60a5fa"></span>R</span><span><span class="legend-dot" style="background:#ef4444"></span>ATT</span><span><span class="legend-dot" style="background:#facc15"></span>Ball</span>`;
+  document.getElementById("coachFoldTitle").textContent = zh ? "🧤 毒舌龍門點評" : "🧤 Coaching Notes";
+  document.getElementById("goodSecTitle").textContent = zh ? "呢啲位算你有貨" : "What Worked Well";
+  document.getElementById("impSecTitle").textContent = zh ? "抵屌位・點樣改" : "How to Improve";
+  document.getElementById("statsFoldTitle").textContent = zh ? "📊 全場撲救數據 & 受壓走勢圖" : "📊 Session Stats & Pressure Timeline";
+  document.getElementById("klSaves").textContent = zh ? "撲救" : "Saves";
+  document.getElementById("klSweeps").textContent = zh ? "出迎解圍" : "Sweeps";
+  document.getElementById("klDist").textContent = zh ? "開波組織" : "Dist.";
+  document.getElementById("klConc").textContent = zh ? "失波 / 派膠檢討" : "Conceded";
+  document.getElementById("klRate").textContent = zh ? "撲救率 / 評分" : "Save Rate";
+  document.getElementById("hlHeadRow").innerHTML = zh
+    ? "<th>#</th><th>時間</th><th>類別</th><th>毒舌精華</th><th>評語</th><th>片長</th><th>操作</th>"
+    : "<th>#</th><th>Time</th><th>Type</th><th>Highlight</th><th>Rating</th><th>Len</th><th>File</th>";
+  document.getElementById("chartLegend").innerHTML = zh
+    ? `<span><span class="legend-dot" style="background:var(--save)"></span>神救</span><span><span class="legend-dot" style="background:var(--warmup)"></span>熱身救波</span><span><span class="legend-dot" style="background:var(--sweep)"></span>出迎</span><span><span class="legend-dot" style="background:var(--dist)"></span>開波</span><span><span class="legend-dot" style="background:var(--review)"></span>檢討</span><span><span class="legend-dot" style="background:var(--conceded)"></span>失波</span>`
+    : `<span><span class="legend-dot" style="background:var(--save)"></span>Save</span><span><span class="legend-dot" style="background:var(--warmup)"></span>Warm-Up</span><span><span class="legend-dot" style="background:var(--sweep)"></span>Sweep</span><span><span class="legend-dot" style="background:var(--dist)"></span>Dist.</span><span><span class="legend-dot" style="background:var(--review)"></span>Review</span><span><span class="legend-dot" style="background:var(--conceded)"></span>Conceded</span>`;
+}
 
 /* ===== Real Video-Tracked 15-Joint Apple Vision 3D Skeleton & Multi-Player MoCap Engine ===== */
 const T3D = (() => {
@@ -418,7 +482,6 @@ const T3D = (() => {
     ["pelvis","r_hip","right"], ["r_hip","r_knee","right"],   ["r_knee","r_foot","right"],
   ];
 
-  // Fallback pose library used ONLY for the optional "Ideal Coach Ghost" overlay & tracked field-player gait
   function ghostPose(pose, phase) {
     const bnc = Math.sin(phase * 18) * 0.02;
     if (pose === "set_stance") return {
@@ -576,7 +639,7 @@ const T3D = (() => {
     const b = document.getElementById("t3dPlayBtn");
     const vid = document.getElementById("player");
     const isP = syncVideo ? (vid && !vid.paused) : playing;
-    if (b) b.textContent = isP ? "⏸ Pause" : "▶ Play";
+    if (b) b.textContent = isP ? (isZh() ? "⏸ 暫停" : "⏸ Pause") : (isZh() ? "▶ 播放" : "▶ Play");
   }
 
   function loadClip(mcData, coachSc, durSec) {
@@ -732,7 +795,6 @@ const T3D = (() => {
       0.5*(wj.pelvis[2]+wj.neck[2]),
     ];
 
-    // Interpolate real tracked players by persistent track ID + compute real velocity (vx, vy)
     const mapB = {};
     B.p.forEach(p => mapB[p[0]] = p);
     const prevF = frs[Math.max(0, i0 - Math.max(1, Math.round(fps / 10)))];
@@ -751,7 +813,6 @@ const T3D = (() => {
       return { id, team, x: px, y: py, vx, vy };
     });
 
-    // Real tracked ball (interpolated ONLY within a continuous 30fps ballistic segment!)
     let ball = null;
     if (A.b && B.b && Math.hypot(B.b[0]-A.b[0], B.b[1]-A.b[1]) < 4.5) {
       ball = [
@@ -769,6 +830,7 @@ const T3D = (() => {
   function render() {
     if (!canvas || !ctx) return;
     const W = canvas.width, H = canvas.height;
+    const zh = isZh();
     const bg = ctx.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, "#081224"); bg.addColorStop(0.5, "#0e1d34"); bg.addColorStop(1, "#060e1c");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
@@ -782,7 +844,6 @@ const T3D = (() => {
     curTy += (tgtY - curTy) * 0.16;
     curTz += (tgtZ - curTz) * 0.16;
 
-    // 3D Turf Pitch
     for (let y = -4; y < 32; y += 4) {
       const col = ((y + 4) / 4) % 2 === 0 ? "#134e2a" : "#165c32";
       drawPoly3D([[-22, y, 0], [22, y, 0], [22, y + 4, 0], [-22, y + 4, 0]], W, H, col);
@@ -797,7 +858,6 @@ const T3D = (() => {
     drawLine3D([-20.16,16.5,0.02],[20.16,16.5,0.02], W, H, lc, 1.6);
     const pSpot = proj(0, 11, 0.03, W, H);
     if (pSpot) { ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(pSpot.x, pSpot.y, 2.8, 0, Math.PI*2); ctx.fill(); }
-    // FIFA Penalty Arc (radius 9.15m around penalty spot (0, 11), for Y >= 16.5m)
     let prevArc = null;
     for (let deg = -54; deg <= 54; deg += 4) {
       const th = deg * Math.PI / 180;
@@ -808,7 +868,6 @@ const T3D = (() => {
       }
     }
 
-    // 3D Goalposts & Net Mesh (7.32m x 2.44m x 2.2m)
     const gw = 3.66, gh = 2.44, gd = -2.2;
     drawPoly3D([[-gw,0,0],[gw,0,0],[gw,gd,0],[-gw,gd,0]], W, H, "rgba(15,23,42,0.34)");
     const nc = "rgba(226,232,240,0.20)";
@@ -830,14 +889,12 @@ const T3D = (() => {
 
     if (!samp) return;
 
-    // Draw real tracked GK ground trail (full clip path in subtle cyan + past path brighter!)
     const frs = mocap.frames;
     for (let k = 0; k < frs.length - 1; k++) {
       const col = k <= samp.i0 ? "rgba(56,189,248,0.78)" : "rgba(56,189,248,0.18)";
       drawLine3D([frs[k].g[0], frs[k].g[1], 0.04], [frs[k+1].g[0], frs[k+1].g[1], 0.04], W, H, col, k <= samp.i0 ? 2.2 : 1.2);
     }
 
-    // Draw fading recent 1.8-second REAL tracked ball trail!
     const fpsNow = mocap.fps || 30;
     const bStart = Math.max(0, samp.i0 - Math.round(fpsNow * 1.8));
     for (let k = bStart; k < samp.i0; k++) {
@@ -848,11 +905,8 @@ const T3D = (() => {
       }
     }
 
-    // Dynamic Shot-Angle Cone from real tracked ball (or nearest attacker) to goalposts + exact 2D angular GK coverage wedge!
     let covPct = 0;
     const isLiveShotSrc = (sx, sy) => sy > 3.0 && sy < 24.0 && sy > gy + 1.2 && Math.abs(sx) <= sy * 1.05 + gw;
-    // If real tracked ball is present (or seen within 0.4s), ONLY the ball defines the shot cone
-    // (never invent a fake cone from a ball-less attacker when a parried ball is rolling wide out of danger!)
     let recentBall = samp.ball ? [samp.ball[0], samp.ball[1]] : null;
     if (!recentBall) {
       const holdMax = Math.round(fpsNow * 0.4);
@@ -866,7 +920,6 @@ const T3D = (() => {
       : (() => {
           const atts = samp.players.filter(p => p.team === 1 && isLiveShotSrc(p.x, p.y));
           if (!atts.length) return null;
-          // Prefer attacker closest to the GK's active sightline / goal threat rather than a far-wing bystander
           atts.sort((a, b) => Math.hypot(a.x - gx * 0.5, a.y) - Math.hypot(b.x - gx * 0.5, b.y));
           return [atts[0].x, atts[0].y];
         })();
@@ -874,8 +927,6 @@ const T3D = (() => {
     if (coachingScene && coachingScene.shot_cone && coneSrc) {
       const [sx, sy] = coneSrc;
       drawPoly3D([[sx, sy, 0.04], [-gw, 0, 0.04], [gw, 0, 0.04]], W, H, "rgba(239,68,68,0.12)", "rgba(248,113,113,0.40)", 1.1);
-      // Exact positive-depth 2D ray-angle intersection from shooter (sx, sy) to goalposts [-gw, +gw]:
-      // Mathematically immune to dy <= 0 blow-ups or inverted wedges when ball approaches/passes the GK!
       const thL = Math.atan2(-gw - sx, sy);
       const thR = Math.atan2( gw - sx, sy);
       const dGK = Math.hypot(gx - sx, sy - gy);
@@ -894,33 +945,29 @@ const T3D = (() => {
       }
     }
 
-    // Depth-sort all REAL 3D entities (Vision GK Skeleton + Real Tracked Attackers/Defenders + Real Ball + Optional Ghost)
     const ents = [];
     const pushEnt = (x, y, z, fn) => { const p = proj(x, y, z, W, H); if (p) ents.push({ d: p.d, fn }); };
 
-    // 1. REAL VIDEO-TRACKED 15-JOINT GK SKELETON!
-    const gkTag = (mocap && mocap.tier3_stereo)
-      ? "GK (Stereo 3D)"
-      : ((mocap && mocap.tier2_3d) ? "GK (MP3D)" : "GK (Vision 3D)");
+    const gkTag = zh
+      ? "你 (3D 龍門)"
+      : ((mocap && mocap.tier3_stereo) ? "GK (Stereo 3D)" : ((mocap && mocap.tier2_3d) ? "GK (MP3D)" : "GK (Vision 3D)"));
     pushEnt(gx, gy, 0.9, () => drawSkeleton3D(samp.gkJoints, {
       torso: "#38bdf8", left: "#34d399", right: "#60a5fa",
       isGK: true, isGhost: false, tagBg: "rgba(34,197,94,0.92)", tagFg: "#052e16"
     }, gkTag, W, H));
 
-    // 2. Optional Ideal Coach Ghost Skeleton for direct comparison!
     let ghostNote = "";
     const frac = clipDuration > 0 ? (tSec / clipDuration) : 0;
     if (showGhost && coachingScene && coachingScene.ghost && frac >= coachingScene.ghost.t_min && frac <= coachingScene.ghost.t_max) {
       const g = coachingScene.ghost;
-      ghostNote = g.note || "";
+      ghostNote = pick(g, "note");
       const gWorld = rotateLocal(ghostPose(g.pose, tSec), g.x, g.y, g.face);
       pushEnt(g.x, g.y, 0.9, () => drawSkeleton3D(gWorld, {
         torso: "#fde047", left: "#fde047", right: "#f59e0b",
         isGK: true, isGhost: true, tagBg: "rgba(234,179,8,0.92)", tagFg: "#422006"
-      }, "★ Ideal Coach", W, H));
+      }, zh ? "★ 教練幽靈" : "★ Ideal Coach", W, H));
     }
 
-    // 3. REAL TRACKED ATTACKERS & DEFENDERS from the video!
     samp.players.forEach(pl => {
       const wj = runnerJoints(pl.x, pl.y, pl.vx, pl.vy, tSec);
       const isAtt = pl.team === 1;
@@ -930,10 +977,9 @@ const T3D = (() => {
       } : {
         torso: "#e2e8f0", left: "#cbd5e1", right: "#94a3b8",
         isGK: false, isGhost: false, tagBg: "rgba(30,41,59,0.85)", tagFg: "#f8fafc"
-      }, isAtt ? "ATT" : "DEF", W, H));
+      }, isAtt ? (zh ? "攻方" : "ATT") : (zh ? "隊友" : "DEF"), W, H));
     });
 
-    // 4. REAL VIDEO-TRACKED BALL!
     if (samp.ball) {
       const [bx, by, bz] = samp.ball;
       pushEnt(bx, by, bz, () => {
@@ -958,14 +1004,12 @@ const T3D = (() => {
     ents.sort((a, b) => b.d - a.d);
     ents.forEach(e => e.fn());
 
-    // Live Real Biomechanical Telemetry from Rigid-Bone 3D IK Joints!
     const wj = samp.gkJoints;
     const kneeDeg = vecAngleDeg(wj.r_hip, wj.r_knee, wj.r_foot);
     const torsoDx = wj.neck[0] - wj.pelvis[0];
     const torsoDz = wj.neck[2] - wj.pelvis[2];
     const bodyTilt = Math.round(Math.atan2(Math.abs(torsoDx), Math.max(0.05, torsoDz)) * 180 / Math.PI);
     const maxHandZ = Math.max(wj.l_hand[2], wj.r_hand[2]);
-    // Lateral push-off speed (m/s) over 0.2s centered window & peak horizontal glove reach from pelvis
     const winF = Math.max(1, Math.round(fpsNow * 0.1));
     const fA = frs[Math.max(0, samp.i0 - winF)], fB = frs[Math.min(frs.length - 1, samp.i0 + winF)];
     const dtLat = Math.max(0.04, (fB.t - fA.t) || (2 * winF / fpsNow));
@@ -976,30 +1020,46 @@ const T3D = (() => {
 
     const hudEl = document.getElementById("bioHud");
     if (hudEl) {
-      const fpsTag = (mocap && mocap.tier3_stereo)
-        ? "TIER 3 DUAL-CAM 3D STEREO"
-        : ((mocap && mocap.tier2_3d)
-          ? "TIER 2 TRUE 3D (2D-IK + YOLO11)"
-          : ((mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps"));
-      hudEl.innerHTML = `
-        <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (f${samp.i0} • ${tSec.toFixed(2)}s)</span>
-        <span><strong>Off Line:</strong> ${gy.toFixed(1)}m</span>
-        <span><strong>Push:</strong> ${latSpd.toFixed(1)}m/s</span>
-        <span><strong>Knee:</strong> ${kneeDeg}°</span>
-        <span><strong>Tilt:</strong> ${bodyTilt}°</span>
-        <span><strong>Hand Z:</strong> ${maxHandZ.toFixed(2)}m (Span ${handSpan.toFixed(2)}m)</span>
-        <span><strong>Players:</strong> ${nAtt} ATT / ${nDef} DEF</span>
-        ${covPct ? `<span><strong>Cov:</strong> ${covPct}%</span>` : ""}
-      `;
+      if (zh) {
+        const fpsTag = (mocap && mocap.tier3_stereo)
+          ? "雙鏡立體 3D 骨架"
+          : ((mocap && mocap.tier2_3d) ? "真・3D 骨架追蹤" : "30fps 逐格追蹤");
+        hudEl.innerHTML = `
+          <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (第${samp.i0}格 • ${tSec.toFixed(2)}s)</span>
+          <span><strong>離門:</strong> ${gy.toFixed(1)}m</span>
+          <span><strong>橫移爆速:</strong> ${latSpd.toFixed(1)}m/s</span>
+          <span><strong>屈膝:</strong> ${kneeDeg}°</span>
+          <span><strong>身斜:</strong> ${bodyTilt}°</span>
+          <span><strong>手高:</strong> ${maxHandZ.toFixed(2)}m (展幅 ${handSpan.toFixed(2)}m)</span>
+          <span><strong>球員:</strong> ${nAtt} 攻 / ${nDef} 守</span>
+          ${covPct ? `<span><strong>封位:</strong> ${covPct}%</span>` : ""}
+        `;
+      } else {
+        const fpsTag = (mocap && mocap.tier3_stereo)
+          ? "TIER 3 DUAL-CAM 3D STEREO"
+          : ((mocap && mocap.tier2_3d)
+            ? "TIER 2 TRUE 3D (2D-IK + YOLO11)"
+            : ((mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps"));
+        hudEl.innerHTML = `
+          <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (f${samp.i0} • ${tSec.toFixed(2)}s)</span>
+          <span><strong>Off Line:</strong> ${gy.toFixed(1)}m</span>
+          <span><strong>Push:</strong> ${latSpd.toFixed(1)}m/s</span>
+          <span><strong>Knee:</strong> ${kneeDeg}°</span>
+          <span><strong>Tilt:</strong> ${bodyTilt}°</span>
+          <span><strong>Hand Z:</strong> ${maxHandZ.toFixed(2)}m (Span ${handSpan.toFixed(2)}m)</span>
+          <span><strong>Players:</strong> ${nAtt} ATT / ${nDef} DEF</span>
+          ${covPct ? `<span><strong>Cov:</strong> ${covPct}%</span>` : ""}
+        `;
+      }
     }
 
-    // Top-left badge
     ctx.fillStyle = "rgba(15,23,42,0.78)";
-    ctx.beginPath(); ctx.roundRect(10, 10, 295, 22, 6); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(10, 10, 305, 22, 6); ctx.fill();
     ctx.fillStyle = "#86efac"; ctx.font = "700 10.5px -apple-system, BlinkMacSystemFont, sans-serif";
-    ctx.fillText("30FPS ALL-FRAME MOCAP • Drag Orbit • Scroll Zoom", 18, 24.5);
+    ctx.fillText(zh ? "30FPS 逐格 3D 骨架 • 拖拉轉角度 • 滾輪放大縮細" : "30FPS ALL-FRAME MOCAP • Drag Orbit • Scroll Zoom", 18, 24.5);
 
-    const banner = ghostNote ? ("★ " + ghostNote) : (coachingScene && coachingScene.key_moment ? coachingScene.key_moment : "");
+    const kmTxt = coachingScene ? pick(coachingScene, "key_moment") : "";
+    const banner = ghostNote ? ("★ " + ghostNote) : kmTxt;
     if (banner) {
       ctx.font = "700 11px -apple-system, BlinkMacSystemFont, sans-serif";
       const kw = Math.min(W - 36, ctx.measureText(banner).width);
@@ -1046,35 +1106,45 @@ let activeFilter = "all";
 function clipUrl(h) { return (DATA.video_base_url || "") + encodeURIComponent(h.filename); }
 
 const TYPE_META = {
-  save: { label: "Save", color: "#22c55e" },
-  warmup: { label: "Warm-Up Save", color: "#14b8a6" },
-  sweep: { label: "Sweep", color: "#38bdf8" },
-  claim: { label: "Claim", color: "#a855f7" },
-  distribution: { label: "Distribution", color: "#eab308" },
-  review: { label: "Self-Review", color: "#f97316" },
-  conceded: { label: "Conceded", color: "#ef4444" },
+  save:         { label: "Save",         label_zh: "神救",   color: "#22c55e" },
+  warmup:       { label: "Warm-Up Save", label_zh: "熱身救波", color: "#14b8a6" },
+  sweep:        { label: "Sweep",        label_zh: "出迎解圍", color: "#38bdf8" },
+  claim:        { label: "Claim",        label_zh: "高空接波", color: "#a855f7" },
+  distribution: { label: "Distribution", label_zh: "開波組織", color: "#eab308" },
+  review:       { label: "Self-Review",  label_zh: "派膠檢討", color: "#f97316" },
+  conceded:     { label: "Conceded",     label_zh: "失波",   color: "#ef4444" },
 };
+function typeLabel(t) {
+  const m = TYPE_META[t];
+  if (!m) return t;
+  return isZh() ? m.label_zh : m.label;
+}
 
-function init(d) {
-  DATA = d;
-  T3D.init(document.getElementById("t3dCanvas"));
-  document.title = d.title || "Goalkeeping Highlights";
-  document.getElementById("hDate").textContent = `${d.date} • ${Math.round((d.duration_sec || 5460) / 60)} MIN BEHIND-THE-GOAL FOOTAGE`;
+function refreshGkLang() {
+  if (!DATA) return;
+  const d = DATA;
+  const zh = isZh();
+  document.title = pick(d, "title") || (zh ? "龍門精華" : "Goalkeeping Highlights");
+  document.getElementById("hDate").textContent = zh
+    ? `${d.date} • ${Math.round((d.duration_sec || 5460) / 60)} 分鐘龍門底線全場直擊`
+    : `${d.date} • ${Math.round((d.duration_sec || 5460) / 60)} MIN BEHIND-THE-GOAL FOOTAGE`;
   const hm = Math.floor((d.highlight_duration_sec || 0) / 60);
   const hs = String((d.highlight_duration_sec || 0) % 60).padStart(2, "0");
-  document.getElementById("hDur").textContent = `${d.summary.total_clips} VERIFIED CLIPS (${hm}m ${hs}s)`;
-  document.getElementById("hTitle").textContent = d.title;
-  document.getElementById("hSub").textContent = d.subtitle || "";
+  document.getElementById("hDur").textContent = zh
+    ? `共 ${d.summary.total_clips} 條精華 (${hm}分${hs}秒)`
+    : `${d.summary.total_clips} VERIFIED CLIPS (${hm}m ${hs}s)`;
+  document.getElementById("hTitle").textContent = pick(d, "title");
+  document.getElementById("hSub").textContent = pick(d, "subtitle");
   const reelEl = document.getElementById("fullReelLink");
   if (reelEl && d.combined_video) {
     const base = (d.video_base_url || "").replace(/\/+$/, "");
     reelEl.href = base ? `${base}/${encodeURIComponent(d.combined_video)}` : encodeURIComponent(d.combined_video);
-    reelEl.textContent = `⬇ Full ${d.combined_resolution || "4K"} Reel`;
+    reelEl.textContent = zh ? `⬇ 下載足本 ${d.combined_resolution || "4K"} 精華` : `⬇ Full ${d.combined_resolution || "4K"} Reel`;
     reelEl.style.display = "inline-flex";
   }
 
   if (d.summary.warmups > 0) {
-    document.getElementById("kSaves").innerHTML = `${d.summary.saves} <span style="font-size:14px;color:#5eead4;font-weight:700">+${d.summary.warmups} warm-up</span>`;
+    document.getElementById("kSaves").innerHTML = `${d.summary.saves} <span style="font-size:14px;color:#5eead4;font-weight:700">+${d.summary.warmups} ${zh ? "熱身" : "warm-up"}</span>`;
   } else {
     document.getElementById("kSaves").textContent = d.summary.saves;
   }
@@ -1084,18 +1154,35 @@ function init(d) {
   document.getElementById("kSavePct").textContent = `${d.summary.save_pct}% • ${d.summary.avg_rating}/10`;
 
   const qp = document.getElementById("quickPills");
+  qp.innerHTML = "";
   d.highlights.filter(h => ["save","warmup","sweep","review","conceded"].includes(h.type)).forEach(h => {
     const span = document.createElement("span");
     span.className = `q-pill ${h.type}`;
     const icon = h.type === "save" ? "🧤" : (h.type === "warmup" ? "🏋️" : (h.type === "sweep" ? "⚡" : (h.type === "review" ? "⚠️" : "🎯")));
-    span.textContent = `${icon} ${h.start_str} ${h.title}`;
+    span.textContent = `${icon} ${h.start_str} ${pick(h, "title")}`;
     span.onclick = () => { setFilter("all"); playById(h.id, true); document.getElementById("playerSection").scrollIntoView({behavior:"smooth"}); };
     qp.appendChild(span);
   });
 
   renderChart(d);
   renderFilters(d);
-  setFilter("all");
+  document.getElementById("clipCountSub").textContent = zh
+    ? `顯示緊 ${filtered.length} / ${DATA.highlights.length} 條精華`
+    : `Showing ${filtered.length} of ${DATA.highlights.length} clips`;
+  renderTable();
+  if (currentIdx >= 0 && d.highlights[currentIdx]) {
+    const h = d.highlights[currentIdx];
+    document.getElementById("pTitle").innerHTML = `#${String(h.id).padStart(2,"0")} • ${h.start_str} — ${pick(h, "title")} <span class="badge badge-${h.type}" style="margin-left:6px;">${typeLabel(h.type)}</span>`;
+    document.getElementById("pDesc").textContent = pick(h, "description");
+    renderCoaching(h, false);
+  }
+}
+
+function init(d) {
+  DATA = d;
+  T3D.init(document.getElementById("t3dCanvas"));
+  filtered = d.highlights.slice();
+  refreshGkLang();
 
   const hashMatch = location.hash.match(/clip=(\d+)/);
   const startId = hashMatch ? parseInt(hashMatch[1], 10) : (d.highlights[0] ? d.highlights[0].id : 1);
@@ -1114,18 +1201,20 @@ function init(d) {
     if (e.key === ".") T3D.stepFrame(1);
   });
   document.getElementById("copyPageBtn").onclick = () => {
-  navigator.clipboard.writeText(location.href.split("#")[0]);
-  const b = document.getElementById("copyPageBtn");
-  b.textContent = "✓ Copied!"; setTimeout(() => b.textContent = "🔗 Copy Session Link", 1500);
-};
-document.getElementById("copyClipBtn").onclick = () => {
-  if (currentIdx < 0) return;
-  const h = DATA.highlights[currentIdx];
-  const url = `${location.href.split("#")[0]}#clip=${h.id}`;
-  navigator.clipboard.writeText(url);
-  const b = document.getElementById("copyClipBtn");
-  b.textContent = "✓ Clip Link Copied!"; setTimeout(() => b.textContent = "🔗 Copy Clip Link", 1500);
-};
+    navigator.clipboard.writeText(location.href.split("#")[0]);
+    const b = document.getElementById("copyPageBtn");
+    b.textContent = isZh() ? "✓ 複製咗啦！" : "✓ Copied!";
+    setTimeout(() => b.textContent = isZh() ? "🔗 複製連結" : "🔗 Copy Session Link", 1500);
+  };
+  document.getElementById("copyClipBtn").onclick = () => {
+    if (currentIdx < 0) return;
+    const h = DATA.highlights[currentIdx];
+    const url = `${location.href.split("#")[0]}#clip=${h.id}`;
+    navigator.clipboard.writeText(url);
+    const b = document.getElementById("copyClipBtn");
+    b.textContent = isZh() ? "✓ 複製咗啦！" : "✓ Clip Link Copied!";
+    setTimeout(() => b.textContent = isZh() ? "🔗 掟畀波友" : "🔗 Share", 1500);
+  };
 }
 
 function renderChart(d) {
@@ -1139,7 +1228,7 @@ function renderChart(d) {
     const bh = (b.pct / 100) * (plotH - 18);
     const x = padL + i * bw + 3;
     const y = padT + plotH - bh;
-    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, bw - 6).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="rgba(56,189,248,0.22)" stroke="rgba(56,189,248,0.4)" stroke-width="1"><title>${b.label}: pressure ${b.pct}%</title></rect>`;
+    out += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${Math.max(4, bw - 6).toFixed(1)}" height="${bh.toFixed(1)}" rx="4" fill="rgba(56,189,248,0.22)" stroke="rgba(56,189,248,0.4)" stroke-width="1"><title>${b.label}: ${isZh() ? "受壓指數" : "pressure"} ${b.pct}%</title></rect>`;
     if (i % 2 === 0) out += `<text x="${(x + (bw-6)/2).toFixed(1)}" y="${H - 10}" text-anchor="middle" fill="#94a3b8" font-size="11">${b.label}</text>`;
   });
   const tot = d.duration_sec || 5460;
@@ -1148,22 +1237,23 @@ function renderChart(d) {
     const cy = h.type === "save" ? padT + 14 : (h.type === "warmup" ? padT + 24 : (h.type === "conceded" ? padT + 34 : (h.type === "review" ? padT + 48 : (h.type === "sweep" ? padT + 60 : padT + 74))));
     const col = (TYPE_META[h.type] || {color:"#94a3b8"}).color;
     const r = ["save","conceded","review"].includes(h.type) ? 7 : 5.5;
-    out += `<g style="cursor:pointer" onclick="playById(${h.id}, true)"><line x1="${cx.toFixed(1)}" y1="${cy}" x2="${cx.toFixed(1)}" y2="${padT+plotH}" stroke="${col}" stroke-opacity="0.35" stroke-dasharray="3,3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${col}" stroke="#0b1120" stroke-width="2"><title>#${h.id} ${h.start_str} — ${h.title}</title></circle></g>`;
+    out += `<g style="cursor:pointer" onclick="playById(${h.id}, true)"><line x1="${cx.toFixed(1)}" y1="${cy}" x2="${cx.toFixed(1)}" y2="${padT+plotH}" stroke="${col}" stroke-opacity="0.35" stroke-dasharray="3,3"/><circle cx="${cx.toFixed(1)}" cy="${cy}" r="${r}" fill="${col}" stroke="#0b1120" stroke-width="2"><title>#${h.id} ${h.start_str} — ${pick(h, "title")}</title></circle></g>`;
   });
   svg.innerHTML = out;
 }
 
 function renderFilters(d) {
+  const zh = isZh();
   const counts = { all: d.highlights.length };
   d.highlights.forEach(h => counts[h.type] = (counts[h.type] || 0) + 1);
   const defs = [
-    ["all", `All (${counts.all})`],
-    ["save", `Match Saves (${counts.save || 0})`],
-    ["warmup", `Warm-Up Saves (${counts.warmup || 0})`],
-    ["sweep", `Sweeps (${counts.sweep || 0})`],
-    ["distribution", `Distribution (${counts.distribution || 0})`],
-    ["review", `Self-Review (${counts.review || 0})`],
-    ["conceded", `Conceded (${counts.conceded || 0})`],
+    ["all", zh ? `全部 (${counts.all})` : `All (${counts.all})`],
+    ["save", zh ? `正賽神救 (${counts.save || 0})` : `Match Saves (${counts.save || 0})`],
+    ["warmup", zh ? `熱身救波 (${counts.warmup || 0})` : `Warm-Up Saves (${counts.warmup || 0})`],
+    ["sweep", zh ? `出迎解圍 (${counts.sweep || 0})` : `Sweeps (${counts.sweep || 0})`],
+    ["distribution", zh ? `開波 (${counts.distribution || 0})` : `Distribution (${counts.distribution || 0})`],
+    ["review", zh ? `派膠檢討 (${counts.review || 0})` : `Self-Review (${counts.review || 0})`],
+    ["conceded", zh ? `失波 (${counts.conceded || 0})` : `Conceded (${counts.conceded || 0})`],
   ];
   const fEl = document.getElementById("filters");
   fEl.innerHTML = "";
@@ -1182,7 +1272,9 @@ function setFilter(k) {
   activeFilter = k;
   document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("active", b.dataset.key === k));
   filtered = k === "all" ? DATA.highlights.slice() : DATA.highlights.filter(h => h.type === k);
-  document.getElementById("clipCountSub").textContent = `Showing ${filtered.length} of ${DATA.highlights.length} clips`;
+  document.getElementById("clipCountSub").textContent = isZh()
+    ? `顯示緊 ${filtered.length} / ${DATA.highlights.length} 條精華`
+    : `Showing ${filtered.length} of ${DATA.highlights.length} clips`;
   renderTable();
   updateNav();
 }
@@ -1202,38 +1294,51 @@ function renderTable() {
     const tr = document.createElement("tr");
     tr.className = "hl-row" + (h.id === curId ? " playing" : "");
     tr.onclick = () => playById(h.id, true);
-    const meta = TYPE_META[h.type] || { label: h.type };
     tr.innerHTML = `
       <td class="mono">#${String(h.id).padStart(2,"0")}</td>
       <td class="mono">${h.start_str}–${h.end_str}</td>
-      <td><span class="badge badge-${h.type}">${meta.label}</span></td>
-      <td><strong>${h.title}</strong><div style="font-size:12px;color:#94a3b8;margin-top:2px;">${h.description}</div></td>
-      <td><span class="rating-pill ${ratingClass(h.rating)}" style="font-size:11px;padding:2px 8px;">${h.rating} (${h.rating_score})</span></td>
+      <td><span class="badge badge-${h.type}">${typeLabel(h.type)}</span></td>
+      <td><strong>${pick(h, "title")}</strong><div style="font-size:12px;color:#94a3b8;margin-top:2px;">${pick(h, "description")}</div></td>
+      <td><span class="rating-pill ${ratingClass(h.rating)}" style="font-size:11px;padding:2px 8px;">${pick(h, "rating")} (${h.rating_score})</span></td>
       <td class="mono">${h.duration}s</td>
-      <td><span class="btn-sm">▶ Play</span></td>
+      <td><span class="btn-sm">${isZh() ? "▶ 睇片" : "▶ Play"}</span></td>
     `;
     tb.appendChild(tr);
   });
 }
 
-function renderCoaching(h) {
+function renderCoaching(h, reloadMocap = true) {
+  const zh = isZh();
   const c = h.coaching || {};
   const pill = document.getElementById("cRating");
   pill.className = "rating-pill " + ratingClass(h.rating);
-  pill.textContent = `${h.rating || "Reviewed"} • ${h.rating_score || "–"}/10`;
+  pill.textContent = `${pick(h, "rating") || (zh ? "已點評" : "Reviewed")} • ${h.rating_score || "–"}/10`;
   const m = h.mocap || {};
   const pct = m.total_frames ? Math.round(100 * (m.vision_frames || 0) / m.total_frames) : 0;
-  const bioTag = m.ik_2d_locked
-    ? ` • 2D-IK Rigid Human (${m.ik_reproj_err_4k_px || "2.3"}px 4K)`
-    : (m.rigid_biomechanics ? " • Rigid-Bone Human FK" : "");
-  document.getElementById("mocapMeta").textContent = m.tier3_stereo
-    ? `🎥 TIER 3 DUAL-CAM 3D STEREO${bioTag} • GK-Cam 3D Ball (${m.ball_frames || 0}f) + Match-Cam Unoccluded Players (${m.players_tracked || 0} tracked, HSV) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%)`
-    : (m.tier2_3d
-      ? `🎥 TIER 2 TRUE 3D${bioTag} (MP3D + YOLO11 + 3D Gravity Ball) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • 3D Ball (${m.ball_frames || 0}f)`
-      : `🎥 3D-Calibrated Fisheye (7.32×2.44m goal, 4.3px RMSE) • 30fps ALL FRAMES: GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + Ball (${m.ball_frames || 0}f)`);
-  document.getElementById("cGood").innerHTML = (c.good || []).map(x => `<li>${x}</li>`).join("");
-  document.getElementById("cImp").innerHTML = (c.improve || []).map(x => `<li>${x}</li>`).join("");
-  fetchMocap(h, mc => T3D.loadClip(mc, c.scene3d || null, h.duration));
+  if (zh) {
+    const bioTag = m.ik_2d_locked
+      ? ` • 2D-IK 真人骨架 (${m.ik_reproj_err_4k_px || "2.3"}px)`
+      : (m.rigid_biomechanics ? " • 真人比例骨架" : "");
+    document.getElementById("mocapMeta").textContent = m.tier3_stereo
+      ? `🎥 雙鏡立體 3D${bioTag} • 球軌跡 (${m.ball_frames || 0}格) + 全場球員 (${m.players_tracked || 0}人) • 龍門鎖定 ${pct}%`
+      : `🎥 真・3D 骨架${bioTag} • 龍門鎖定 (${m.vision_frames || 0}/${m.total_frames || 0}格, ${pct}%) • 3D 波 (${m.ball_frames || 0}格)`;
+  } else {
+    const bioTag = m.ik_2d_locked
+      ? ` • 2D-IK Rigid Human (${m.ik_reproj_err_4k_px || "2.3"}px 4K)`
+      : (m.rigid_biomechanics ? " • Rigid-Bone Human FK" : "");
+    document.getElementById("mocapMeta").textContent = m.tier3_stereo
+      ? `🎥 TIER 3 DUAL-CAM 3D STEREO${bioTag} • GK-Cam 3D Ball (${m.ball_frames || 0}f) + Match-Cam Unoccluded Players (${m.players_tracked || 0} tracked, HSV) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%)`
+      : (m.tier2_3d
+        ? `🎥 TIER 2 TRUE 3D${bioTag} (MP3D + YOLO11 + 3D Gravity Ball) • GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) • 3D Ball (${m.ball_frames || 0}f)`
+        : `🎥 3D-Calibrated Fisheye (7.32×2.44m goal, 4.3px RMSE) • 30fps ALL FRAMES: GK (${m.vision_frames || 0}/${m.total_frames || 0}f, ${pct}%) + Ball (${m.ball_frames || 0}f)`);
+  }
+  const goodArr = (zh && c.good_zh && c.good_zh.length) ? c.good_zh : (c.good || []);
+  const impArr = (zh && c.improve_zh && c.improve_zh.length) ? c.improve_zh : (c.improve || []);
+  document.getElementById("cGood").innerHTML = goodArr.map(x => `<li>${x}</li>`).join("");
+  document.getElementById("cImp").innerHTML = impArr.map(x => `<li>${x}</li>`).join("");
+  if (reloadMocap) {
+    fetchMocap(h, mc => T3D.loadClip(mc, c.scene3d || null, h.duration));
+  }
 }
 
 function playById(id, autoplay) {
@@ -1244,10 +1349,9 @@ function playById(id, autoplay) {
   const vid = document.getElementById("player");
   vid.src = clipUrl(h);
   if (autoplay) vid.play().catch(() => {});
-  const meta = TYPE_META[h.type] || { label: h.type };
-  document.getElementById("pTitle").innerHTML = `#${String(h.id).padStart(2,"0")} • ${h.start_str} — ${h.title} <span class="badge badge-${h.type}" style="margin-left:6px;">${meta.label}</span>`;
-  document.getElementById("pDesc").textContent = h.description;
-  renderCoaching(h);
+  document.getElementById("pTitle").innerHTML = `#${String(h.id).padStart(2,"0")} • ${h.start_str} — ${pick(h, "title")} <span class="badge badge-${h.type}" style="margin-left:6px;">${typeLabel(h.type)}</span>`;
+  document.getElementById("pDesc").textContent = pick(h, "description");
+  renderCoaching(h, true);
   if (history.replaceState) history.replaceState(null, "", `#clip=${h.id}`);
   renderTable();
   updateNav();
@@ -1270,52 +1374,59 @@ function updateNav() {
   document.getElementById("nextBtn").disabled = fi < 0 || fi >= filtered.length - 1;
 }
 
-// Hydrate Cross-Page GK <-> Match Switcher & Session Picker (gracefully skipped offline)
+function renderGkSwitcher(reg) {
+  const curId = new URLSearchParams(location.search).get("id") || "20261227";
+  const zh = isZh();
+  const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const mLink = document.getElementById("switchToMatch");
+  const swBar = document.getElementById("pageSwitchBar");
+  const sameDay = ms.find(m => m.id === curId);
+  if (mLink && sameDay) {
+    mLink.href = `match.html?id=${encodeURIComponent(sameDay.id)}`;
+    mLink.textContent = zh ? `⚽ ${sameDay.date} 全場波` : `⚽ ${sameDay.date} Match`;
+  } else if (swBar) {
+    swBar.style.display = "none";
+  }
+  const sel = document.getElementById("sessionJump");
+  if (sel) {
+    sel.innerHTML = "";
+    if (gks.length) {
+      const og = document.createElement("optgroup"); og.label = zh ? "🧤 龍門精華" : "🧤 Goalkeeping Lab";
+      gks.forEach(g => {
+        const o = document.createElement("option");
+        o.value = `gk.html?id=${encodeURIComponent(g.id)}`;
+        o.textContent = `🧤 ${g.date} • ${pick(g, "title").slice(0, 34)}`;
+        if (g.id === curId) o.selected = true;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    }
+    if (ms.length) {
+      const og = document.createElement("optgroup"); og.label = zh ? "⚽ 全場波" : "⚽ Full Matches";
+      ms.forEach(m => {
+        const o = document.createElement("option");
+        o.value = `match.html?id=${encodeURIComponent(m.id)}`;
+        o.textContent = `⚽ ${m.date} • ${pick(m, "home_name")} ${m.home_score}–${m.away_score} ${pick(m, "away_name")}`;
+        og.appendChild(o);
+      });
+      sel.appendChild(og);
+    }
+    sel.style.display = "inline-block";
+    sel.onchange = () => { if (sel.value) location.href = sel.value; };
+  }
+}
+
 (function initGkSwitcher() {
   if (location.protocol === "file:") return;
-  const curId = new URLSearchParams(location.search).get("id") || "20261227";
   fetch("matches.json").then(r => r.ok ? r.json() : null).then(reg => {
     if (!reg) return;
-    const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-    const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-    const mLink = document.getElementById("switchToMatch");
-    const swBar = document.getElementById("pageSwitchBar");
-    const sameDay = ms.find(m => m.id === curId);
-    if (mLink && sameDay) {
-      mLink.href = `match.html?id=${encodeURIComponent(sameDay.id)}`;
-      mLink.textContent = `⚽ ${sameDay.date} Match`;
-    } else if (swBar) {
-      swBar.style.display = "none";
-    }
-    const sel = document.getElementById("sessionJump");
-    if (sel) {
-      sel.innerHTML = "";
-      if (gks.length) {
-        const og = document.createElement("optgroup"); og.label = "🧤 Goalkeeping Lab";
-        gks.forEach(g => {
-          const o = document.createElement("option");
-          o.value = `gk.html?id=${encodeURIComponent(g.id)}`;
-          o.textContent = `🧤 ${g.date} • ${g.title.slice(0, 34)}`;
-          if (g.id === curId) o.selected = true;
-          og.appendChild(o);
-        });
-        sel.appendChild(og);
-      }
-      if (ms.length) {
-        const og = document.createElement("optgroup"); og.label = "⚽ Full Matches";
-        ms.forEach(m => {
-          const o = document.createElement("option");
-          o.value = `match.html?id=${encodeURIComponent(m.id)}`;
-          o.textContent = `⚽ ${m.date} • ${m.home_name} ${m.home_score}–${m.away_score} ${m.away_name}`;
-          og.appendChild(o);
-        });
-        sel.appendChild(og);
-      }
-      sel.style.display = "inline-block";
-      sel.onchange = () => { if (sel.value) location.href = sel.value; };
-    }
+    REG_CACHE = reg;
+    renderGkSwitcher(reg);
   }).catch(() => {});
 })();
+
+setLang(LANG);
 
 const params = new URLSearchParams(location.search);
 const sid = params.get("id") || "20261227";

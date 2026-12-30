@@ -2,7 +2,7 @@
   "id": "20261229",
   "date": "2026-12-29",
   "title": "Night Match Goalkeeping Highlights & 3D Skeleton Lab",
-  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) \u2022 Single-Cam Calibrated 3D Fisheye (6.7px RMSE) + MediaPipe Heavy 3D Skeletons & 1.5\u00d7 Zoomed Player Tracking",
+  "subtitle": "Dynamic GK + Far-Side Threat Framing (1440p) • Single-Cam Calibrated 3D Fisheye (6.7px RMSE) + MediaPipe Heavy 3D Skeletons & 1.5× Zoomed Player Tracking",
   "duration_sec": 5151,
   "highlight_duration_sec": 156,
   "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/gk-20261229/",
@@ -22,109 +22,109 @@
   },
   "pressure_bins": [
     {
-      "label": "0\u2032",
+      "label": "0′",
       "min_start": 0,
       "intensity": 8.38,
       "pct": 73.3
     },
     {
-      "label": "5\u2032",
+      "label": "5′",
       "min_start": 5,
       "intensity": 8.38,
       "pct": 73.3
     },
     {
-      "label": "10\u2032",
+      "label": "10′",
       "min_start": 10,
       "intensity": 2.76,
       "pct": 24.1
     },
     {
-      "label": "15\u2032",
+      "label": "15′",
       "min_start": 15,
       "intensity": 1.63,
       "pct": 14.3
     },
     {
-      "label": "20\u2032",
+      "label": "20′",
       "min_start": 20,
       "intensity": 1.21,
       "pct": 10.6
     },
     {
-      "label": "25\u2032",
+      "label": "25′",
       "min_start": 25,
       "intensity": 1.05,
       "pct": 9.2
     },
     {
-      "label": "30\u2032",
+      "label": "30′",
       "min_start": 30,
       "intensity": 0.38,
       "pct": 3.3
     },
     {
-      "label": "35\u2032",
+      "label": "35′",
       "min_start": 35,
       "intensity": 1.25,
       "pct": 10.9
     },
     {
-      "label": "40\u2032",
+      "label": "40′",
       "min_start": 40,
       "intensity": 4.0,
       "pct": 35.0
     },
     {
-      "label": "45\u2032",
+      "label": "45′",
       "min_start": 45,
       "intensity": 0.43,
       "pct": 3.8
     },
     {
-      "label": "50\u2032",
+      "label": "50′",
       "min_start": 50,
       "intensity": 2.82,
       "pct": 24.7
     },
     {
-      "label": "55\u2032",
+      "label": "55′",
       "min_start": 55,
       "intensity": 3.61,
       "pct": 31.6
     },
     {
-      "label": "60\u2032",
+      "label": "60′",
       "min_start": 60,
       "intensity": 2.95,
       "pct": 25.8
     },
     {
-      "label": "65\u2032",
+      "label": "65′",
       "min_start": 65,
       "intensity": 2.47,
       "pct": 21.6
     },
     {
-      "label": "70\u2032",
+      "label": "70′",
       "min_start": 70,
       "intensity": 5.04,
       "pct": 44.1
     },
     {
-      "label": "75\u2032",
+      "label": "75′",
       "min_start": 75,
       "intensity": 3.33,
       "pct": 29.1
     },
     {
-      "label": "80\u2032",
+      "label": "80′",
       "min_start": 80,
       "intensity": 1.66,
       "pct": 14.5
     },
     {
-      "label": "85\u2032",
+      "label": "85′",
       "min_start": 85,
       "intensity": 11.43,
       "pct": 100.0
@@ -149,10 +149,10 @@
       "coaching": {
         "good": [
           "Balanced low set stance right as the shooter connects, allowing an immediate explosive push off the right leg.",
-          "Clean two-handed catch and smother through ground impact \u2014 zero spill even on fast night turf."
+          "Clean two-handed catch and smother through ground impact — zero spill even on fast night turf."
         ],
         "improve": [
-          "Attack the ball 20\u201330 cm slightly forward along the angle line on the dive step rather than diving purely parallel to the goal line."
+          "Attack the ball 20–30 cm slightly forward along the angle line on the dive step rather than diving purely parallel to the goal line."
         ],
         "scene3d": {
           "camera": "gk_closeup",
@@ -163,9 +163,17 @@
             "y": 1.6,
             "face": 0.15,
             "pose": "dive_right",
-            "note": "Clean right dive catch: attack slightly forward into the shot angle"
+            "note": "Clean right dive catch: attack slightly forward into the shot angle",
+            "note_zh": "右飛接實幾靚：下次再斜前少少迎波會封得更死"
           }
-        }
+        },
+        "good_zh": [
+          "射門前一秒重心夠低夠穩，右腳即刻爆出力量夠晒爽。",
+          "夜波草地咁滑都做到雙手接死零彈出，手功有貨賣。"
+        ],
+        "improve_zh": [
+          "落地飛出去嗰一步再斜前 20–30 cm 迎波，唔好成日貼住白界平行飛，正賽會再穩陣啲。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_01.json",
@@ -178,7 +186,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 2.4,
         "players_tracked": 9
-      }
+      },
+      "title_zh": "熱身射波：飛盡右下角一手攬死唔甩手",
+      "description_zh": "賽前熱身射波練習：見射手起腳即刻壓低重心，向右邊爆飛盡頭雙手實淨接實兼壓死喺草地，完全零脫手。",
+      "rating_zh": "熱身都咁醒"
     },
     {
       "id": 2,
@@ -212,9 +223,17 @@
             "y": 1.4,
             "face": 0.12,
             "pose": "dive_right",
-            "note": "Ideal: Angle parry firmly out wide away from the central rebound zone"
+            "note": "Ideal: Angle parry firmly out wide away from the central rebound zone",
+            "note_zh": "教練幽靈話：正賽記得拍開去邊線外，咪拍返去中路畀人執雞"
           }
-        }
+        },
+        "good_zh": [
+          "橫移步法夠快，成程腰位壓低面向射手冇亂晒大龍。",
+          "手腕夠硬將個波擋喺門前，方便自己即刻起身收編。"
+        ],
+        "improve_zh": [
+          "熱身就話冇人補射啫，正賽拍返出小禁區中路就係送大禮！記得將波再拍斜啲去右柱底線外面。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_02.json",
@@ -227,7 +246,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.8,
         "players_tracked": 12
-      }
+      },
+      "title_zh": "熱身射波：右路低射拍走再快手執返",
+      "description_zh": "賽前熱身：睇準右邊低射橫移到位，門前拍走個波即刻起身執返，反應算快。",
+      "rating_zh": "基本功交貨"
     },
     {
       "id": 3,
@@ -261,9 +283,17 @@
             "y": 1.5,
             "face": -0.08,
             "pose": "dive_left",
-            "note": "Clean collapse save: cushion ball firmly behind torso barrier"
+            "note": "Clean collapse save: cushion ball firmly behind torso barrier",
+            "note_zh": "倒地壓波夠乾淨：手肘收緊少少吸力更死"
           }
-        }
+        },
+        "good_zh": [
+          "落地下夠快夠順，唔會成個人硬掘掘彈過個波面變漏波。",
+          "壓完波即刻起身歸位，冇喺度攤抖。"
+        ],
+        "improve_zh": [
+          "倒地嗰陣兩隻手肘再收埋少少喺胸前，幫個波做軟墊吸死啲力。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_03.json",
@@ -276,7 +306,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.4,
         "players_tracked": 9
-      }
+      },
+      "title_zh": "熱身射波：低身倒地壓死個波",
+      "description_zh": "賽前熱身：中偏左低波射埋嚟，反應快即刻摺身倒地擋喺波後面壓死，跟住即刻彈返起身。",
+      "rating_zh": "穩陣過關"
     },
     {
       "id": 4,
@@ -295,7 +328,7 @@
       "rating_score": 8.5,
       "coaching": {
         "good": [
-          "Textbook low barrier technique \u2014 drops torso and legs squarely behind the ball so even a bobble cannot slip through.",
+          "Textbook low barrier technique — drops torso and legs squarely behind the ball so even a bobble cannot slip through.",
           "Soft hands absorb pace cleanly right in front of the line."
         ],
         "improve": [
@@ -310,9 +343,17 @@
             "y": 1.6,
             "face": 0.0,
             "pose": "scoop_catch",
-            "note": "Textbook central barrier: soft hands + chest over ball"
+            "note": "Textbook central barrier: soft hands + chest over ball",
+            "note_zh": "中路教科書封位：胸口壓前少少就滿分"
           }
-        }
+        },
+        "good_zh": [
+          "標準低位人牆擋法，就算草地唔平彈高少少都穿唔過你隻腳。",
+          "雙手夠柔順即刻卸走球速，冇變排球彈開。"
+        ],
+        "improve_zh": [
+          "接波嗰刻個頭同胸口再壓前少少遮住個波，第一下就鎖死唔使再調整。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_04.json",
@@ -325,7 +366,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.5,
         "players_tracked": 9
-      }
+      },
+      "title_zh": "熱身射波：中路地波跪低封死冇得漏",
+      "description_zh": "賽前熱身：面對中路勁抽地波，企穩陣腳即刻落膝用成個身做牆，雙手軟接壓死喺白界前。",
+      "rating_zh": "教科書擋法"
     },
     {
       "id": 5,
@@ -345,10 +389,10 @@
       "coaching": {
         "good": [
           "Explosive power step and full horizontal extension reaching deep into the bottom-right corner.",
-          "Superb strong-hand deflection redirects the ball cleanly outside the right post \u2014 zero dangerous rebound in the box."
+          "Superb strong-hand deflection redirects the ball cleanly outside the right post — zero dangerous rebound in the box."
         ],
         "improve": [
-          "Great technique already \u2014 replicate this exact forward-angled power step during live match low strikes."
+          "Great technique already — replicate this exact forward-angled power step during live match low strikes."
         ],
         "scene3d": {
           "camera": "gk_closeup",
@@ -359,9 +403,17 @@
             "y": 1.5,
             "face": 0.2,
             "pose": "dive_right",
-            "note": "Outstanding full-extension bottom-right parry past the upright"
+            "note": "Outstanding full-extension bottom-right parry past the upright",
+            "note_zh": "滿分飛盡右下角拍出柱外！正賽照辦煮碗就掂"
           }
-        }
+        },
+        "good_zh": [
+          "蹬地爆步同全身橫展拉到盡，連最陰濕嘅右下角都摸得到。",
+          "單手夠力直接改向拍出門柱外，正賽見到呢下前鋒實爆粗。"
+        ],
+        "improve_zh": [
+          "呢套動作已經夠晒標準，記住呢種斜前爆步嘅感覺，唔好一開正式比賽就腳軟忘記晒。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_05.json",
@@ -374,7 +426,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 3.2,
         "players_tracked": 8
-      }
+      },
+      "title_zh": "熱身精選：飛盡右下死角拍出柱外！",
+      "description_zh": "熱身最靚一球！低重心準備完即刻全速爆飛到右下最盡，將一腳貼柱低射清脆拍出右柱外，攝影機都覺得抵影。",
+      "rating_zh": "熱身已開無雙"
     },
     {
       "id": 6,
@@ -393,7 +448,7 @@
       "rating_score": 8.1,
       "coaching": {
         "good": [
-          "Sharp lower-body reflexes and balance \u2014 stays upright long enough to block a quick low shot cleanly with the foot.",
+          "Sharp lower-body reflexes and balance — stays upright long enough to block a quick low shot cleanly with the foot.",
           "Firm contact knocks the strike well clear of the 6-yard box."
         ],
         "improve": [
@@ -408,9 +463,17 @@
             "y": 1.5,
             "face": 0.0,
             "pose": "scoop_catch",
-            "note": "Ideal on longer shots: drop hands early to hold cleanly if time permits"
+            "note": "Ideal on longer shots: drop hands early to hold cleanly if time permits",
+            "note_zh": "遠射有時間就落手攬實，少啲用腳博彈去中路"
           }
-        }
+        },
+        "good_zh": [
+          "下盤反應夠快企得穩，用腳封低波夠果斷冇慌失失。",
+          "腳面擋得實淨，直接將波彈離小禁區危險區。"
+        ],
+        "improve_zh": [
+          "18 米外射埋嚟其實有時間落手接嘅，唔好太迷戀扮迪基亞用腳救，免得正賽彈返出中路變送禮。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_06.json",
@@ -423,7 +486,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.3,
         "players_tracked": 14
-      }
+      },
+      "title_zh": "熱身射波：急促低射出腳神擋彈出禁區",
+      "description_zh": "賽前熱身：貼地快波衝埋嚟唔切彎腰，即刻憑反應收腳一擋，硬淨將波彈返出禁區。",
+      "rating_zh": "腳底反應快"
     },
     {
       "id": 7,
@@ -442,7 +508,7 @@
       "rating_score": 9.0,
       "coaching": {
         "good": [
-          "Clean high W-hand shape behind the ball at full overhead reach right under the crossbar \u2014 zero fumble.",
+          "Clean high W-hand shape behind the ball at full overhead reach right under the crossbar — zero fumble.",
           "Composed landing and crisp controlled side-volley return distribution."
         ],
         "improve": [
@@ -457,9 +523,17 @@
             "y": 1.4,
             "face": 0.0,
             "pose": "high_catch",
-            "note": "Textbook overhead W-grip catch under the bar + clean volley return"
+            "note": "Textbook overhead W-grip catch under the bar + clean volley return",
+            "note_zh": "高空 W 手型滿分：正賽記得起膝護身防撞"
           }
-        }
+        },
+        "good_zh": [
+          "高空 W 手型擺喺波後面夠實淨，橫楣底都完全唔甩手。",
+          "落地平穩即刻接一個靚窩利開出，成套動作夠晒流暢。"
+        ],
+        "improve_zh": [
+          "熱身無人撞你咋，正賽接高波記得頂起一隻膝頭護身，唔係畀人撞到連人帶波入網。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_07.json",
@@ -472,7 +546,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.8,
         "players_tracked": 13
-      }
+      },
+      "title_zh": "熱身射波：橫楣底高空雙手 W 字接實＋窩利開出",
+      "description_zh": "賽前熱身：睇準高空急墜波衝向橫楣底，跳起高舉雙手 W 字手型穩接，落地仲順手窩利抽返上前場。",
+      "rating_zh": "又穩又有型"
     },
     {
       "id": 8,
@@ -491,7 +568,7 @@
       "rating_score": 9.2,
       "coaching": {
         "good": [
-          "Decisive early trigger off the line \u2014 narrows the shooting angle rapidly before the striker can pick a corner.",
+          "Decisive early trigger off the line — narrows the shooting angle rapidly before the striker can pick a corner.",
           "Well-timed low spread-block set stance right at contact: stays big and balanced rather than diving early, deflecting the close-range strike cleanly away from goal.",
           "Calm positional recovery back to the right post while immediately organizing the defensive line."
         ],
@@ -508,9 +585,19 @@
             "y": 11.5,
             "face": -0.15,
             "pose": "spread_block",
-            "note": "Textbook 1v1 close-down: plant low & wide right as the striker connects"
+            "note": "Textbook 1v1 close-down: plant low & wide right as the striker connects",
+            "note_zh": "單刀封位教科書：射門一刻剛剛好壓低展開封死晒！"
           }
-        }
+        },
+        "good_zh": [
+          "起步決斷力滿分，前鋒未揀好射邊隻角你已經衝到埋身縮細晒個龍門。",
+          "起腳一刻剛好企定壓低做展開封位，冇提前亂瞓地，硬食近射彈高走人。",
+          "救完即刻冷靜歸返右柱仲大聲指揮防線，全場最醒嗰個係你。"
+        ],
+        "improve_zh": [
+          "擋波嗰下胸口再企正啲面向個波，咁樣彈出方向會更斜向邊線，唔會喺中間半空吊住嚇親大家。",
+          "一擋高即刻大聲嗌返嚟補位嘅後衛一腳清走，唔好客氣等佢發夢。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_08.json",
@@ -523,7 +610,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 2.1,
         "players_tracked": 20
-      }
+      },
+      "title_zh": "正賽神救！果斷衝出封死單刀，近射硬擋救全家",
+      "description_zh": "睇穿對面左中路直線劏穿防線，即刻爆衝出禁區邊封窄角度，低重心展開大字硬食近射擋到飛高出界，幫隊友清晒屎。",
+      "rating_zh": "正賽 MVP 級神救！"
     },
     {
       "id": 9,
@@ -544,7 +634,7 @@
         "good": [
           "Decisive early trigger: starts sprinting as soon as the ball is played behind the left-back, closing the space before the white striker can cut inside.",
           "Brave body positioning on the touchline, staying upright long enough to block the cut-back lane against two attackers.",
-          "Zero hesitation once committed \u2014 no mid-run backpedaling that would leave the goal exposed."
+          "Zero hesitation once committed — no mid-run backpedaling that would leave the goal exposed."
         ],
         "improve": [
           "Once you win the race on the left flank, look to drive a clean first-time clearance down the line rather than letting a 50/50 scramble develop with the second attacker arriving.",
@@ -559,9 +649,19 @@
             "y": 9.0,
             "face": -0.7,
             "pose": "kick_clear",
-            "note": "Ideal: First-time clearance down the left touchline with defender dropping to cover goal"
+            "note": "Ideal: First-time clearance down the left touchline with defender dropping to cover goal",
+            "note_zh": "教練幽靈話：贏到位直接一腳斬落邊線，嗌後衛補返空門"
           }
-        }
+        },
+        "good_zh": [
+          "起跑時機準過計時器，波一過左閘身後即刻起飛，封死晒白衫切入中路嘅空間。",
+          "邊線 1打2 仲企到直封住橫傳路線，夠膽識唔會縮沙。",
+          "決定衝就一衝到底，冇半途淆底退返去留個空門畀人笠。"
+        ],
+        "improve_zh": [
+          "贏咗身位到波嗰刻，直接一腳大腳掃落左邊界外好啦，唔好同第二個前鋒喺度玩五五波搏懵。",
+          "衝出去前大聲嗌「Keeper！」叫個後衛即刻走返白界幫你睇空門啦！"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_09.json",
@@ -574,7 +674,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.8,
         "players_tracked": 10
-      }
+      },
+      "title_zh": "左路霸氣出迎 1打2！逼到對面兩個前鋒冇啖好食",
+      "description_zh": "早一步睇到左路身後波，開盡 turbo 衝出禁區殺去左邊，面對兩個白衫夾擊毫無懼色，硬係逼到個波出界保平安。",
+      "rating_zh": "真・清道夫龍門"
     },
     {
       "id": 10,
@@ -597,8 +700,8 @@
           "Shows strong intent to cut out the dangerous low ball across the 6-yard corridor."
         ],
         "improve": [
-          "Once the low cross passes just out of reach at the near post, avoid over-committing your weight forward \u2014 an explosive lateral push across the goal line gives you a chance to block the far-post finish.",
-          "Pre-scan the unmarked white striker arriving at the back post (2\u20133 seconds earlier) and organize your left-side defender to tuck inside and mark the tap-in lane."
+          "Once the low cross passes just out of reach at the near post, avoid over-committing your weight forward — an explosive lateral push across the goal line gives you a chance to block the far-post finish.",
+          "Pre-scan the unmarked white striker arriving at the back post (2–3 seconds earlier) and organize your left-side defender to tuck inside and mark the tap-in lane."
         ],
         "scene3d": {
           "camera": "gk_closeup",
@@ -609,9 +712,18 @@
             "y": 1.2,
             "face": -0.35,
             "pose": "dive_left",
-            "note": "Ideal: Stay on feet if near-post cut-out is out of reach, then explode laterally to close the far-post striker"
+            "note": "Ideal: Stay on feet if near-post cut-out is out of reach, then explode laterally to close the far-post striker",
+            "note_zh": "教練幽靈話：近柱截唔到就咪瞓地，企住即刻橫撲去封遠柱！"
           }
-        }
+        },
+        "good_zh": [
+          "對面右路攻埋嚟嗰陣近柱企位夠低夠穩，先封死近柱射門冇錯。",
+          "見到地波掃門前都有主動意識想去截斷，唔係企喺度等運到。"
+        ],
+        "improve_zh": [
+          "見到橫傳已經過咗自己手長範圍就咪再向前瞓低啦！企穩腳即刻爆橫移衝去遠柱，起碼仲有得拼下封近射。",
+          "早 2–3 秒望多眼遠柱隻白衫偷緊雞啦，大聲屌醒你個左閘縮入嚟睇實個尾柱位，唔好放人行入小禁區食自助餐。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_10.json",
@@ -624,7 +736,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 2.2,
         "players_tracked": 10
-      }
+      },
+      "title_zh": "小禁區橫傳撲唔到，遠柱無人睇住輕鬆撞入失波",
+      "description_zh": "對面右路一記貼地勁傳穿過成個小禁區，你近柱飛身想攔點知差少少掂唔到，遠柱隻白衫無人睇住笑住推入空門。",
+      "rating_zh": "後防漏人・齊齊檢討"
     },
     {
       "id": 11,
@@ -660,9 +775,19 @@
             "y": 14.5,
             "face": 0.45,
             "pose": "slide_block",
-            "note": "Ideal: Arms tucked tight on box-edge slide, then sprint straight back to goal center"
+            "note": "Ideal: Arms tucked tight on box-edge slide, then sprint straight back to goal center",
+            "note_zh": "教練幽靈話：禁區邊飛剷記得縮實雙手防紅牌，剷完快跑返龍門"
           }
-        }
+        },
+        "good_zh": [
+          "平時企位夠高先趕得切殺到 18 碼線邊封死呢球高危單刀。",
+          "飛剷時機準繩，直接令前鋒冇角度起腳，慳返一粒必失波。",
+          "剷完即刻彈返起身準備左邊第二點，冇訓地扮傷。"
+        ],
+        "improve_zh": [
+          "喂師兄！你已經衝到禁區線外圍，飛剷嗰陣兩隻手收死喺身後啦，一掂手就紅牌直接提早沖涼㗎！",
+          "清完波即刻直線衝返龍門中間，唔好留喺邊線睇戲，對面仲有前鋒等執漏。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_11.json",
@@ -675,7 +800,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 2.4,
         "players_tracked": 4
-      }
+      },
+      "title_zh": "禁區右邊捨命飛剷單刀！唔理咁多救咗先算",
+      "description_zh": "見對面右路打單刀即刻全力爆衝出禁區邊，一個精準飛剷破壞晒前鋒射門節奏，搞到個波無害滾出左邊。",
+      "rating_zh": "膽生毛・救得靚"
     },
     {
       "id": 12,
@@ -694,8 +822,8 @@
       "rating_score": 9.6,
       "coaching": {
         "good": [
-          "Textbook low set stance and timing \u2014 weight on the balls of your feet just as the striker winds up, enabling an instant positive dive step.",
-          "Clean two-handed catch and smother at full extension with an attacker lurking 3 meters away \u2014 zero rebound offered.",
+          "Textbook low set stance and timing — weight on the balls of your feet just as the striker winds up, enabling an instant positive dive step.",
+          "Clean two-handed catch and smother at full extension with an attacker lurking 3 meters away — zero rebound offered.",
           "Elite game awareness: pops straight up and initiates a fast counterattack with an accurate right-hand roll-out."
         ],
         "improve": [
@@ -711,9 +839,19 @@
             "y": 1.3,
             "face": -0.22,
             "pose": "dive_left",
-            "note": "Textbook: Attack the ball slightly forward along the angle line with clean two-hand smother"
+            "note": "Textbook: Attack the ball slightly forward along the angle line with clean two-hand smother",
+            "note_zh": "滿分示範：斜前飛撲雙手攬死零甩手，即刻快手拋出反擊！"
           }
-        }
+        },
+        "good_zh": [
+          "準備動作同時間點一百分：對手一拉弓你前腳掌即刻發力，一步到位飛盡死角。",
+          "前鋒喺 3 米外虎視眈眈都做到雙手接死零彈出，真係氣死對面。",
+          "比賽觸覺超班：落地即刻彈起身右手準確滾地拋出打快攻，差啲送個助攻。"
+        ],
+        "improve_zh": [
+          "上手壓實喺波後面透過落地吸力（今球已經做得超靚），記住夜波露水滑手，次次都要保持呢份專注。",
+          "起身拋波前順眼掃多下右邊遠處，有時仲有隻空晒嘅翼鋒可以一拋反殺。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_12.json",
@@ -726,7 +864,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 3.3,
         "players_tracked": 8
-      }
+      },
+      "title_zh": "左下角飛盡一手攬死＋即刻手拋打反擊！頂級示範",
+      "description_zh": "左路低射直飛左下死角，你企穩腳即刻全展飛撲雙手接實完全零甩手，隔離前鋒 3 米等執雞都食檸檬，跟住仲即刻起身右手拋波打反擊！",
+      "rating_zh": "全場最佳神救！"
     },
     {
       "id": 13,
@@ -746,11 +887,11 @@
       "coaching": {
         "good": [
           "Balanced, athletic set stance centered on the ball line with hands ready at waist height.",
-          "Never gives up on the strike \u2014 explosive lateral drive covers the entire left half of the goal in case the shot curls inside the post."
+          "Never gives up on the strike — explosive lateral drive covers the entire left half of the goal in case the shot curls inside the post."
         ],
         "improve": [
           "Lead with a shorter, sharper crossover/power step rather than over-striding upright so you can collapse lower onto a bottom-corner shot if it stays inside the post.",
-          "Check your body position 1 step closer to the penalty spot (Y \u2248 2.2m) to cut down the shot angle by ~10%."
+          "Check your body position 1 step closer to the penalty spot (Y ≈ 2.2m) to cut down the shot angle by ~10%."
         ],
         "scene3d": {
           "camera": "gk_closeup",
@@ -761,9 +902,18 @@
             "y": 2.0,
             "face": -0.18,
             "pose": "dive_left",
-            "note": "Ideal: 1m higher starting line + lower power-step drive to cover the bottom corner"
+            "note": "Ideal: 1m higher starting line + lower power-step drive to cover the bottom corner",
+            "note_zh": "教練幽靈話：企前多1米＋壓低起步，就算兜入柱內都照救到"
           }
-        }
+        },
+        "good_zh": [
+          "中路企位正對射門線，雙手放腰位準備隨時出擊，姿勢企理。",
+          "冇賭佢出界站住睇波，依然全速飛盡覆蓋晒成邊左門，門將態度抵讚。"
+        ],
+        "improve_zh": [
+          "起步嗰下用短而急嘅交叉/爆步，唔好步幅太大企到直一直，萬一個波兜入柱內你會唔切壓低身去撈地波。",
+          "起始企位再行前多一步向十二碼點（約 2.2m），直接幫自己慳返 10% 射門角度。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_13.json",
@@ -776,7 +926,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 3.5,
         "players_tracked": 5
-      }
+      },
+      "title_zh": "禁區頂低射擦左柱飛過，全速飛撲有姿態有態度",
+      "description_zh": "對面禁區頂拉弓低射，你中路企實睇準路線全速向左柱飛盡，好彩個波僅僅擦住左柱外飛出底線。",
+      "rating_zh": "夠落力過關"
     },
     {
       "id": 14,
@@ -811,9 +964,18 @@
             "y": 14.0,
             "face": 0.55,
             "pose": "kick_clear",
-            "note": "Ideal: Drive clearance high & wide down the touchline, then sprint straight back to 6yd box"
+            "note": "Ideal: Drive clearance high & wide down the touchline, then sprint straight back to 6yd box",
+            "note_zh": "教練幽靈話：清波向邊線踢高踢遠啲，踢完即刻跑返小禁區"
           }
-        }
+        },
+        "good_zh": [
+          "企位主動夠高，先可以快過對面任何逼搶衝出禁區搶到先機。",
+          "開燈夜波唔貪心玩腳法，第一腳安全解圍冇製造驚嚇。"
+        ],
+        "improve_zh": [
+          "如果身邊有 2 秒以上無人逼，起腳前偷望一眼右中堅係咪空晒，可以短傳控返個波唔使白送球權。",
+          "踢完即刻全速跑返小禁區啦，對面快開界外球一腳遠射笠你就笑大人個口。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_14.json",
@@ -826,7 +988,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.1,
         "players_tracked": 16
-      }
+      },
+      "title_zh": "醒目衝出禁區右路一腳掃上山",
+      "description_zh": "一眼見到右路有空波彈過嚟，快步衝出禁區外面唔廢話，直接一腳乾淨利落掃落右邊前場。",
+      "rating_zh": "醒水清脆"
     },
     {
       "id": 15,
@@ -845,7 +1010,7 @@
       "rating_score": 9.3,
       "coaching": {
         "good": [
-          "Elite sweeper-keeper reading of the through-ball \u2014 closes the 1v1 gap before the striker can take a controlled second touch.",
+          "Elite sweeper-keeper reading of the through-ball — closes the 1v1 gap before the striker can take a controlled second touch.",
           "Courageous, cleanly timed sliding block wins the ball decisively and pushes it wide to your teammate on the right.",
           "Stays calm and recovers cleanly after contact to get back between the posts."
         ],
@@ -862,9 +1027,19 @@
             "y": 15.5,
             "face": 0.32,
             "pose": "slide_block",
-            "note": "Textbook sweeper timing: Curve approach inside-out to push the striker wide"
+            "note": "Textbook sweeper timing: Curve approach inside-out to push the striker wide",
+            "note_zh": "教科書清道夫時機：兜少少內轉外弧線逼死前鋒去邊線！"
           }
-        }
+        },
+        "good_zh": [
+          "閱讀球賽能力爆燈，前鋒未控好第二腳你已經 14 米衝到埋身封死晒。",
+          "飛剷又準又狠又乾淨，直接搶贏個波仲順手送去右邊隊友腳下，化解必失單刀。",
+          "剷完冷靜起身歸返門框，完全冇自亂陣腳。"
+        ],
+        "improve_zh": [
+          "衝出嚟條路線稍微由內向外兜個微弧，咁樣就算前鋒想推過你都淨係可以去死角邊線，推唔返入空門。",
+          "喺 18 碼線正上面剷波記得縮好兩隻手，咪畀球證有藉口吹手球。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_15.json",
@@ -877,7 +1052,10 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 1.5,
         "players_tracked": 4
-      }
+      },
+      "title_zh": "爆衝 14 米禁區邊神剷單刀！紐亞上身",
+      "description_zh": "提前睇穿中路直線劏穿防線，由龍門爆衝足足 14 米殺去禁區右邊，準到毫釐一個飛剷贏晒個波再交返隊友，全場拍爛手掌。",
+      "rating_zh": "紐亞附體・神級出迎！"
     },
     {
       "id": 16,
@@ -912,9 +1090,18 @@
             "y": 3.5,
             "face": 0.65,
             "pose": "kick_clear",
-            "note": "Ideal: First-time clearance driven down the right touchline to avoid conceding a late corner"
+            "note": "Ideal: First-time clearance driven down the right touchline to avoid conceding a late corner",
+            "note_zh": "教練幽靈話：一腳踢去右邊邊線遠啲，咪送多個尾段角球畀對面"
           }
-        }
+        },
+        "good_zh": [
+          "85 分鐘專注力同爆發力仲在線，生跑贏兩個新鮮前鋒搶到近柱波，體能仲好過前面班隊友。",
+          "右腳一腳清波毫不猶豫，冇喺度猶豫接唔接而自製災難。"
+        ],
+        "improve_zh": [
+          "呢腳清波試下踢高少少踢遠少少落右邊界外，唔好貼近角球旗踢出底線送多個尾段角球畀人搏懵。",
+          "最後一步抬頭瞄多眼，確認係咪仲喺 18 碼線入面有時間直接用手攬實拖多幾秒鐘。"
+        ]
       },
       "mocap": {
         "mocap_url": "mocap/mocap_16.json",
@@ -927,10 +1114,15 @@
         "ik_2d_locked": true,
         "ik_reproj_err_4k_px": 4.0,
         "players_tracked": 5
-      }
+      },
+      "title_zh": "85 分鐘仲有氣爆衝近柱！1打2 搶先一腳清波",
+      "description_zh": "踢到 85 分鐘成班後衛腳軟，你竟然仲爆衝過右柱快過兩個白衫前鋒一步，第一腳右腳果斷解圍保住清白。",
+      "rating_zh": "尾段仲咁勁・抵讚"
     }
   ],
   "combined_video": "GK_20261229_Highlights_4K.mp4",
   "combined_resolution": "4K",
-  "combined_size_mb": 783.3
+  "combined_size_mb": 783.3,
+  "title_zh": "夜波龍門精華 & 3D 骨架審判室",
+  "subtitle_zh": "1440p 廣角追蹤 • 單鏡精準 3D 魚眼標定 (6.7px)＋3D 骨架逐格檢驗你有冇偷雞"
 }

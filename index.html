@@ -17,17 +17,34 @@
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
-    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang HK", "Noto Sans TC", sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.4;
+    line-height: 1.45;
     min-height: 100vh;
     padding: 20px 14px 48px;
   }
   .wrap { max-width: 640px; margin: 0 auto; }
 
-  header { margin-bottom: 18px; }
+  header {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+    margin-bottom: 18px;
+  }
+  .head-copy { flex: 1; min-width: 0; }
   h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .site-sub { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .lang-switch {
+    display: inline-flex; background: #0f172a; border: 1px solid #334155;
+    border-radius: 10px; padding: 2px; gap: 2px; flex-shrink: 0;
+  }
+  .lang-btn {
+    border: none; background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 8px;
+    cursor: pointer; transition: background 0.15s, color 0.15s; white-space: nowrap;
+  }
+  .lang-btn:hover { color: #fff; }
+  .lang-btn.active { background: #38bdf8; color: #082f49; }
 
   /* Simple thumb-friendly 3-way switcher */
   .tabs {
@@ -76,8 +93,9 @@
     background: #060b16; border: 1px solid #334155; border-radius: 8px;
     padding: 2px 10px; font-size: 17px; font-variant-numeric: tabular-nums;
   }
-  .gk-title { font-size: 17px; font-weight: 800; color: #f8fafc; margin-bottom: 3px; }
+  .gk-title { font-size: 17px; font-weight: 800; color: #f8fafc; margin-bottom: 4px; }
   .meta-line { font-size: 13px; color: var(--muted); }
+  .card-summary { font-size: 12.5px; color: #cbd5e1; margin-top: 7px; line-height: 1.45; }
 
   .card-foot {
     border-top: 1px solid rgba(255,255,255,0.06);
@@ -100,28 +118,64 @@
 <body>
 <div class="wrap">
   <header>
-    <h1 id="siteTitle">Football Highlights</h1>
+    <div class="head-copy">
+      <h1 id="siteTitle">Football Highlights</h1>
+      <div class="site-sub" id="siteSub"></div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language switch">
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+      <button class="lang-btn" data-lang="zh" onclick="setLang('zh')">廣東話</button>
+    </div>
   </header>
 
   <div class="tabs" role="tablist">
-    <button class="tab active" data-tab="all">All</button>
-    <button class="tab" data-tab="match">⚽ Matches</button>
-    <button class="tab" data-tab="gk">🧤 GK</button>
+    <button class="tab active" data-tab="all" id="tabAll">All</button>
+    <button class="tab" data-tab="match" id="tabMatch">⚽ Matches</button>
+    <button class="tab" data-tab="gk" id="tabGk">🧤 GK</button>
   </div>
 
   <div id="matchBlock">
-    <div class="sec-lbl">⚽ Matches</div>
+    <div class="sec-lbl" id="secMatch">⚽ Matches</div>
     <div class="list" id="matchList"></div>
   </div>
 
   <div id="gkBlock">
-    <div class="sec-lbl">🧤 Goalkeeping</div>
+    <div class="sec-lbl" id="secGk">🧤 Goalkeeping</div>
     <div class="list" id="gkList"></div>
   </div>
 </div>
 
 <script>
+const LANG_KEY = "fh_lang";
+function detectLang() {
+  const q = new URLSearchParams(location.search).get("lang");
+  if (q === "zh" || q === "en") {
+    try { localStorage.setItem(LANG_KEY, q); } catch {}
+    return q;
+  }
+  try {
+    const saved = localStorage.getItem(LANG_KEY);
+    if (saved === "zh" || saved === "en") return saved;
+  } catch {}
+  return "en";
+}
+let LANG = detectLang();
 let activeTab = "all";
+let REG_DATA = null;
+
+function isZh() { return LANG === "zh"; }
+function pick(obj, key) {
+  if (!obj) return "";
+  return isZh() ? (obj[key + "_zh"] || obj[key] || "") : (obj[key] || "");
+}
+
+function setLang(l) {
+  LANG = (l === "zh") ? "zh" : "en";
+  try { localStorage.setItem(LANG_KEY, LANG); } catch {}
+  document.documentElement.lang = isZh() ? "zh-HK" : "en";
+  document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === LANG));
+  renderUI();
+}
 
 function setTab(t) {
   activeTab = t;
@@ -131,63 +185,86 @@ function setTab(t) {
 }
 document.querySelectorAll(".tab").forEach(b => b.onclick = () => setTab(b.dataset.tab));
 
+function renderUI() {
+  const zh = isZh();
+  document.getElementById("tabAll").textContent = zh ? "全部" : "All";
+  document.getElementById("tabMatch").textContent = zh ? "⚽ 全場波" : "⚽ Matches";
+  document.getElementById("tabGk").textContent = zh ? "🧤 龍門精華" : "🧤 GK";
+  document.getElementById("secMatch").textContent = zh ? "⚽ 全場波復盤（毒舌版）" : "⚽ Matches";
+  document.getElementById("secGk").textContent = zh ? "🧤 龍門特輯 & 3D 照妖鏡" : "🧤 Goalkeeping";
+
+  if (!REG_DATA) return;
+  const data = REG_DATA;
+  const title = pick(data, "team_site_title") || (zh ? "踢波精華復盤中心" : "Football Highlights");
+  document.title = title;
+  document.getElementById("siteTitle").textContent = title;
+  document.getElementById("siteSub").textContent = pick(data, "subtitle");
+
+  const matches = (data.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const gks = (data.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+  const gkIds = new Set(gks.map(g => g.id));
+  const mIds = new Set(matches.map(m => m.id));
+
+  document.getElementById("matchList").innerHTML = matches.map(m => `
+    <div class="card match">
+      <a class="card-main" href="match.html?id=${encodeURIComponent(m.id)}">
+        <div class="row-top">
+          <span>${m.date}</span>
+          <span class="tag-m">${zh ? `⚽ ${m.highlights_count} 條精華` : `⚽ ${m.highlights_count} clips`}</span>
+        </div>
+        <div class="score-line">
+          <span style="color:${m.home_color || '#f97316'}">${pick(m, "home_name")}</span>
+          <span class="score">${m.home_score} – ${m.away_score}</span>
+          <span style="color:${m.away_color || '#38bdf8'}">${pick(m, "away_name")}</span>
+        </div>
+        ${pick(m, "summary") ? `<div class="card-summary">${pick(m, "summary")}</div>` : ""}
+      </a>
+      ${gkIds.has(m.id) ? `
+        <div class="card-foot">
+          <span style="color:var(--muted)">${zh ? "同場仲有龍門鏡可以笑下" : "Also has GK cam"}</span>
+          <a class="switch-link" href="gk.html?id=${encodeURIComponent(m.id)}">${zh ? "🧤 睇龍門鏡 →" : "🧤 Open GK →"}</a>
+        </div>` : ""}
+    </div>
+  `).join("");
+
+  document.getElementById("gkList").innerHTML = gks.map(g => {
+    const parts = [];
+    if (g.saves_count) parts.push(zh ? `${g.saves_count} 球神救` : `${g.saves_count} Saves`);
+    if (g.warmup_count) parts.push(zh ? `${g.warmup_count} 球熱身撲救` : `${g.warmup_count} Warm-Up`);
+    if (g.sweeps_count) parts.push(zh ? `${g.sweeps_count} 次出迎解圍` : `${g.sweeps_count} Sweeps`);
+    if (g.conceded_count) parts.push(zh ? `${g.conceded_count} 球失波` : `${g.conceded_count} Conceded`);
+    return `
+      <div class="card gk">
+        <a class="card-main" href="gk.html?id=${encodeURIComponent(g.id)}">
+          <div class="row-top">
+            <span>${g.date}</span>
+            <span class="tag-g">${zh ? `🧤 ${g.highlights_count} 條精華` : `🧤 ${g.highlights_count} clips`}</span>
+          </div>
+          <div class="gk-title">${pick(g, "title")}</div>
+          <div class="meta-line">${parts.join(" · ")}</div>
+          ${pick(g, "summary") ? `<div class="card-summary">${pick(g, "summary")}</div>` : ""}
+        </a>
+        ${mIds.has(g.id) ? `
+          <div class="card-foot">
+            <span style="color:var(--muted)">${zh ? "同場仲有全場戰術大鏡" : "Also has Match cam"}</span>
+            <a class="switch-link" href="match.html?id=${encodeURIComponent(g.id)}">${zh ? "⚽ 睇全場戰術 →" : "⚽ Open Match →"}</a>
+          </div>` : ""}
+      </div>
+    `;
+  }).join("");
+}
+
+setLang(LANG);
+
 fetch("matches.json")
   .then(r => { if (!r.ok) throw new Error("Failed to load matches.json"); return r.json(); })
   .then(data => {
-    if (data.team_site_title) document.getElementById("siteTitle").textContent = data.team_site_title;
-    const matches = (data.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-    const gks = (data.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
-    const gkIds = new Set(gks.map(g => g.id));
-    const mIds = new Set(matches.map(m => m.id));
-
-    document.getElementById("matchList").innerHTML = matches.map(m => `
-      <div class="card match">
-        <a class="card-main" href="match.html?id=${encodeURIComponent(m.id)}">
-          <div class="row-top">
-            <span>${m.date}</span>
-            <span class="tag-m">⚽ ${m.highlights_count} clips</span>
-          </div>
-          <div class="score-line">
-            <span style="color:${m.home_color || '#f97316'}">${m.home_name}</span>
-            <span class="score">${m.home_score} – ${m.away_score}</span>
-            <span style="color:${m.away_color || '#38bdf8'}">${m.away_name}</span>
-          </div>
-        </a>
-        ${gkIds.has(m.id) ? `
-          <div class="card-foot">
-            <span style="color:var(--muted)">Also has GK cam</span>
-            <a class="switch-link" href="gk.html?id=${encodeURIComponent(m.id)}">🧤 Open GK →</a>
-          </div>` : ""}
-      </div>
-    `).join("");
-
-    document.getElementById("gkList").innerHTML = gks.map(g => {
-      const parts = [];
-      if (g.saves_count) parts.push(`${g.saves_count} Saves`);
-      if (g.warmup_count) parts.push(`${g.warmup_count} Warm-Up`);
-      if (g.sweeps_count) parts.push(`${g.sweeps_count} Sweeps`);
-      return `
-        <div class="card gk">
-          <a class="card-main" href="gk.html?id=${encodeURIComponent(g.id)}">
-            <div class="row-top">
-              <span>${g.date}</span>
-              <span class="tag-g">🧤 ${g.highlights_count} clips</span>
-            </div>
-            <div class="gk-title">${g.title}</div>
-            <div class="meta-line">${parts.join(" · ")}</div>
-          </a>
-          ${mIds.has(g.id) ? `
-            <div class="card-foot">
-              <span style="color:var(--muted)">Also has Match cam</span>
-              <a class="switch-link" href="match.html?id=${encodeURIComponent(g.id)}">⚽ Open Match →</a>
-            </div>` : ""}
-        </div>
-      `;
-    }).join("");
+    REG_DATA = data;
+    renderUI();
   })
   .catch(() => {
     document.getElementById("matchList").innerHTML =
-      `<div class="err">Could not load <code>matches.json</code>.</div>`;
+      `<div class="err">${isZh() ? "載入唔到 <code>matches.json</code>，check 下個伺服器先。" : "Could not load <code>matches.json</code>."}</div>`;
   });
 </script>
 </body>

@@ -380,3 +380,48 @@ def test_turf_stain_rejector_and_ball_forecast_guard():
     # Rogue empty-grass chain at y~15 must be completely rejected!
     assert all(xy[1] > 35.0 for xy in traj.values())
 
+
+def test_bilingual_switch_and_no_auto_hidden_sections():
+    # 1. All 3 pages must expose the shared CH/EN switcher
+    for fname in ("index.html", "match.html", "gk.html"):
+        html = (REPO_ROOT / fname).read_text(encoding="utf-8")
+        assert 'fh_lang' in html, f"{fname} missing shared language storage key"
+        assert "setLang('en')" in html and "setLang('zh')" in html, f"{fname} missing EN/CH switcher buttons"
+
+    # 2. match.html and gk.html must NOT auto-hide fold-box sections or mobile info subtitles
+    for fname in ("match.html", "gk.html"):
+        html = (REPO_ROOT / fname).read_text(encoding="utf-8")
+        assert '<details class="fold-box">' not in html, f"{fname} still has an auto-collapsed fold-box"
+        assert '<details class="fold-box" open>' in html
+        assert ".hero-sub, .mocap-meta, .card-sub { display: none; }" not in html
+        assert ".team-sub, .halves, .card-sub, .tac-meta-pill { display: none; }" not in html
+
+    # 3. 100% Cantonese copy coverage across matches.json + all 4 stats.json (68 clips)
+    reg = json.loads((REPO_ROOT / "matches.json").read_text(encoding="utf-8"))
+    assert reg.get("team_site_title_zh") and reg.get("subtitle_zh")
+    for m in reg["matches"]:
+        assert m.get("title_zh") and m.get("summary_zh")
+    for g in reg["gk_sessions"]:
+        assert g.get("title_zh") and g.get("summary_zh")
+
+    total_clips = 0
+    for stats_path in sorted((REPO_ROOT / "matches").glob("*/stats.json")):
+        d = json.loads(stats_path.read_text(encoding="utf-8"))
+        for n in d.get("narrative", []):
+            assert n.get("heading_zh") and n.get("text_zh")
+        for h in d["highlights"]:
+            total_clips += 1
+            assert h.get("title_zh") and h.get("description_zh"), f"Missing ZH copy in {stats_path} #{h['id']}"
+
+    for stats_path in sorted((REPO_ROOT / "gk").glob("*/stats.json")):
+        d = json.loads(stats_path.read_text(encoding="utf-8"))
+        assert d.get("title_zh") and d.get("subtitle_zh")
+        for h in d["highlights"]:
+            total_clips += 1
+            assert h.get("title_zh") and h.get("description_zh") and h.get("rating_zh")
+            c = h.get("coaching", {})
+            assert c.get("good_zh") and c.get("improve_zh"), f"Missing GK ZH coaching in {stats_path} #{h['id']}"
+
+    assert total_clips == 68
+
+

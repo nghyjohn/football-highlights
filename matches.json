@@ -15,7 +15,11 @@
       "highlights_count": 24,
       "goals_count": 5,
       "duration_sec": 408,
-      "summary": "Orange jumped 2–0 ahead in the first half, Blue rallied to 2–2 in the second, and Orange struck an 80' winner to take it 3–2."
+      "summary": "Orange jumped 2–0 ahead in the first half, Blue rallied to 2–2 in the second, and Orange struck an 80' winner to take it 3–2.",
+      "title_zh": "橙隊 vs 藍隊 — 11人友誼賽（過山車反cup大戰）",
+      "home_name_zh": "橙隊",
+      "away_name_zh": "藍隊",
+      "summary_zh": "橙隊上半場輕鬆炒到 2–0 以為收工，下半場即刻佛系踢法畀藍隊連追兩粒平手，最後 80 分鐘絕殺 3–2 先執返身彩。"
     },
     {
       "id": "20261219",
@@ -30,7 +34,11 @@
       "highlights_count": 17,
       "goals_count": 3,
       "duration_sec": 289,
-      "summary": "09FC struck a clinical counter opener just before halftime (25:18), doubled the lead after the break via #8's slick cutback build-up (40:04), and sealed a 3–0 clean sheet late on."
+      "summary": "09FC struck a clinical counter opener just before halftime (25:18), doubled the lead after the break via #8's slick cutback build-up (40:04), and sealed a 3–0 clean sheet late on.",
+      "title_zh": "09FC vs 大隊 — 全場屠殺實錄",
+      "home_name_zh": "09FC",
+      "away_name_zh": "大隊",
+      "summary_zh": "大隊頭十分鐘扮晒猛料，結果半場前畀 09FC 一個反擊偷雞開紀錄；換邊後 #8 策動倒三角拉開 2–0，臨尾仲補多刀炒到 3–0 零封收隊。"
     }
   ],
   "gk_sessions": [
@@ -45,7 +53,9 @@
       "conceded_count": 1,
       "highlights_count": 16,
       "duration_sec": 156,
-      "summary": "Night floodlight session (pre-game shooting drill + full match): 7 tagged warm-up saves, 2 match saves (point-blank 1v1 spread block + full-stretch diving catch), 5 decisive sweeper rushes & 1v1 sliding blocks, rigid-bone human 3D skeleton biomechanics (6.7px RMSE), and 1.5\u00d7 zoomed player tracking."
+      "summary": "Night floodlight session (pre-game shooting drill + full match): 7 tagged warm-up saves, 2 match saves (point-blank 1v1 spread block + full-stretch diving catch), 5 decisive sweeper rushes & 1v1 sliding blocks, rigid-bone human 3D skeleton biomechanics (6.7px RMSE), and 1.5× zoomed player tracking.",
+      "title_zh": "夜波龍門精華 & 3D 骨架審判室",
+      "summary_zh": "開燈夜戰（熱身射波＋正式開拖）：7 球熱身神撲、2 球正賽保命救波、5 次衝出禁區扮紐亞剷波解圍，仲有 3D 骨架逐格捉你有冇縮手。"
     },
     {
       "id": "20261227",
@@ -57,7 +67,11 @@
       "conceded_count": 2,
       "highlights_count": 11,
       "duration_sec": 156,
-      "summary": "Dynamic GK + far-side threat tracked 1440p reel with full 30fps calibrated 3D fisheye skeleton biomechanics, Ideal Coach Ghost comparison, side-by-side slow-mo viewer, and real multi-player tracking."
+      "summary": "Dynamic GK + far-side threat tracked 1440p reel with full 30fps calibrated 3D fisheye skeleton biomechanics, Ideal Coach Ghost comparison, side-by-side slow-mo viewer, and real multi-player tracking.",
+      "title_zh": "龍門精選 & 3D 骨架照妖鏡",
+      "summary_zh": "1440p 追住龍門同埋遠柱漏人拍，配 30fps 雙鏡 3D 骨架同「完美教練幽靈」對比——邊球神救、邊球禁區扮美斯差啲派膠，一目了然。"
     }
-  ]
+  ],
+  "team_site_title_zh": "11人波精選 & 毒舌復盤中心",
+  "subtitle_zh": "全場自動追波精華、門將派膠/神救全紀錄，加 3D 骨架捉你邊個位偷懶"
 }
