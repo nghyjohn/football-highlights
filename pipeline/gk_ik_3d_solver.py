@@ -174,6 +174,42 @@ def project_batch(cam, pts_dict):
     return out
 
 
+def despike_gk_xy(init_gk_xy, win=25, thresh_m=1.5):
+    """
+    Remove short multi-frame teleports onto background defenders (e.g. Y jumping 1.6m -> 7.7m -> 2.1m)
+    by comparing each frame against a wide local median trajectory and linearly interpolating outliers.
+    """
+    n = len(init_gk_xy)
+    if n < 5:
+        return list(init_gk_xy)
+    xs = np.array([p[0] for p in init_gk_xy], dtype=np.float64)
+    ys = np.array([p[1] for p in init_gk_xy], dtype=np.float64)
+    good = [True] * n
+    for i in range(n):
+        lo, hi = max(0, i - win), min(n, i + win + 1)
+        mx = float(np.median(xs[lo:hi]))
+        my = float(np.median(ys[lo:hi]))
+        if math.hypot(xs[i] - mx, ys[i] - my) > thresh_m:
+            good[i] = False
+    valid = [i for i in range(n) if good[i]]
+    if not valid:
+        return list(init_gk_xy)
+    out_x = xs.copy()
+    out_y = ys.copy()
+    for i in range(0, valid[0]):
+        out_x[i], out_y[i] = xs[valid[0]], ys[valid[0]]
+    for i in range(valid[-1] + 1, n):
+        out_x[i], out_y[i] = xs[valid[-1]], ys[valid[-1]]
+    for k in range(len(valid) - 1):
+        a, b = valid[k], valid[k + 1]
+        if b - a > 1:
+            for i in range(a + 1, b):
+                w = (i - a) / (b - a)
+                out_x[i] = xs[a] + (xs[b] - xs[a]) * w
+                out_y[i] = ys[a] + (ys[b] - ys[a]) * w
+    return [(float(out_x[i]), float(out_y[i])) for i in range(n)]
+
+
 def extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device):
     """
     Pass 1: Run YOLO11m-pose on a tight tracked 4K crop centered on the GK on EVERY 30fps frame!
@@ -189,6 +225,8 @@ def extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
     prev_c = None
     prev_span = None
     prev_upright = True
+    prev_torso_vec = None
+    prev_torso_f = -99
     for i in range(N):
         ok, frame = cap.read()
         if not ok:
@@ -260,13 +298,39 @@ def extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
                 kxy_g = kxy_a[best_bi].copy()
                 kxy_g[:, 0] += x0
                 kxy_g[:, 1] += y0
-                kps_xy[i] = kxy_g
-                kps_cf[i] = kcf_a[best_bi]
+                kcf_g = kcf_a[best_bi]
+                # Anti-inversion guard: reject 180-deg upside-down YOLO pose flips during dive rolls!
+                inverted = False
+                if min(kcf_g[5], kcf_g[6], kcf_g[11], kcf_g[12]) >= 0.28:
+                    sh_u = 0.5 * (kxy_g[5][0] + kxy_g[6][0])
+                    sh_v = 0.5 * (kxy_g[5][1] + kxy_g[6][1])
+                    hp_u = 0.5 * (kxy_g[11][0] + kxy_g[12][0])
+                    hp_v = 0.5 * (kxy_g[11][1] + kxy_g[12][1])
+                    tvx, tvy = sh_u - hp_u, sh_v - hp_v
+                    tnorm = math.hypot(tvx, tvy)
+                    if tnorm > 12.0:
+                        ux_t, uy_t = tvx / tnorm, tvy / tnorm
+                        if tvy > 20.0:
+                            inverted = True  # shoulders clearly below hips (upside-down!)
+                        elif prev_torso_vec is not None and (i - prev_torso_f) <= 75:
+                            cos_t = ux_t * prev_torso_vec[0] + uy_t * prev_torso_vec[1]
+                            # Reject impossible >75-deg torso flip OR horizontal head/feet swap mid-dive
+                            # until the keeper genuinely recovers upright (tvy < -0.65)!
+                            if cos_t < 0.25 and not (uy_t < -0.78 and (i - prev_torso_f) > 10):
+                                inverted = True
+                            elif abs(prev_torso_vec[0]) > 0.45 and (ux_t * prev_torso_vec[0] < -0.15) and uy_t > -0.78:
+                                inverted = True
+                        if not inverted:
+                            prev_torso_vec = (ux_t, uy_t)
+                            prev_torso_f = i
                 bx0, by0, bx1, by1 = boxes[best_bi]
                 boxes_4k[i] = (bx0 + x0, by0 + y0, bx1 + x0, by1 + y0)
                 prev_c = (0.5 * (bx0 + bx1) + x0, 0.5 * (by0 + by1) + y0)
                 prev_span = max(bx1 - bx0, by1 - by0)
                 prev_upright = (by1 - by0) > (bx1 - bx0) * 1.15
+                if not inverted:
+                    kps_xy[i] = kxy_g
+                    kps_cf[i] = kcf_g
     cap.release()
     return kps_xy, kps_cf, boxes_4k
 
@@ -276,7 +340,7 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
     data = json.load(open(mocap_json))
     frs = data["frames"]
     N = len(frs)
-    init_gk_xy = [(f["g"][0], f["g"][1]) for f in frs]
+    init_gk_xy = despike_gk_xy([(f["g"][0], f["g"][1]) for f in frs])
 
     # 1. Extract crisp 4K 2D GK keypoints on every frame
     kps_xy, kps_cf, boxes_4k = extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
@@ -304,7 +368,7 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
                     fu = 0.5 * (kxy[15][0] + kxy[16][0]) / cam.W
                     fv = max(kxy[15][1], kxy[16][1]) / cam.H
                     _, py = cam.img_to_plane_z(fu, fv, 0.0)
-                    if -1.5 <= py <= 30.0:
+                    if -1.5 <= py <= 30.0 and abs(py - init_gk_xy[i][1]) <= 2.2:
                         upright_Y[i] = py
 
     # Smoothly interpolate anchor_Y across dives!
@@ -334,7 +398,7 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
     #   q[20..22]: r_hip (flex [-0.65..2.25], abd [-0.65..1.55], twist [-0.9..0.9]), q[23]: r_knee [0.03..2.35]
     lb = np.array([
         -32.0, -1.8, 0.12,
-        -math.pi, -0.25, -2.25,
+        -math.pi, -0.25, -1.62,
         -0.55, -0.55,
         -3.0, -2.9, -1.6, 0.05,
         -3.0, -2.0, -1.6, 0.05,
@@ -343,7 +407,7 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
     ], dtype=np.float64)
     ub = np.array([
         32.0, 32.0, 2.20,
-        math.pi, 1.45, 2.25,
+        math.pi, 1.45, 1.62,
         0.60, 0.55,
         3.0, 2.0, 1.6, 2.50,
         3.0, 2.9, 1.6, 2.50,
@@ -370,9 +434,7 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
         kxy = kps_xy[i]
         kcf = kps_cf[i]
         if kxy is None:
-            if prev_q is not None:
-                q_seq[i] = prev_q.copy()
-            continue
+            continue  # Leave None so post-IK joint-angle interpolation smoothly bridges dive rolls!
 
         # Build observed 2D targets (u_px, v_px, weight)
         obs = []
@@ -389,9 +451,7 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
             obs.append(("head", hu, hv, 1.35))
 
         if len(obs) < 5:
-            if prev_q is not None:
-                q_seq[i] = prev_q.copy()
-            continue
+            continue  # Leave None for smooth joint-angle interpolation
 
         # Estimate initial (X, Y, Z) & torso roll directly from 2D pixels for rock-solid initialization
         ay = anchor_Y[i]
@@ -443,6 +503,14 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
                 res.append((min_z - 0.10) * 16.0)
             else:
                 res.append(0.0)
+
+            # 2b. Anti-inversion gravity prior: head/neck shouldn't dip below pelvis OR below raised feet!
+            neck_z = float(sk["neck"][2])
+            head_z = float(sk["head"][2])
+            pel_z_cur = float(sk["pelvis"][2])
+            max_fz = max(float(sk["l_foot"][2]), float(sk["r_foot"][2]))
+            res.append(max(0.0, pel_z_cur - 0.03 - neck_z) * 75.0)
+            res.append(max(0.0, max_fz - head_z - 0.04) * 85.0)
 
             # 3. Anchor Y depth softly to dive-interpolated ground Y (prevents depth-scale ambiguity drift!)
             res.append((q[1] - ay) * 26.0)
@@ -539,6 +607,15 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device):
                 for i in range(a + 1, b):
                     w = (i - a) / (b - a)
                     q_seq[i] = q_seq[a] * (1.0 - w) + q_seq[b] * w
+
+        # Enforce smooth physical root velocity limit (<= 0.28 m/frame = 8.4 m/s) before gentle angle smoothing
+        for i in range(1, N):
+            dx = q_seq[i][0] - q_seq[i - 1][0]
+            dy = q_seq[i][1] - q_seq[i - 1][1]
+            d = math.hypot(dx, dy)
+            if d > 0.28:
+                q_seq[i][0] = q_seq[i - 1][0] + dx * (0.28 / d)
+                q_seq[i][1] = q_seq[i - 1][1] + dy * (0.28 / d)
 
         # Gentle 3-frame smoothing in JOINT-ANGLE SPACE `q` (preserves 100.00% rigid bone lengths!)
         q_sm = []
@@ -650,7 +727,8 @@ def main():
     args = ap.parse_args()
 
     cam = FisheyeCam(json.load(open(args.calib)))
-    hl = json.load(open(args.highlights))
+    raw_hl = json.load(open(args.highlights))
+    hl = raw_hl["highlights"] if isinstance(raw_hl, dict) else raw_hl
     only_ids = set(int(x) for x in args.only.split(",") if x.strip()) if args.only else None
     device = select_torch_device()
     pose_model = YOLO(resolve_model_path("yolo11m-pose.pt"))

@@ -180,19 +180,33 @@ def audit_gk_sessions(root: Path) -> tuple[list[str], list[str], list[str]]:
             if not frames:
                 errors.append(f"[GK {sid} #{cid:02d}] Empty mocap frames")
                 continue
-            # Check torso rigid-bone stability across all frames (supports flat 45-float `j` OR dict `gk`)
+            # Check torso rigid-bone stability, upside-down inversions, & unnatural root teleports
             torso_lens = []
+            inv_frames = 0
+            max_root_step = 0.0
+            prev_g = None
             for f in frames:
+                g = f.get("g")
+                if isinstance(g, list) and len(g) >= 2:
+                    if prev_g is not None:
+                        max_root_step = max(max_root_step, math.hypot(g[0] - prev_g[0], g[1] - prev_g[1]))
+                    prev_g = g
                 fj = f.get("j")
                 if isinstance(fj, list) and len(fj) >= 9:
-                    # JOINTS[1] = neck (indices 3..5), JOINTS[2] = pelvis (indices 6..8)
+                    # JOINTS[0] = head (0..2), JOINTS[1] = neck (3..5), JOINTS[2] = pelvis (6..8)
                     torso_lens.append(math.dist(fj[3:6], fj[6:9]))
+                    if fj[5] < fj[8] - 0.15 or fj[2] < fj[8] - 0.10:
+                        inv_frames += 1
                 else:
                     gk = f.get("gk") or f.get("joints") or {}
                     if isinstance(gk, dict) and "neck" in gk and "pelvis" in gk:
                         a, b = gk["neck"], gk["pelvis"]
                         if a and b and len(a) == 3 and len(b) == 3:
                             torso_lens.append(math.dist(a, b))
+            if inv_frames > 0:
+                warnings.append(f"[GK {sid} #{cid:02d}] {inv_frames} frame(s) have upside-down head/neck below pelvis")
+            if max_root_step > 0.45:
+                warnings.append(f"[GK {sid} #{cid:02d}] Root position jump spike ({max_root_step:.2f} m/frame)")
             if len(torso_lens) >= 10:
                 mean_l = float(np.mean(torso_lens))
                 if mean_l > 0.1:
