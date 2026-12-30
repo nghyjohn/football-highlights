@@ -230,6 +230,59 @@
   }
   .btn-sm:hover { background: #334155; }
   .err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 18px; border-radius: 12px; }
+
+  /* Clean collapsible sections & mobile-first polish */
+  details.fold-box {
+    background: #0b1324; border: 1px solid #1e293b; border-radius: 14px; margin-bottom: 14px; overflow: hidden;
+  }
+  details.fold-box > summary {
+    list-style: none; cursor: pointer; padding: 12px 16px; font-size: 13.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #e2e8f0;
+    user-select: none;
+  }
+  details.fold-box > summary::-webkit-details-marker { display: none; }
+  details.fold-box > summary::after { content: "▾"; color: var(--muted); transition: transform 0.15s; }
+  details.fold-box[open] > summary::after { transform: rotate(180deg); }
+  .fold-body { padding: 0 16px 16px; }
+  .hero { padding: 16px 18px; margin-bottom: 14px; border-radius: 16px; }
+  .hero-meta { margin-bottom: 10px; }
+  .score-box { font-size: 34px; padding: 6px 18px; gap: 10px; }
+  .score-sep { font-size: 24px; }
+  .team-name { font-size: 21px; }
+  .goal-scorers-row { margin-top: 10px; padding-top: 10px; gap: 8px; }
+  .card { padding: 14px 16px; margin-bottom: 14px; }
+  .filters::-webkit-scrollbar, .view-bar::-webkit-scrollbar { display: none; }
+
+  @media (max-width: 720px) {
+    body { padding: 10px 10px 44px; }
+    .top-nav { padding: 8px 10px; margin-bottom: 10px; gap: 8px; }
+    .nav-right { width: 100%; justify-content: space-between; }
+    .sess-select { flex: 1; max-width: none; }
+    #topMatchId, .team-sub, .halves, .card-sub, .tac-meta-pill { display: none; }
+    .hero { padding: 13px 14px; }
+    .scoreboard { grid-template-columns: 1fr auto 1fr; gap: 8px; }
+    .team.home { align-items: flex-end; text-align: right; }
+    .team.away { align-items: flex-start; text-align: left; }
+    .team-name { font-size: 16px; }
+    .score-box { font-size: 24px; padding: 4px 12px; gap: 6px; border-radius: 10px; }
+    .score-sep { font-size: 18px; }
+    .card { padding: 12px 10px; border-radius: 14px; }
+    .card-title { font-size: 14px; margin-bottom: 10px; }
+    .compare-grid { gap: 10px; margin-bottom: 12px; }
+    .player-bar, .tac-head { padding: 8px 10px; }
+    .player-nav-row { padding: 9px 10px; gap: 8px; }
+    .nav-buttons { width: 100%; justify-content: space-between; }
+    .nav-btn { flex: 1; padding: 9px 10px; font-size: 13px; text-align: center; }
+    .view-bar, .filters { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+    .view-btn, .filter-btn { white-space: nowrap; flex-shrink: 0; }
+    .tac-hud { font-size: 11px; padding: 6px 10px; }
+    .tac-ctrl, .tac-opts { padding: 8px 10px; }
+    .hl-table th:nth-child(4), .hl-table td:nth-child(4),
+    .hl-table th:nth-child(5), .hl-table td:nth-child(5),
+    .hl-table th:nth-child(7), .hl-table td:nth-child(7) { display: none; }
+    .hl-table td { padding: 11px 6px; font-size: 12.5px; }
+    .hl-table th { padding: 8px 6px; }
+  }
 </style>
 </head>
 <body>
@@ -237,7 +290,7 @@
   <div class="top-nav">
     <div class="nav-left">
       <a class="back-link" href="index.html">← Hub</a>
-      <div class="page-switch">
+      <div class="page-switch" id="pageSwitchBar">
         <span class="ps-btn active">⚽ Match Tactics</span>
         <a class="ps-btn gk-link" id="switchToGk" href="gk.html">🧤 Goalkeeping Lab</a>
       </div>
@@ -750,16 +803,9 @@ function initMatch(DATA) {
       </div>
     </section>
 
-    <section class="kpi-grid">
-      <div class="kpi"><div class="kpi-num" style="color:var(--green)">${S.home + S.away}</div><div class="kpi-lbl">Verified Goals</div></div>
-      <div class="kpi"><div class="kpi-num">${DATA.highlights.length}</div><div class="kpi-lbl">Highlight Clips</div></div>
-      <div class="kpi"><div class="kpi-num">${durMin}m ${durSec}s</div><div class="kpi-lbl">Total Highlight Duration</div></div>
-      <div class="kpi"><div class="kpi-num">${M.home_box_entries + M.away_box_entries}</div><div class="kpi-lbl">Deep Final-Third Entries</div></div>
-    </section>
-
     <section class="card" id="clipsSection">
       <div class="card-title">
-        <span>Side-by-Side Comparison: Match Highlight Clip & Full-Pitch Tactical Positions (Synced 1:1)</span>
+        <span>Highlight Clip & 2D Tactical Pitch</span>
         <span class="card-sub">Prev / Next or ← / → keys</span>
       </div>
 
@@ -769,7 +815,7 @@ function initMatch(DATA) {
           <div class="player-bar">
             <div class="player-title" id="playerTitle">Select a clip</div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <button class="btn-sm" id="copyLinkBtn" title="Copy direct link to this clip for teammates">🔗 Copy Clip Link</button>
+              <button class="btn-sm" id="copyLinkBtn" title="Copy direct link to this clip">🔗 Share</button>
               <div id="playerMeta" class="mono"></div>
             </div>
           </div>
@@ -787,16 +833,16 @@ function initMatch(DATA) {
 
         <div class="tac-box">
           <div class="tac-head">
-            <span class="tac-title">🗺️ Full-Pitch Tactical Positions (2D)</span>
+            <span class="tac-title">🗺️ 2D Tactical Pitch</span>
             <div class="view-bar">
-              <button class="view-btn active" data-view="auto" onclick="TAC.setView('auto')">Auto Zoom</button>
-              <button class="view-btn" data-view="full" onclick="TAC.setView('full')">Full Pitch</button>
-              <button class="view-btn" data-view="left" onclick="TAC.setView('left')">Left Half</button>
-              <button class="view-btn" data-view="right" onclick="TAC.setView('right')">Right Half</button>
+              <button class="view-btn active" data-view="auto" onclick="TAC.setView('auto')">Auto</button>
+              <button class="view-btn" data-view="full" onclick="TAC.setView('full')">Full</button>
+              <button class="view-btn" data-view="left" onclick="TAC.setView('left')">Left</button>
+              <button class="view-btn" data-view="right" onclick="TAC.setView('right')">Right</button>
             </div>
           </div>
           <canvas id="tacCanvas" width="768" height="432"></canvas>
-          <div class="tac-hud" id="tacHud">Loading tactical pitch tracking…</div>
+          <div class="tac-hud" id="tacHud">Loading tactical pitch…</div>
           <div class="tac-ctrl">
             <button class="btn-sm" id="tacPlayBtn" onclick="TAC.togglePlay()">▶ Play</button>
             <input type="range" id="tacSlider" min="0" max="1000" value="0" oninput="TAC.setSliderFrac(this.value/1000)">
@@ -808,45 +854,47 @@ function initMatch(DATA) {
           </div>
           <div class="tac-opts">
             <div style="display:flex;gap:10px;flex-wrap:wrap;">
-              <label><input type="checkbox" checked onchange="TAC.setSync(this.checked)"> 🔗 Sync 1:1</label>
-              <label><input type="checkbox" checked onchange="TAC.setOpt('shape', this.checked)"> 🔷 Shape</label>
-              <label><input type="checkbox" checked onchange="TAC.setOpt('lines', this.checked)"> 📏 Def Lines</label>
-              <label><input type="checkbox" checked onchange="TAC.setOpt('trails', this.checked)"> 🔥 Trails</label>
-              <label><input type="checkbox" onchange="TAC.setOpt('press', this.checked)"> ⚡ Press</label>
+              <label><input type="checkbox" checked onchange="TAC.setSync(this.checked)"> Sync</label>
+              <label><input type="checkbox" checked onchange="TAC.setOpt('shape', this.checked)"> Shape</label>
+              <label><input type="checkbox" checked onchange="TAC.setOpt('lines', this.checked)"> Lines</label>
+              <label><input type="checkbox" checked onchange="TAC.setOpt('trails', this.checked)"> Trails</label>
+              <label><input type="checkbox" onchange="TAC.setOpt('press', this.checked)"> Press</label>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <span><span class="legend-dot" style="background:#f97316"></span>${H.name}</span>
-              <span><span class="legend-dot" style="background:#3b82f6"></span>${A.name}</span>
-              <span><span class="legend-dot" style="background:#fde047;border:1px solid #0f172a"></span>Ball / GK</span>
+              <span><span class="legend-dot" style="background:${H.color}"></span>${H.name}</span>
+              <span><span class="legend-dot" style="background:${A.color}"></span>${A.name}</span>
+              <span><span class="legend-dot" style="background:#fde047;border:1px solid #0f172a"></span>Ball/GK</span>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Automated Tactical Positioning & Shape Breakdown -->
-      <div class="coach-box">
-        <div class="coach-head">
-          <strong style="font-size:14px;">📋 Tactical Positioning & Shape Analysis</strong>
-          <span class="tac-meta-pill" id="tacMeta">Calibrated 101×68m pitch • Wide 4K player tracking synced 1:1</span>
-        </div>
-        <div class="coach-cols">
-          <div>
-            <div class="coach-sec-title" style="color:#4ade80;">Attacking Shape & Space Created</div>
-            <ul class="coach-list good" id="tacAttNotes"></ul>
+      <!-- Collapsible Tactical Positioning Notes -->
+      <details class="fold-box">
+        <summary>
+          <span>📋 Tactical Breakdown</span>
+          <span class="tac-meta-pill" id="tacMeta" style="margin-left:auto;"></span>
+        </summary>
+        <div class="fold-body">
+          <div class="coach-cols">
+            <div>
+              <div class="coach-sec-title" style="color:#4ade80;">Attacking Shape</div>
+              <ul class="coach-list good" id="tacAttNotes"></ul>
+            </div>
+            <div>
+              <div class="coach-sec-title" style="color:#fbbf24;">Defensive Structure</div>
+              <ul class="coach-list imp" id="tacDefNotes"></ul>
+            </div>
           </div>
-          <div>
-            <div class="coach-sec-title" style="color:#fbbf24;">Defensive Structure & Space Exposed</div>
-            <ul class="coach-list imp" id="tacDefNotes"></ul>
-          </div>
         </div>
-      </div>
+      </details>
 
       <div class="filters" id="filterBar">
         <button class="filter-btn active" data-filter="all">All (${DATA.highlights.length})</button>
-        <button class="filter-btn" data-filter="goal">Goals Only (${S.home + S.away})</button>
+        <button class="filter-btn" data-filter="goal">Goals (${S.home + S.away})</button>
         <button class="filter-btn" data-filter="${H.name}">${H.name} (${M.home_key_chances})</button>
         <button class="filter-btn" data-filter="${A.name}">${A.name} (${M.away_key_chances})</button>
-        <button class="filter-btn" data-filter="non-goal">Chances & Skills (${DATA.highlights.length - S.home - S.away})</button>
+        <button class="filter-btn" data-filter="non-goal">Chances (${DATA.highlights.length - S.home - S.away})</button>
       </div>
 
       <div style="overflow-x:auto;">
@@ -857,28 +905,39 @@ function initMatch(DATA) {
       </div>
     </section>
 
-    <div class="grid-2">
-      <section class="card">
-        <div class="card-title"><span>Team Comparison</span><span class="card-sub">Camera-pan + verified events</span></div>
-        <div id="statBars"></div>
-      </section>
-      <section class="card">
-        <div class="card-title"><span>Match Narrative</span><span class="card-sub">${DATA.active_minutes}-Minute Flow</span></div>
-        <div id="narrativeBox" style="font-size:13.5px;color:#cbd5e1;display:flex;flex-direction:column;gap:12px;"></div>
-      </section>
-    </div>
-
-    <section class="card">
-      <div class="card-title">
-        <span>Pitch Territory Momentum & Goal Timeline (0' – ${DATA.active_minutes}')</span>
-        <div class="legend">
-          <span><i class="legend-dot" style="background:${H.color}"></i>${H.name} Pressure</span>
-          <span><i class="legend-dot" style="background:${A.color}"></i>${A.name} Pressure</span>
-          <span><i class="legend-dot" style="background:var(--gold)"></i>Goal (click to play)</span>
+    <!-- Collapsible Match Stats, Narrative & Momentum Chart -->
+    <details class="fold-box">
+      <summary><span>📊 Match Stats, Narrative & Momentum</span></summary>
+      <div class="fold-body">
+        <section class="kpi-grid" style="margin-bottom:14px;">
+          <div class="kpi"><div class="kpi-num" style="color:var(--green)">${S.home + S.away}</div><div class="kpi-lbl">Goals</div></div>
+          <div class="kpi"><div class="kpi-num">${DATA.highlights.length}</div><div class="kpi-lbl">Clips</div></div>
+          <div class="kpi"><div class="kpi-num">${durMin}m ${durSec}s</div><div class="kpi-lbl">Reel Length</div></div>
+          <div class="kpi"><div class="kpi-num">${M.home_box_entries + M.away_box_entries}</div><div class="kpi-lbl">Box Entries</div></div>
+        </section>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <section class="card">
+            <div class="card-title"><span>Team Comparison</span></div>
+            <div id="statBars"></div>
+          </section>
+          <section class="card">
+            <div class="card-title"><span>Match Summary</span></div>
+            <div id="narrativeBox" style="font-size:13px;color:#cbd5e1;display:flex;flex-direction:column;gap:10px;"></div>
+          </section>
         </div>
+        <section class="card" style="margin-bottom:0;">
+          <div class="card-title">
+            <span>Territory Momentum (0' – ${DATA.active_minutes}')</span>
+            <div class="legend">
+              <span><i class="legend-dot" style="background:${H.color}"></i>${H.name}</span>
+              <span><i class="legend-dot" style="background:${A.color}"></i>${A.name}</span>
+              <span><i class="legend-dot" style="background:var(--gold)"></i>Goal</span>
+            </div>
+          </div>
+          <svg id="momentumChart" class="chart" viewBox="0 0 1000 240"></svg>
+        </section>
       </div>
-      <svg id="momentumChart" class="chart" viewBox="0 0 1000 240"></svg>
-    </section>
+    </details>
   `;
 
   TAC.init(document.getElementById("tacCanvas"));
@@ -1100,11 +1159,13 @@ function initMatch(DATA) {
     const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
     const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
     const gkLink = document.getElementById("switchToGk");
-    if (gkLink && gks.length) {
-      const sameDay = gks.find(g => g.id === curId);
-      const tgt = sameDay || gks[0];
-      gkLink.href = `gk.html?id=${encodeURIComponent(tgt.id)}`;
-      gkLink.textContent = sameDay ? `🧤 ${tgt.date} GK Lab` : `🧤 Goalkeeping Lab`;
+    const swBar = document.getElementById("pageSwitchBar");
+    const sameDay = gks.find(g => g.id === curId);
+    if (gkLink && sameDay) {
+      gkLink.href = `gk.html?id=${encodeURIComponent(sameDay.id)}`;
+      gkLink.textContent = `🧤 ${sameDay.date} GK Lab`;
+    } else if (swBar) {
+      swBar.style.display = "none";
     }
     const sel = document.getElementById("sessionJump");
     if (sel) {

@@ -196,6 +196,53 @@
   .legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
   .legend-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
   .err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 18px; border-radius: 12px; }
+
+  /* Clean collapsible sections & mobile-first polish */
+  details.fold-box {
+    background: #0b1426; border: 1px solid #1e293b; border-radius: 14px; margin-bottom: 14px; overflow: hidden;
+  }
+  details.fold-box > summary {
+    list-style: none; cursor: pointer; padding: 12px 16px; font-size: 13.5px; font-weight: 700;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; color: #e2e8f0;
+    user-select: none;
+  }
+  details.fold-box > summary::-webkit-details-marker { display: none; }
+  details.fold-box > summary::after { content: "▾"; color: var(--muted); transition: transform 0.15s; }
+  details.fold-box[open] > summary::after { transform: rotate(180deg); }
+  .fold-body { padding: 0 16px 16px; }
+  .hero { padding: 16px 18px; margin-bottom: 14px; border-radius: 16px; }
+  .hero h1 { font-size: 21px; margin-bottom: 4px; }
+  .hero-sub { font-size: 12.5px; margin-bottom: 10px; }
+  .quick-pills { padding-top: 10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .quick-pills::-webkit-scrollbar, .cam-bar::-webkit-scrollbar, .filters::-webkit-scrollbar { display: none; }
+  .q-pill { white-space: nowrap; flex-shrink: 0; }
+  .card { padding: 14px 16px; margin-bottom: 14px; }
+
+  @media (max-width: 720px) {
+    body { padding: 10px 10px 44px; }
+    .top-nav { padding: 8px 10px; margin-bottom: 10px; gap: 8px; }
+    .nav-right { width: 100%; justify-content: space-between; }
+    .sess-select { flex: 1; max-width: none; }
+    .hero { padding: 13px 14px; }
+    .hero h1 { font-size: 18px; }
+    .hero-sub, .mocap-meta, .card-sub { display: none; }
+    .card { padding: 12px 10px; border-radius: 14px; }
+    .card-title { font-size: 14px; margin-bottom: 10px; }
+    .compare-grid { gap: 10px; margin-bottom: 12px; }
+    .player-bar, .t3d-head { padding: 8px 10px; }
+    .player-nav-row { padding: 9px 10px; gap: 8px; }
+    .nav-buttons { width: 100%; justify-content: space-between; }
+    .nav-btn { flex: 1; padding: 9px 10px; font-size: 13px; text-align: center; }
+    .cam-bar, .filters { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; padding-bottom: 2px; }
+    .cam-btn, .filter-btn { white-space: nowrap; flex-shrink: 0; }
+    .bio-hud { font-size: 11px; padding: 6px 10px; gap: 8px; }
+    .t3d-ctrl, .t3d-opts { padding: 8px 10px; }
+    .hl-table th:nth-child(5), .hl-table td:nth-child(5),
+    .hl-table th:nth-child(6), .hl-table td:nth-child(6),
+    .hl-table th:nth-child(7), .hl-table td:nth-child(7) { display: none; }
+    .hl-table td { padding: 11px 6px; font-size: 12.5px; }
+    .hl-table th { padding: 8px 6px; }
+  }
 </style>
 </head>
 <body>
@@ -223,17 +270,9 @@
     <div class="quick-pills" id="quickPills"></div>
   </section>
 
-  <section class="kpi-grid">
-    <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl">Verified Saves</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl">Sweeper Actions</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl">Distributions</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl">Conceded / Review</div></div>
-    <div class="kpi"><div class="kpi-num" style="color:#38bdf8" id="kSavePct">–</div><div class="kpi-lbl">Save Rate • Avg Rating</div></div>
-  </section>
-
   <section class="card" id="playerSection">
     <div class="card-title">
-      <span>Side-by-Side Comparison: Highlight Clip & 30fps All-Frame 3D Skeleton (Synced 1:1)</span>
+      <span>Clip & 3D Skeleton</span>
       <span class="card-sub" id="clipCountSub"></span>
     </div>
 
@@ -242,7 +281,7 @@
       <div class="player-wrap">
         <div class="player-bar">
           <span class="player-title" id="pTitle">Select a highlight clip</span>
-          <button class="btn-sm" id="copyClipBtn">🔗 Copy Clip Link</button>
+          <button class="btn-sm" id="copyClipBtn">🔗 Share</button>
         </div>
         <video id="player" controls playsinline preload="metadata"></video>
         <div class="player-nav-row">
@@ -251,25 +290,25 @@
             <span class="nav-counter" id="navCounter">1 / 1</span>
             <button class="nav-btn" id="nextBtn">Next →</button>
           </div>
-          <div class="player-desc" id="pDesc">Play or scrub the video — the 30fps 3D skeleton, players & ball on the right stay synced 1:1!</div>
+          <div class="player-desc" id="pDesc">Play or scrub the video — 3D skeleton stays synced 1:1.</div>
           <label class="auto-next"><input type="checkbox" id="autoNext" checked> Auto-next</label>
         </div>
       </div>
 
       <div class="t3d-box">
         <div class="t3d-head">
-          <span class="t3d-title">🦴 30fps 3D Skeleton (All Frames)</span>
+          <span class="t3d-title">🦴 3D Skeleton</span>
           <div class="cam-bar">
-            <button class="cam-btn" data-cam="real_cam" onclick="T3D.setPreset('real_cam')">🎥 Match Cam</button>
+            <button class="cam-btn" data-cam="real_cam" onclick="T3D.setPreset('real_cam')">Match</button>
             <button class="cam-btn" data-cam="gk_closeup" onclick="T3D.setPreset('gk_closeup')">GK 3D</button>
-            <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind Goal</button>
-            <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker POV</button>
-            <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top View</button>
+            <button class="cam-btn active" data-cam="behind" onclick="T3D.setPreset('behind')">Behind</button>
+            <button class="cam-btn" data-cam="striker" onclick="T3D.setPreset('striker')">Striker</button>
+            <button class="cam-btn" data-cam="tactical" onclick="T3D.setPreset('tactical')">Top</button>
             <button class="cam-btn" data-cam="side" onclick="T3D.setPreset('side')">Side</button>
           </div>
         </div>
         <canvas id="t3dCanvas" width="768" height="432"></canvas>
-        <div class="bio-hud" id="bioHud">Loading 30fps video MoCap…</div>
+        <div class="bio-hud" id="bioHud">Loading 3D MoCap…</div>
         <div class="t3d-ctrl">
           <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">▶ Play</button>
           <input type="range" id="t3dSlider" min="0" max="1000" value="0" oninput="T3D.setSliderFrac(this.value/1000)">
@@ -281,8 +320,8 @@
         </div>
         <div class="t3d-opts">
           <div style="display:flex;gap:10px;flex-wrap:wrap;">
-            <label><input type="checkbox" checked onchange="T3D.setSync(this.checked)"> 🔗 Sync 1:1</label>
-            <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> ★ Coach Ghost</label>
+            <label><input type="checkbox" checked onchange="T3D.setSync(this.checked)"> Sync</label>
+            <label><input type="checkbox" checked onchange="T3D.setGhost(this.checked)"> Ghost</label>
             <label><input type="checkbox" checked onchange="T3D.setAngles(this.checked)"> Angles</label>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -295,50 +334,62 @@
       </div>
     </div>
 
-    <!-- Biomechanical & Tactical Coaching Breakdown (2-column below side-by-side pair) -->
-    <div class="coach-box">
-      <div class="coach-head">
-        <strong style="font-size:14px;">🧤 Biomechanical & Tactical Coaching</strong>
-        <span class="mocap-meta" id="mocapMeta">30fps ALL-FRAME MoCap extracted directly from 4K video</span>
-        <span class="rating-pill r-good" id="cRating">–</span>
-      </div>
-      <div class="coach-cols">
-        <div>
-          <div class="coach-sec-title" style="color:#4ade80;">What Worked Well</div>
-          <ul class="coach-list good" id="cGood"></ul>
+    <!-- Collapsible Coaching Breakdown -->
+    <details class="fold-box">
+      <summary>
+        <span>🧤 Coaching Notes</span>
+        <span style="display:flex;align-items:center;gap:8px;margin-left:auto;">
+          <span class="mocap-meta" id="mocapMeta"></span>
+          <span class="rating-pill r-good" id="cRating">–</span>
+        </span>
+      </summary>
+      <div class="fold-body">
+        <div class="coach-cols">
+          <div>
+            <div class="coach-sec-title" style="color:#4ade80;">What Worked Well</div>
+            <ul class="coach-list good" id="cGood"></ul>
+          </div>
+          <div>
+            <div class="coach-sec-title" style="color:#fbbf24;">How to Improve</div>
+            <ul class="coach-list imp" id="cImp"></ul>
+          </div>
         </div>
-        <div>
-          <div class="coach-sec-title" style="color:#fbbf24;">How to Improve</div>
-          <ul class="coach-list imp" id="cImp"></ul>
-        </div>
       </div>
-    </div>
+    </details>
 
     <div class="filters" id="filters"></div>
 
     <div style="overflow-x:auto;">
       <table class="hl-table">
         <thead>
-          <tr><th>#</th><th>Time</th><th>Category</th><th>Highlight</th><th>Rating</th><th>Length</th><th>Action</th></tr>
+          <tr><th>#</th><th>Time</th><th>Type</th><th>Highlight</th><th>Rating</th><th>Len</th><th>File</th></tr>
         </thead>
         <tbody id="hlBody"></tbody>
       </table>
     </div>
   </section>
 
-  <section class="card">
-    <div class="card-title">
-      <span>Penalty-Box Pressure & Goalkeeping Timeline</span>
-      <div class="legend">
+  <!-- Collapsible Session Stats & Pressure Timeline -->
+  <details class="fold-box">
+    <summary><span>📊 Session Stats & Pressure Timeline</span></summary>
+    <div class="fold-body">
+      <section class="kpi-grid" style="margin-bottom:14px;">
+        <div class="kpi"><div class="kpi-num" style="color:var(--save)" id="kSaves">–</div><div class="kpi-lbl">Saves</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:var(--sweep)" id="kSweeps">–</div><div class="kpi-lbl">Sweeps</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:var(--dist)" id="kDist">–</div><div class="kpi-lbl">Dist.</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:var(--conceded)" id="kConc">–</div><div class="kpi-lbl">Conceded</div></div>
+        <div class="kpi"><div class="kpi-num" style="color:#38bdf8" id="kSavePct">–</div><div class="kpi-lbl">Save Rate</div></div>
+      </section>
+      <div class="legend" style="margin-bottom:10px;">
         <span><span class="legend-dot" style="background:var(--save)"></span>Save</span>
         <span><span class="legend-dot" style="background:var(--sweep)"></span>Sweep</span>
-        <span><span class="legend-dot" style="background:var(--dist)"></span>Distribution</span>
-        <span><span class="legend-dot" style="background:var(--review)"></span>Self-Review</span>
+        <span><span class="legend-dot" style="background:var(--dist)"></span>Dist.</span>
+        <span><span class="legend-dot" style="background:var(--review)"></span>Review</span>
         <span><span class="legend-dot" style="background:var(--conceded)"></span>Conceded</span>
       </div>
+      <svg id="pressureChart" class="chart" viewBox="0 0 1040 190"></svg>
     </div>
-    <svg id="pressureChart" class="chart" viewBox="0 0 1040 190"></svg>
-  </section>
+  </details>
 </div>
 
 <script>
@@ -1179,11 +1230,13 @@ function updateNav() {
     const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
     const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
     const mLink = document.getElementById("switchToMatch");
-    if (mLink && ms.length) {
-      const sameDay = ms.find(m => m.id === curId);
-      const tgt = sameDay || ms[0];
-      mLink.href = `match.html?id=${encodeURIComponent(tgt.id)}`;
-      mLink.textContent = sameDay ? `⚽ ${tgt.date} Full Match` : `⚽ Match Tactics`;
+    const swBar = document.getElementById("pageSwitchBar");
+    const sameDay = ms.find(m => m.id === curId);
+    if (mLink && sameDay) {
+      mLink.href = `match.html?id=${encodeURIComponent(sameDay.id)}`;
+      mLink.textContent = `⚽ ${sameDay.date} Match`;
+    } else if (swBar) {
+      swBar.style.display = "none";
     }
     const sel = document.getElementById("sessionJump");
     if (sel) {
