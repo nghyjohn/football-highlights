@@ -71,9 +71,15 @@ def test_referee_and_gk_color_classifier():
     org, blu, mv, gk, _ = sample_orange_blue(make_frame_hsv(115, 90, 230), box)
     assert mv > 0 and blu > 0.8
 
-    # Pale cream-yellow Main Referee outside GK box -> rejected (mv == -1.0)
+    # Pale cream-yellow & sunlit cream-white Main Referee outside GK box -> rejected (mv == -1.0)
     _, _, mv_ref, _, _ = sample_orange_blue(make_frame_hsv(20, 28, 235), box, allow_gk_yellow=False)
     assert mv_ref < 0
+    _, _, mv_sun_ref, _, _ = sample_orange_blue(make_frame_hsv(17, 16, 225), box, allow_gk_yellow=False)
+    assert mv_sun_ref < 0
+
+    # Purple/lavender spectator shirt behind net must NOT count as real sky-blue jersey
+    _, _, _, _, rblu_lav = sample_orange_blue(make_frame_hsv(135, 65, 220), box, allow_gk_yellow=False)
+    assert rblu_lav < 0.1
 
     # Neon lime-green GK inside GK box -> preserved with high gk_kit_ev
     _, _, mv_gk, gk_ev, _ = sample_orange_blue(make_frame_hsv(40, 80, 200), box, allow_gk_yellow=True)

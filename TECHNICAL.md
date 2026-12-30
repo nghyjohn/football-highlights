@@ -121,9 +121,9 @@ flowchart LR
 ### Stage 4: Jersey Colors, Filtering Non-Players & Persistent Player Memory
 - **HSV & LAB Color Spaces (Plain English):** Instead of raw Red/Green/Blue (which breaks when a player runs from bright sunlight into dark shade), **HSV** separates *Hue* (color tint like Orange vs Sky-Blue vs Yellow), *Saturation* (vividness), and *Value* (brightness), while **LAB** compares a jersey's lightness directly against the grass right beside their feet!
 - **Keeping Real Players & Goalkeepers, Filtering Everything Else:**
-  - **Referees & Assistant Referees:** Bright yellow (`H 22–32`) and pale cream-yellow (`H 10–31`, low saturation, zero blue) kits are rejected **outside** the penalty box.
-  - **Yellow/Lime Goalkeeper Protection:** Inside the penalty box, the referee filter is disabled and distinct neon lime/yellow GK jerseys (`H 30–62`) get priority as **`GK`**. We also widen the goal-mouth X margin (`±3.5 m`) so goal-line/leaping keepers are never clipped off the map.
-  - **Corner Flags & Goalpost Spectators:** Stationary corner poles (`< 1.2 m` movement near pitch corners) and frozen non-team spectators behind the goalposts (`< 0.65 m` movement with zero team/GK color) are automatically removed.
+  - **Referees & Assistant Referees:** Bright yellow (`H 22–32`), pale cream-yellow (`H 10–31`, low saturation, zero blue), and sunlit blown-out cream/white referee shirts (`S ≤ 48, V ≥ 165`, zero orange/blue/lime) are rejected **outside** the penalty box.
+  - **Yellow/Lime Goalkeeper Protection:** Inside the penalty box, the referee filter is disabled and distinct neon lime/yellow GK jerseys (`H 30–62`) get priority as **`GK`**. Behind-the-goal-line detections (`X < -0.35 m` or `X > L + 0.35 m`) are accepted **only** when they carry goalkeeper kit evidence (`gk_ev ≥ 0.12`), blocking spectators standing behind the goal net.
+  - **Corner Flags, Behind-Net & Corner-Walkway Outsiders:** Stationary corner poles (`< 1.2 m` movement), tracks trapped entirely inside an extreme far-corner walkway pocket (`≤ 8.5 m × 9.0 m`, `rad65 < 3.2 m`), and non-GK spectators lingering behind/beside goalposts (`med_x < 2.2 m`, `rad65 < 2.6 m`, `gk_avg < 0.14`) are automatically removed.
 - **Persistent Player Memory (Why 2D Doesn't Randomly Add/Drop Players):**
 ```mermaid
 flowchart LR

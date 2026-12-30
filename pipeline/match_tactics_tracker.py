@@ -100,13 +100,18 @@ def sample_orange_blue(frame_bgr, box, allow_gk_yellow=False):
     hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
     h, s, v = hsv[:, :, 0], hsv[:, :, 1], hsv[:, :, 2]
     org = float(np.mean(((h <= 20) | (h >= 165)) & (s >= 80) & (v >= 55)))
-    raw_blu = float(np.mean((h >= 82) & (h <= 142) & (s >= 18) & (v >= 45)))
+    raw_blu = float(np.mean((h >= 82) & (h <= 124) & (s >= 18) & (v >= 45)))
     # Distinct neon lime / yellow-green goalkeeper jersey (H 30..62, vivid S >= 35)
     gk_kit = float(np.mean((h >= 30) & (h <= 62) & (s >= 35) & (v >= 120)))
-    # AR yellow (H 22..32) + Main Referee pale cream-yellow (H 10..31, low S <= 55) — never touches GK box!
+    # AR yellow (H 22..32) + Main Referee pale cream-yellow / sunlit cream-white — never touches GK box!
     yel = float(np.mean((h >= 22) & (h <= 32) & (s >= 40) & (v >= 135)))
     pale_yel = float(np.mean((h >= 10) & (h <= 31) & (s >= 10) & (s <= 55) & (v >= 140)))
-    if (not allow_gk_yellow) and ((yel > 0.24 and org < 0.28) or (pale_yel > 0.35 and org < 0.16 and raw_blu < 0.08)):
+    bright_cream = float(np.mean((s <= 48) & (v >= 165)))
+    if (not allow_gk_yellow) and (
+        (yel > 0.24 and org < 0.28)
+        or (pale_yel > 0.28 and org < 0.14 and raw_blu < 0.10)
+        or (bright_cream > 0.48 and org < 0.08 and raw_blu < 0.08 and gk_kit < 0.10)
+    ):
         return 0.0, 0.0, -1.0, 0.0, 0.0  # referee / assistant referee yellow/cream kit
     return org, max(raw_blu, 0.25 * (1.0 - org)), float(np.mean(v)), gk_kit, raw_blu
 
@@ -1148,24 +1153,31 @@ class FullPitchTracker:
                 wx, wy = self.px_to_pitch(fx, fy, Hi2p)
                 if wx is None:
                     continue
-                # Inside-pitch filter: allow goal-line GKs (wx up to +-3.5m inside goal mouth) while dropping far-side AR & benches!
+                # Inside-pitch filter: allow goal-line GKs (wx up to +-3.5m inside goal mouth) while dropping far-side AR, benches & behind-net spectators!
                 wy_min = 0.6 if self.color_mode == "orange_vs_blue" else 1.2
                 wy_max = (self.W + 0.8) if self.color_mode == "orange_vs_blue" else (self.W - 2.0)
                 in_goal_mouth = abs(wy - self.W * 0.5) <= 6.5
                 x_pad = 3.5 if in_goal_mouth else 1.0
                 if not (-x_pad <= wx <= self.L + x_pad and wy_min <= wy <= wy_max):
                     continue
-                wx = max(0.0, min(self.L, wx))
+                behind_goal_line = (wx < -0.35 or wx > self.L + 0.35)
+                wx_c = max(0.0, min(self.L, wx))
                 if wy > self.W - 0.3:
                     wy = self.W - 0.3
                 gk_ev, rblu_ev = 0.0, 0.0
                 if self.color_mode == "orange_vs_blue":
-                    in_gk_box = (wx < 16.0 or wx > self.L - 16.0) and abs(wy - self.W * 0.5) <= 15.0
+                    in_gk_box = (wx_c < 16.0 or wx_c > self.L - 16.0) and abs(wy - self.W * 0.5) <= 15.0
                     lev, dev, mv, gk_ev, rblu_ev = sample_orange_blue(fr, (gx0, gy0, gx1, gy1), allow_gk_yellow=in_gk_box)
                     if mv < 0:
                         continue  # skip yellow/cream referee & assistant referee
+                    # Never accept non-GK spectators standing behind the goal line / inside the goal net!
+                    if behind_goal_line and gk_ev < 0.12:
+                        continue
                 else:
+                    if behind_goal_line and not (in_goal_mouth and -1.2 <= wx <= self.L + 1.2):
+                        continue
                     lev, dev, mv = sample_light_dark(fr, (gx0, gy0, gx1, gy1))
+                wx = wx_c
                 ppl.append({
                     "gx0": gx0, "gy0": gy0, "gx1": gx1, "gy1": gy1,
                     "fx": fx, "fy": fy, "wx": wx, "wy": wy, "conf": cf,
@@ -1334,7 +1346,9 @@ class FullPitchTracker:
             gk_avg = tk["gk_sum"] / max(1e-5, tk["w_sum"])
             rblu_avg = tk["rblu_sum"] / max(1e-5, tk["w_sum"])
             if self.color_mode == "orange_vs_blue":
-                # Reject frozen non-team, non-GK spectators standing behind/beside goalposts (e.g. pink/white shirt)
+                # Reject non-GK spectators standing behind/beside goalposts or inside the goal net!
+                if (med_x < 2.2 or med_x > self.L - 2.2) and abs(med_y - self.W * 0.5) <= 7.5 and rad65 < 2.6 and gk_avg < 0.14:
+                    continue
                 if (med_x < 3.5 or med_x > self.L - 3.5) and rad65 < 0.65 and light_avg < 0.16 and rblu_avg < 0.20 and gk_avg < 0.15:
                     continue
                 team = 1 if (light_avg >= 0.18 and light_avg > dark_avg * 0.65) else 2
@@ -1391,7 +1405,7 @@ class FullPitchTracker:
                 tk["_by_f"] = by_f
                 tk["_interp"] = _build_interp(tk["pts"])
                 deduped.append(tk)
-        # Re-check stationary corner flags on evenly-spaced interpolated frames (eliminates sparse-detection drift!)
+        # Re-check stationary corner flags & behind-corner-walkway outsiders on evenly-spaced interpolated frames!
         good_tracks = []
         for tk in deduped:
             ixs = [xy[0] for xy in tk["_interp"].values()]
@@ -1399,6 +1413,12 @@ class FullPitchTracker:
             imx, imy = float(np.median(ixs)), float(np.median(iys))
             irad65 = float(np.percentile([math.hypot(x - imx, y - imy) for x, y in zip(ixs, iys)], 65))
             if min(imx, self.L - imx) < 8.0 and min(imy, self.W - imy) < 10.0 and irad65 < 1.2:
+                continue
+            # Tracks trapped ENTIRELY inside an extreme far-corner pocket (<= 8.5m of goal line AND <= 9.0m of far touchline)
+            # with small parallax/walkway drift (rad65 < 3.2m) are corner flags or behind-corner walkway bystanders!
+            trapped_l = (max(ixs) <= 8.5 and max(iys) <= 9.0)
+            trapped_r = (min(ixs) >= self.L - 8.5 and max(iys) <= 9.0)
+            if (trapped_l or trapped_r) and irad65 < 3.2:
                 continue
             good_tracks.append(tk)
 
