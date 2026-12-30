@@ -281,7 +281,10 @@
       <div class="player-wrap">
         <div class="player-bar">
           <span class="player-title" id="pTitle">Select a highlight clip</span>
-          <button class="btn-sm" id="copyClipBtn">🔗 Share</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <a class="btn-sm" id="fullReelLink" href="#" target="_blank" rel="noopener" style="display:none;text-decoration:none;">⬇ Full Reel</a>
+            <button class="btn-sm" id="copyClipBtn">🔗 Share</button>
+          </div>
         </div>
         <video id="player" controls playsinline preload="metadata"></video>
         <div class="player-nav-row">
@@ -1025,6 +1028,13 @@ function init(d) {
   document.getElementById("hDur").textContent = `${d.summary.total_clips} VERIFIED CLIPS (${hm}m ${hs}s)`;
   document.getElementById("hTitle").textContent = d.title;
   document.getElementById("hSub").textContent = d.subtitle || "";
+  const reelEl = document.getElementById("fullReelLink");
+  if (reelEl && d.combined_video) {
+    const base = (d.video_base_url || "").replace(/\/+$/, "");
+    reelEl.href = base ? `${base}/${encodeURIComponent(d.combined_video)}` : encodeURIComponent(d.combined_video);
+    reelEl.textContent = `⬇ Full ${d.combined_resolution || "4K"} Reel`;
+    reelEl.style.display = "inline-flex";
+  }
 
   if (d.summary.warmups > 0) {
     document.getElementById("kSaves").innerHTML = `${d.summary.saves} <span style="font-size:14px;color:#5eead4;font-weight:700">+${d.summary.warmups} warm-up</span>`;

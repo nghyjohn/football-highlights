@@ -965,6 +965,7 @@ function initMatch(DATA) {
           <div class="player-bar">
             <div class="player-title" id="playerTitle">Select a clip</div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              ${DATA.combined_video ? `<a class="btn-sm" href="${DATA.video_base_url ? DATA.video_base_url.replace(/\/+$/, "") + "/" + encodeURIComponent(DATA.combined_video) : encodeURIComponent(DATA.combined_video)}" target="_blank" rel="noopener" style="text-decoration:none;" title="Open or download full combined highlight reel">⬇ Full ${DATA.combined_resolution || "HD"} Reel</a>` : ""}
               <button class="btn-sm" id="copyLinkBtn" title="Copy direct link to this clip">🔗 Share</button>
               <div id="playerMeta" class="mono"></div>
             </div>

@@ -1,0 +1,5 @@
+# Testing, linting, and security audit tools (used locally and in GitHub Actions)
+-r requirements.txt
+pytest>=8.3.0
+pip-audit>=2.7.3
+bandit>=1.7.10

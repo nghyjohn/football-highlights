@@ -2141,5 +2141,8 @@
         "ik_reproj_err_4k_px": 3.5
       }
     }
-  ]
+  ],
+  "combined_video": "GK_20261227_Highlights_4K.mp4",
+  "combined_resolution": "4K",
+  "combined_size_mb": 964.3
 }

@@ -1,4 +1,25 @@
-# Keep MP4 clips out of git history; publish them as GitHub Release assets via ./publish_match.sh or ./publish_gk.sh
+# Keep MP4 video clips and large ML weights out of git history;
+# publish MP4 clips & combined high-res highlight reels as GitHub Release assets.
 matches/*/clips/*.mp4
 gk/*/clips/*.mp4
+*.mp4
+*.mov
+*.mkv
+
+# Local Python environments, caches, and downloaded ML weights
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+models/*.pt
+models/*.pth
+models/*.onnx
+models/*.task
+*.tmp*
+
+# OS & editor junk
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
