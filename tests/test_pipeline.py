@@ -25,7 +25,9 @@ from common import detect_h264_encoder, select_torch_device
 from gk_biomechanics import enforce_human_biomechanics
 from match_tactics_tracker import (
     blend_multi_anchor_pitch,
+    build_pitch_line_samples,
     complete_occluded_ball_paths,
+    distort_px_batch,
     sample_orange_blue,
     smooth_1d,
     solve_physics_ball_trajectory,
@@ -220,6 +222,19 @@ def test_radial_undistort_and_multi_anchor_blend():
     assert u1 > 3840.0 and v1 > 2160.0
     assert (u1 - 1920.0) == pytest.approx(-(u2 - 1920.0), rel=1e-6)
     assert (v1 - 1080.0) == pytest.approx(-(v2 - 1080.0), rel=1e-6)
+
+    # Vectorized distort_px_batch must be the exact inverse of undistort_px
+    ud, vd = distort_px_batch([u1, u2], [v1, v2], 3840.0, 2160.0, -0.08)
+    assert float(ud[0]) == pytest.approx(3840.0, abs=0.5)
+    assert float(vd[0]) == pytest.approx(2160.0, abs=0.5)
+    assert float(ud[1]) == pytest.approx(0.0, abs=0.5)
+    assert float(vd[1]) == pytest.approx(0.0, abs=0.5)
+
+    # Pitch-line sample bank includes both 18-yd penalty boxes and penalty arcs
+    lpts = build_pitch_line_samples(101.2, 62.0)
+    assert len(lpts) >= 300
+    assert any(abs(p[0] - 16.5) < 0.01 for p in lpts)
+    assert any(abs(p[0] - (101.2 - 16.5)) < 0.01 for p in lpts)
 
     # Multi-anchor blending smoothly interpolates when two anchors agree
     bx, by = blend_multi_anchor_pitch(

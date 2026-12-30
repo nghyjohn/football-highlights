@@ -19,6 +19,7 @@ import sys
 import time
 import cv2
 import numpy as np
+from scipy.optimize import least_squares
 import torch
 from ultralytics import YOLO
 
@@ -742,6 +743,204 @@ def blend_multi_anchor_pitch(wx1, wy1, cx1, wx2, wy2, cx2, L, W, sigma_x=18.0):
     return float((wx1 * w1 + wx2 * w2) / ws), float((wy1 * w1 + wy2 * w2) / ws)
 
 
+def distort_px_batch(uu, vv, W, H, k1=0.0):
+    """Exact vectorized inverse of undistort_px (division model): undistorted -> distorted camera pixels."""
+    uu_a = np.asarray(uu, dtype=np.float64)
+    vv_a = np.asarray(vv, dtype=np.float64)
+    if abs(k1) < 1e-8:
+        return uu_a, vv_a
+    cx, cy = W * 0.5, H * 0.5
+    s = max(W, H) * 0.5
+    xu, yu = (uu_a - cx) / s, (vv_a - cy) / s
+    xd, yd = xu.copy(), yu.copy()
+    for _ in range(8):
+        fac = np.clip(1.0 + k1 * (xd * xd + yd * yd), 0.35, 2.5)
+        xd = xu * fac
+        yd = yu * fac
+    return cx + xd * s, cy + yd * s
+
+
+def build_pitch_line_samples(L, W):
+    """Dense FIFA painted white line samples (wx, wy, weight): 18-yd boxes, penalty arcs, 6-yd boxes, halfway, circle."""
+    pts = []
+    segs = [
+        ((0.0, 0.0), (L, 0.0), 1.5, 32),
+        ((0.0, W), (L, W), 0.8, 22),
+        ((0.0, 0.0), (0.0, W), 1.2, 16),
+        ((L, 0.0), (L, W), 1.2, 16),
+        ((L * 0.5, 0.0), (L * 0.5, W), 2.2, 28),
+        # Left 18-yd penalty box
+        ((0.0, W * 0.5 - 20.16), (16.5, W * 0.5 - 20.16), 2.0, 14),
+        ((0.0, W * 0.5 + 20.16), (16.5, W * 0.5 + 20.16), 2.8, 20),
+        ((16.5, W * 0.5 - 20.16), (16.5, W * 0.5 + 20.16), 3.0, 24),
+        # Right 18-yd penalty box
+        ((L, W * 0.5 - 20.16), (L - 16.5, W * 0.5 - 20.16), 2.0, 14),
+        ((L, W * 0.5 + 20.16), (L - 16.5, W * 0.5 + 20.16), 2.8, 20),
+        ((L - 16.5, W * 0.5 - 20.16), (L - 16.5, W * 0.5 + 20.16), 3.0, 24),
+        # Left & Right 6-yd boxes
+        ((0.0, W * 0.5 - 9.16), (5.5, W * 0.5 - 9.16), 1.2, 8),
+        ((0.0, W * 0.5 + 9.16), (5.5, W * 0.5 + 9.16), 1.4, 8),
+        ((5.5, W * 0.5 - 9.16), (5.5, W * 0.5 + 9.16), 1.6, 12),
+        ((L, W * 0.5 - 9.16), (L - 5.5, W * 0.5 - 9.16), 1.2, 8),
+        ((L, W * 0.5 + 9.16), (L - 5.5, W * 0.5 + 9.16), 1.4, 8),
+        ((L - 5.5, W * 0.5 - 9.16), (L - 5.5, W * 0.5 + 9.16), 1.6, 12),
+    ]
+    for p1, p2, wt, n in segs:
+        for s in np.linspace(0.03, 0.97, n):
+            pts.append((p1[0] + (p2[0] - p1[0]) * s, p1[1] + (p2[1] - p1[1]) * s, wt))
+    for th in np.linspace(0.0, 2.0 * math.pi, 44, endpoint=False):
+        pts.append((L * 0.5 + 9.15 * math.cos(th), W * 0.5 + 9.15 * math.sin(th), 2.0))
+    ang_lim = math.acos(5.5 / 9.15)
+    for th in np.linspace(-ang_lim, ang_lim, 16):
+        pts.append((11.0 + 9.15 * math.cos(th), W * 0.5 + 9.15 * math.sin(th), 2.4))
+        pts.append((L - 11.0 - 9.15 * math.cos(th), W * 0.5 + 9.15 * math.sin(th), 2.4))
+    return np.array(pts, dtype=np.float64)
+
+
+def detect_halfres_pitch_lines(small_bgr, H_p2s, L, W):
+    """Detect crisp painted white pitch/box lines inside the turf ROI (works on sunny AND overcast desaturated turf)."""
+    sh, sw = small_bgr.shape[:2]
+    top_pts = []
+    for wx in np.linspace(-5.0, L + 5.0, 25):
+        q = H_p2s @ np.array([wx, -1.0, 1.0], dtype=np.float64)
+        if q[2] > 1e-4:
+            top_pts.append((int(round(q[0] / q[2])), max(0, int(round(q[1] / q[2])) - 18)))
+    pitch_roi = np.zeros((sh, sw), dtype=np.uint8)
+    if len(top_pts) >= 2:
+        top_pts.sort(key=lambda p: p[0])
+        poly = [(0, top_pts[0][1])] + top_pts + [(sw - 1, top_pts[-1][1]), (sw - 1, sh - 1), (0, sh - 1)]
+        cv2.fillPoly(pitch_roi, [np.array(poly, dtype=np.int32)], 255)
+    else:
+        pitch_roi[int(sh * 0.22):, :] = 255
+    pitch_roi[int(sh * 0.86):, int(sw * 0.80):] = 0
+    pitch_roi[int(sh * 0.90):, :int(sw * 0.18)] = 0
+
+    hsv = cv2.cvtColor(small_bgr, cv2.COLOR_BGR2HSV)
+    gray = cv2.cvtColor(small_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    bg_v = cv2.GaussianBlur(gray, (1, 15), 0)
+    bg_h = cv2.GaussianBlur(gray, (15, 1), 0)
+    diff = np.maximum(gray - bg_v, gray - bg_h)
+    white_raw = ((diff >= 12.0) & (hsv[:, :, 1] <= 66) & (hsv[:, :, 2] >= 125)).astype(np.uint8) * 255
+    wm = cv2.bitwise_and(white_raw, pitch_roi)
+    num_l, labels, stats, _ = cv2.connectedComponentsWithStats(wm)
+    clean = np.zeros_like(wm)
+    for k in range(1, num_l):
+        area = stats[k, cv2.CC_STAT_AREA]
+        bw, bh = stats[k, cv2.CC_STAT_WIDTH], stats[k, cv2.CC_STAT_HEIGHT]
+        if area >= 28 and max(bw, bh) >= 20:
+            clean[labels == k] = 255
+    return clean
+
+
+def refine_homog_with_pitch_lines(frame_bgr, H_p2i_init, L, W, model_pts, init_k1=0.0, is_valid_fn=None):
+    """
+    Snap SIFT homography + radial barrel lens_k1 directly onto painted FIFA 18-yd box, 6-yd box,
+    penalty arcs, halfway line, and center circle to eliminate tree-parallax & wide-angle edge drift!
+    Returns (H_p2i_out, k1_out, line_err_px).
+    """
+    H0, W0 = frame_bgr.shape[:2]
+    sw, sh = min(1920, W0), min(1080, H0)
+    sx, sy = sw / float(W0), sh / float(H0)
+    small = cv2.resize(frame_bgr, (sw, sh)) if (sw != W0 or sh != H0) else frame_bgr
+    S_to_s = np.diag([sx, sy, 1.0])
+    S_from_s = np.diag([1.0 / sx, 1.0 / sy, 1.0])
+    H_p2s0 = S_to_s @ H_p2i_init
+    wm = detect_halfres_pitch_lines(small, H_p2s0, L, W)
+    if int((wm > 0).sum()) < 350:
+        return H_p2i_init, init_k1, 99.0
+    dt = cv2.distanceTransform(255 - wm, cv2.DIST_L2, 3).astype(np.float32)
+
+    N_to = np.array([[2.0 / sw, 0.0, -1.0], [0.0, 2.0 / sh, -1.0], [0.0, 0.0, 1.0]], dtype=np.float64)
+    N_from = np.linalg.inv(N_to)
+    H_n0 = N_to @ H_p2s0
+    P_hom = np.column_stack([model_pts[:, 0], model_pts[:, 1], np.ones(len(model_pts))])
+    wts_all = model_pts[:, 2]
+
+    Q0 = (H_n0 @ P_hom.T).T
+    valid0 = Q0[:, 2] > 1e-4
+    u0 = ((Q0[:, 0] / np.where(valid0, Q0[:, 2], 1.0)) + 1.0) * 0.5 * sw
+    v0 = ((Q0[:, 1] / np.where(valid0, Q0[:, 2], 1.0)) + 1.0) * 0.5 * sh
+    vis_mask = valid0 & (u0 >= 20) & (u0 <= sw - 20) & (v0 >= 120) & (v0 <= sh - 20)
+    if int(vis_mask.sum()) < 30:
+        return H_p2i_init, init_k1, 99.0
+    P_vis = P_hom[vis_mask]
+    W_vis = np.sqrt(wts_all[vis_mask])
+
+    def _eval_dt(p_vec):
+        dH = np.array([
+            [1.0 + p_vec[0], p_vec[1],       p_vec[2]],
+            [p_vec[3],       1.0 + p_vec[4], p_vec[5]],
+            [p_vec[6],       p_vec[7],       1.0],
+        ], dtype=np.float64)
+        k1 = float(p_vec[8])
+        Q = (dH @ H_n0 @ P_vis.T).T
+        z = Q[:, 2]
+        ok = z > 1e-4
+        uu = ((Q[:, 0] / np.where(ok, z, 1.0)) + 1.0) * 0.5 * sw
+        vv = ((Q[:, 1] / np.where(ok, z, 1.0)) + 1.0) * 0.5 * sh
+        us, vs = distort_px_batch(uu, vv, sw, sh, k1)
+        inb = ok & (us >= 2) & (us < sw - 2) & (vs >= 2) & (vs < sh - 2)
+        u_c = np.clip(us, 0.0, sw - 1.001)
+        v_c = np.clip(vs, 0.0, sh - 1.001)
+        ui = u_c.astype(np.int32)
+        vi = v_c.astype(np.int32)
+        fu = u_c - ui
+        fv = v_c - vi
+        d_val = (
+            dt[vi, ui] * (1.0 - fu) * (1.0 - fv)
+            + dt[vi, ui + 1] * fu * (1.0 - fv)
+            + dt[vi + 1, ui] * (1.0 - fu) * fv
+            + dt[vi + 1, ui + 1] * fu * fv
+        )
+        return np.where(inb, d_val, 60.0)
+
+    x0 = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, float(np.clip(init_k1, -0.22, 0.05))], dtype=np.float64)
+    err0 = float(np.mean(np.minimum(100.0, _eval_dt(np.zeros(9)))))
+
+    def _res(p_vec):
+        d_val = _eval_dt(p_vec)
+        reg = np.concatenate([
+            p_vec[:8] * np.array([14.0, 18.0, 8.0, 18.0, 14.0, 8.0, 22.0, 22.0]),
+            np.array([(p_vec[8] - x0[8]) * 10.0]),
+        ])
+        return np.concatenate([d_val * W_vis, reg])
+
+    lb = np.array([-0.22, -0.22, -0.15, -0.22, -0.22, -0.15, -0.28, -0.28, -0.25], dtype=np.float64)
+    ub = np.array([ 0.22,  0.22,  0.15,  0.22,  0.22,  0.15,  0.28,  0.28,  0.08], dtype=np.float64)
+    s1 = least_squares(_res, x0, bounds=(lb, ub), loss="soft_l1", f_scale=40.0, max_nfev=35)
+    s2 = least_squares(_res, s1.x, bounds=(lb, ub), loss="soft_l1", f_scale=8.0, max_nfev=35)
+    err1 = float(np.mean(np.minimum(100.0, _eval_dt(s2.x))))
+    p_opt = s2.x
+    k1_opt = float(p_opt[8])
+    dH = np.array([
+        [1.0 + p_opt[0], p_opt[1],       p_opt[2]],
+        [p_opt[3],       1.0 + p_opt[4], p_opt[5]],
+        [p_opt[6],       p_opt[7],       1.0],
+    ], dtype=np.float64)
+    H_new = S_from_s @ N_from @ dH @ H_n0
+    if abs(H_new[2, 2]) < 1e-8:
+        return H_p2i_init, init_k1, err0
+    H_new /= H_new[2, 2]
+    if is_valid_fn is not None and not is_valid_fn(H_new):
+        return H_p2i_init, init_k1, err0
+    # Sanity check: center-of-frame ground coordinate must not jump wildly (> 6.5m)
+    try:
+        Hi0 = np.linalg.inv(H_p2i_init)
+        Hi1 = np.linalg.inv(H_new)
+        q0 = Hi0 @ np.array([W0 * 0.5, H0 * 0.52, 1.0])
+        u_c, v_c = undistort_px(W0 * 0.5, H0 * 0.52, W0, H0, k1_opt, 0.0)
+        q1 = Hi1 @ np.array([u_c, v_c, 1.0])
+        if abs(q0[2]) < 1e-8 or abs(q1[2]) < 1e-8:
+            return H_p2i_init, init_k1, err0
+        if math.hypot(q0[0] / q0[2] - q1[0] / q1[2], q0[1] / q0[2] - q1[1] / q1[2]) > 6.5:
+            return H_p2i_init, init_k1, err0
+    except np.linalg.LinAlgError:
+        return H_p2i_init, init_k1, err0
+    if err1 >= err0 * 0.90 or err1 > 12.0:
+        return H_p2i_init, init_k1, err0
+    return H_new, k1_opt, err1
+
+
 class FullPitchTracker:
     def __init__(self, calib_json, scale=0.35):
         self.cal = json.load(open(calib_json))
@@ -750,6 +949,7 @@ class FullPitchTracker:
         self.color_mode = self.cal.get("color_mode", "light_vs_dark")
         self.lens_k1 = float(self.cal.get("lens_k1", 0.0))
         self.lens_k2 = float(self.cal.get("lens_k2", 0.0))
+        self._line_pts = build_pitch_line_samples(self.L, self.W)
         self.scale = scale
         self.S = np.diag([scale, scale, 1.0])
         self.S_inv = np.diag([1.0 / scale, 1.0 / scale, 1.0])
@@ -864,8 +1064,9 @@ class FullPitchTracker:
 
         return None, None, "none", 0, (kp, des)
 
-    def px_to_pitch(self, px, py, H_i2p, fw=3840.0, fh=2160.0):
-        ux, uy = undistort_px(px, py, fw, fh, self.lens_k1, self.lens_k2)
+    def px_to_pitch(self, px, py, H_i2p, fw=3840.0, fh=2160.0, k1_override=None):
+        k1 = self.lens_k1 if k1_override is None else float(k1_override)
+        ux, uy = undistort_px(px, py, fw, fh, k1, self.lens_k2)
         q = H_i2p @ np.array([ux, uy, 1.0], dtype=np.float64)
         if abs(q[2]) < 1e-8:
             return None, None
@@ -906,12 +1107,15 @@ class FullPitchTracker:
         anchor_tags = [("interp", 0)] * N
 
         # TWO-PASS BIDIRECTIONAL VERIFIED-ANCHOR HOMOGRAPHY SOLVER (5 Hz keyframes, interpolated to 10 Hz!)
-        # Pass 1: Extract SIFT on every 2nd frame and lock ALL high-confidence direct anchors (>= 26 valid inliers)!
+        # Pass 1: Extract SIFT on every 2nd frame and lock ALL high-confidence direct anchors (>= 26 valid inliers),
+        # applying anchor-switch hysteresis + short-island suppression to eliminate ping-pong double tracks!
         key_idxs = list(range(0, N, 2))
         kds = {}
+        all_matched = {}
         direct_H = {}
         direct_tag = {}
         direct_sec = {}
+        prev_anc = None
         for i in key_idxs:
             g = cv2.cvtColor(cv2.resize(frames_bgr[i], (0, 0), fx=self.scale, fy=self.scale), cv2.COLOR_BGR2GRAY)
             kp, des = self.sift.detectAndCompute(g, self.static_mask)
@@ -927,15 +1131,43 @@ class FullPitchTracker:
                         if self._is_valid_homog(H_p2t):
                             matched.append((ni, name, H_p2t, a["cx"]))
             matched.sort(key=lambda t: -t[0])
+            all_matched[i] = {name: (ni, H_p2t, cx) for ni, name, H_p2t, cx in matched}
             if matched:
                 best_inl, best_name, best_H, best_cx = matched[0]
+                # Hysteresis: keep previous anchor if it still matches cleanly (>=30 inliers) unless beaten by >=1.45x!
+                if prev_anc is not None and prev_anc in all_matched[i] and best_name != prev_anc:
+                    p_ni, p_H, p_cx = all_matched[i][prev_anc]
+                    if p_ni >= 30 and best_inl < p_ni * 1.45:
+                        best_inl, best_name, best_H, best_cx = p_ni, prev_anc, p_H, p_cx
                 direct_H[i] = best_H
                 direct_tag[i] = (best_name, best_inl)
+                prev_anc = best_name
                 # Keep a strong secondary anchor (>=45 inliers, >=14m away) for multi-anchor edge blending!
-                for ni2, name2, H2, cx2 in matched[1:]:
-                    if ni2 >= 45 and abs(cx2 - best_cx) >= 14.0:
+                for ni2, name2, H2, cx2 in matched:
+                    if name2 != best_name and ni2 >= 45 and abs(cx2 - best_cx) >= 14.0:
                         direct_sec[i] = (np.linalg.inv(H2), cx2)
                         break
+
+        # Suppress short A -> B -> A anchor ping-pong islands (<= 4 keyframes = 0.8s) when A remained valid!
+        d_keys = sorted(direct_tag.keys())
+        pos_i = 0
+        while pos_i < len(d_keys):
+            run_anc = direct_tag[d_keys[pos_i]][0]
+            pos_j = pos_i + 1
+            while pos_j < len(d_keys) and direct_tag[d_keys[pos_j]][0] == run_anc:
+                pos_j += 1
+            run_len = pos_j - pos_i
+            if run_len <= 4 and pos_i > 0 and pos_j < len(d_keys):
+                left_anc = direct_tag[d_keys[pos_i - 1]][0]
+                right_anc = direct_tag[d_keys[pos_j]][0]
+                if left_anc == right_anc and left_anc != run_anc:
+                    if all(left_anc in all_matched.get(d_keys[k], {}) for k in range(pos_i, pos_j)):
+                        for k in range(pos_i, pos_j):
+                            ki = d_keys[k]
+                            a_ni, a_H, _ = all_matched[ki][left_anc]
+                            direct_H[ki] = a_H
+                            direct_tag[ki] = (left_anc, a_ni)
+            pos_i = pos_j
 
         # Fallback if entire clip had <26 direct inliers: accept >=18 valid direct anchor as seed
         if not direct_H:
@@ -1056,6 +1288,52 @@ class FullPitchTracker:
                         H_p2i_list[k] = Hs_sm
                         H_i2p_list[k] = np.linalg.inv(Hs_sm)
 
+        # Painted Box-Line & Pitch-Line Assisted Refinement (2.5 Hz keyframes -> smoothly interpolated to 10 Hz!):
+        # Snaps 18-yd boxes, 6-yd boxes, penalty arcs, halfway line & center circle onto real painted white lines,
+        # fixing wide-angle barrel distortion & background tree-parallax drift across the entire 4K frame!
+        k1_list = [self.lens_k1] * N
+        line_refined = [False] * N
+        ref_idxs = list(range(0, N, 4))
+        if N > 1 and ref_idxs[-1] != N - 1:
+            ref_idxs.append(N - 1)
+        ref_H = {}
+        ref_k1 = {}
+        running_k1 = self.lens_k1 if abs(self.lens_k1) > 1e-6 else -0.06
+        for ri in ref_idxs:
+            if H_p2i_list[ri] is None:
+                continue
+            H_ref, k1_opt, lerr = refine_homog_with_pitch_lines(
+                frames_bgr[ri], H_p2i_list[ri], self.L, self.W, self._line_pts,
+                init_k1=running_k1, is_valid_fn=self._is_valid_homog,
+            )
+            if lerr < 12.0 and H_ref is not H_p2i_list[ri]:
+                ref_H[ri] = H_ref
+                ref_k1[ri] = k1_opt
+                running_k1 = 0.5 * running_k1 + 0.5 * k1_opt
+        if ref_H:
+            r_sorted = sorted(ref_H.keys())
+            for ri in r_sorted:
+                H_p2i_list[ri] = ref_H[ri]
+                H_i2p_list[ri] = np.linalg.inv(ref_H[ri])
+                k1_list[ri] = ref_k1[ri]
+                line_refined[ri] = True
+            for k_idx in range(len(r_sorted) - 1):
+                a, b = r_sorted[k_idx], r_sorted[k_idx + 1]
+                if b - a <= 8:
+                    Ha, Hb = ref_H[a], ref_H[b]
+                    ka, kb = ref_k1[a], ref_k1[b]
+                    for f in range(a + 1, b):
+                        u = (f - a) / float(b - a)
+                        Hm = Ha * (1.0 - u) + Hb * u
+                        if abs(Hm[2, 2]) > 1e-8:
+                            Hm /= Hm[2, 2]
+                            if self._is_valid_homog(Hm):
+                                H_p2i_list[f] = Hm
+                                H_i2p_list[f] = np.linalg.inv(Hm)
+                                k1_list[f] = ka * (1.0 - u) + kb * u
+                                line_refined[f] = True
+            k1_list = smooth_1d(k1_list, rad=2)
+
         # Run 3-tile high-recall YOLO11s (persons + sports ball) across visible pitch band!
         frame_raw_ppl = []
         frame_raw_balls = []
@@ -1068,13 +1346,14 @@ class FullPitchTracker:
                 continue
             anc_nm = anchor_tags[i][0]
             prim_cx = self.anchors[anc_nm]["cx"] if anc_nm in self.anchors else None
-            sec_entry = direct_sec.get(i) or direct_sec.get(i - 1)
+            sec_entry = None if line_refined[i] else (direct_sec.get(i) or direct_sec.get(i - 1))
+            k1_cur = k1_list[i]
             fh_cur, fw_cur = fr.shape[:2]
 
             def _proj_pt(px_v, py_v):
-                wx1, wy1 = self.px_to_pitch(px_v, py_v, Hi2p, fw_cur, fh_cur)
+                wx1, wy1 = self.px_to_pitch(px_v, py_v, Hi2p, fw_cur, fh_cur, k1_override=k1_cur)
                 if sec_entry is not None and prim_cx is not None and wx1 is not None:
-                    wx2, wy2 = self.px_to_pitch(px_v, py_v, sec_entry[0], fw_cur, fh_cur)
+                    wx2, wy2 = self.px_to_pitch(px_v, py_v, sec_entry[0], fw_cur, fh_cur, k1_override=self.lens_k1)
                     return blend_multi_anchor_pitch(wx1, wy1, prim_cx, wx2, wy2, sec_entry[1], self.L, self.W)
                 return wx1, wy1
 
@@ -1149,15 +1428,21 @@ class FullPitchTracker:
                         fx, fy = 0.5 * (gx0 + gx1), gy1 - (0.02 * bh if bh >= 120 else 0.0)
                         dup = False
                         for p in raw_ppl_boxes:
+                            pbw = p["gx1"] - p["gx0"]
+                            pbh = p["gy1"] - p["gy0"]
                             ix0 = max(gx0, p["gx0"]); ix1 = min(gx1, p["gx1"])
                             iy0 = max(gy0, p["gy0"]); iy1 = min(gy1, p["gy1"])
                             inter = max(0.0, ix1 - ix0) * max(0.0, iy1 - iy0)
-                            union = bw * bh + (p["gx1"] - p["gx0"]) * (p["gy1"] - p["gy0"]) - inter
+                            area_new, area_old = bw * bh, pbw * pbh
+                            union = area_new + area_old - inter
                             iou = inter / max(1.0, union)
-                            dx_lim = max(36.0, 0.70 * max(bw, p["gx1"] - p["gx0"]))
-                            dy_lim = max(44.0, 0.35 * max(bh, p["gy1"] - p["gy0"]))
-                            if iou > 0.25 or (abs(fx - p["fx"]) < dx_lim and abs(fy - p["fy"]) < dy_lim):
-                                if cf > p["conf"]:
+                            # Containment catches tile-seam half-body chops (e.g., near tile chopping GK legs at y=820!)
+                            containment = inter / max(1.0, min(area_new, area_old))
+                            dx_lim = max(36.0, 0.70 * max(bw, pbw))
+                            dy_lim = max(44.0, 0.35 * max(bh, pbh))
+                            if iou > 0.25 or containment > 0.62 or (abs(fx - p["fx"]) < dx_lim and abs(fy - p["fy"]) < dy_lim):
+                                # Prefer the fuller body box over a tile-clipped partial body; otherwise higher confidence
+                                if (area_new > 1.35 * area_old and cf >= 0.45) or (area_old <= 1.35 * area_new and cf > p["conf"]):
                                     p.update({"gx0": gx0, "gy0": gy0, "gx1": gx1, "gy1": gy1, "fx": fx, "fy": fy, "conf": cf})
                                 dup = True
                                 break
@@ -1291,7 +1576,9 @@ class FullPitchTracker:
                 det_is_blu = (p["blu"] >= 0.35 and p["org"] < 0.10) if self.color_mode == "orange_vs_blue" else (p["blu"] >= 0.25 and p["org"] < 0.15)
                 for ti, tk in enumerate(tracks):
                     dt = i - tk["last_f"]
-                    if dt <= 0 or dt > 25:
+                    # Maturity-scaled occlusion memory: brief <10f stubs cannot sleep 2.2s and steal another player!
+                    max_dt = 25 if len(tk["pts"]) >= 10 else 8
+                    if dt <= 0 or dt > max_dt:
                         continue
                     # Exponentially damped velocity projection prevents coasting ghosts far off-pitch
                     eff_t = sum(0.84 ** s for s in range(min(dt, 10)))
@@ -1299,14 +1586,15 @@ class FullPitchTracker:
                     pred_y = tk["y"] + tk["vy"] * eff_t
                     gate = 2.0 + 0.44 * min(dt, 7)
                     d = math.hypot(p["wx"] - pred_x, p["wy"] - pred_y)
-                    # Team-consistency memory: penalize cross-team steals during close tackles/crossings
+                    # Strict team-consistency memory: forbid cross-team steals when both track & det have clear kit color!
                     pen = 0.0
                     if tk["w_sum"] >= 8.0 and (det_is_org or det_is_blu):
                         tk_org = tk["org_sum"] / tk["w_sum"]
                         tk_blu = tk["blu_sum"] / tk["w_sum"]
                         tk_is_org = (tk_org >= 0.20 and tk_org > tk_blu * 0.7)
-                        if (tk_is_org and det_is_blu) or ((not tk_is_org) and det_is_org):
-                            pen = 2.5
+                        tk_is_blu = (tk_blu >= 0.25 and tk_org < 0.12)
+                        if (tk_is_org and det_is_blu) or (tk_is_blu and det_is_org):
+                            pen = 6.0
                     if d + pen < gate:
                         pairs.append((d + pen, di, ti))
             pairs.sort(key=lambda x: x[0])
@@ -1348,14 +1636,35 @@ class FullPitchTracker:
                 })
                 next_tid += 1
 
-        # Merge fragmented tracklets belonging to same player (gap <= 15f = 1.5s)
+        # Merge fragmented tracklets belonging to the SAME team (gap <= 15f = 1.5s)
+        def _team_hint(tk_obj):
+            if tk_obj["w_sum"] < 2.0:
+                return 0
+            la = tk_obj["org_sum"] / tk_obj["w_sum"]
+            da = tk_obj["blu_sum"] / tk_obj["w_sum"]
+            if self.color_mode == "orange_vs_blue":
+                if la >= 0.22 and la > da * 0.8:
+                    return 1
+                if da >= 0.30 and la < 0.12:
+                    return 2
+            else:
+                if la >= 0.25 and la > da * 0.9:
+                    return 1
+                if da >= 0.25 and la < 0.15:
+                    return 2
+            return 0
+
         tracks.sort(key=lambda tk: tk["pts"][0][0])
         merged = []
         for tk in tracks:
             if len(tk["pts"]) < 2: continue
             fs0, x0, y0 = tk["pts"][0]
+            t_tk = _team_hint(tk)
             best_m, best_d = None, 3.8
             for m in merged:
+                t_m = _team_hint(m)
+                if t_tk != 0 and t_m != 0 and t_tk != t_m:
+                    continue  # NEVER merge an Orange tracklet with a Blue tracklet!
                 fe, xe, ye = m["pts"][-1]
                 gap = fs0 - fe
                 if 1 <= gap <= 15:
@@ -1450,10 +1759,10 @@ class FullPitchTracker:
                 common = [f for f in by_f if f in k_interp]
                 if len(common) >= 4:
                     dists = [math.hypot(by_f[f][0] - k_interp[f][0], by_f[f][1] - k_interp[f][1]) for f in common]
-                    close_n = sum(1 for d in dists if d < 1.8)
-                    short_dup = (len(tk["pts"]) <= 18 and len(keep["pts"]) >= 3 * len(tk["pts"]) and
-                                 len(common) / len(tk["pts"]) >= 0.75 and float(np.median(dists)) < 2.3)
-                    if short_dup or (close_n >= 4 and (float(np.median(dists)) < 1.7 or close_n / len(common) >= 0.55)):
+                    close_n = sum(1 for d in dists if d < 2.1)
+                    short_dup = (len(tk["pts"]) <= 26 and len(keep["pts"]) >= 2 * len(tk["pts"]) and
+                                 len(common) / len(tk["pts"]) >= 0.72 and float(np.median(dists)) < 2.4)
+                    if short_dup or (close_n >= 4 and (float(np.median(dists)) < 1.9 or close_n / len(common) >= 0.55)):
                         k_raw = keep["_by_f"]
                         for f, xy in by_f.items():
                             if f not in k_raw:
@@ -1570,7 +1879,19 @@ class FullPitchTracker:
                 if other.get("gk_avg", 0.0) < 0.15 and not in_6yd:
                     continue
                 o_frames = set(other["_interp"].keys())
-                if len(p_frames & o_frames) <= 6:
+                ov_fs = sorted(p_frames & o_frames)
+                can_merge_ov = False
+                if len(ov_fs) <= 6:
+                    can_merge_ov = True
+                else:
+                    ov_d = float(np.median([
+                        math.hypot(primary["_interp"][f][0] - other["_interp"][f][0],
+                                   primary["_interp"][f][1] - other["_interp"][f][1])
+                        for f in ov_fs
+                    ]))
+                    if ov_d < 4.5:
+                        can_merge_ov = True
+                if can_merge_ov:
                     for f, x, y in other["pts"]:
                         if f not in p_frames and f not in p_raw:
                             p_raw[f] = (x, y)
@@ -1581,6 +1902,26 @@ class FullPitchTracker:
                     to_remove.add(other["id"])
             if to_remove:
                 good_tracks[:] = [tk for tk in good_tracks if tk["id"] not in to_remove]
+            # Suppress any stray clipped-leg non-GK clone sitting right on top of the tagged GK (< 2.4m)!
+            if primary.get("gk_avg", 0.0) >= 0.15:
+                p_map = primary["_interp"]
+                drop_ids = set()
+                for tk in good_tracks:
+                    if tk is primary or tk["team"] != team_id or tk.get("is_gk", 0):
+                        continue
+                    kept_pts = [
+                        pt for pt in tk["pts"]
+                        if pt[0] not in p_map or math.hypot(pt[1] - p_map[pt[0]][0], pt[2] - p_map[pt[0]][1]) >= 2.4
+                    ]
+                    if len(kept_pts) < len(tk["pts"]):
+                        if len(kept_pts) < 8:
+                            drop_ids.add(tk["id"])
+                        else:
+                            tk["pts"] = kept_pts
+                            tk["_by_f"] = {f: (x, y) for f, x, y in kept_pts}
+                            tk["_interp"] = _build_interp(kept_pts)
+                if drop_ids:
+                    good_tracks[:] = [tk for tk in good_tracks if tk["id"] not in drop_ids]
 
         left_cands = [
             tk for tk in good_tracks
