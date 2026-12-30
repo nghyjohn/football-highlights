@@ -41,14 +41,27 @@ python3 pipeline/cut_and_zoom_clips.py \
 ```
 *(For YouTube URLs, replace `--source ...` with `--youtube-url "https://www.youtube.com/watch?v=..."` — it downloads ONLY the highlight windows via `yt-dlp -g`. Render 1440p web clips in Step 5b after tracking.)*
 
-## Step 4: 4-Anchor Pitch Calibration
-Create `tmp_work/<YYYYMMDD>/calib_<YYYYMMDD>.json` with 4 clear anchor frames (`left`, `mid`, `center`, `right`) extracted from the raw 4K clips:
+## Step 4: Auto-Assisted 4-Anchor Pitch Calibration
+Use `pipeline/calibrate_pitch_helper.py` to create `tmp_work/<YYYYMMDD>/calib_<YYYYMMDD>.json` with 4 clear anchor frames (`left`, `mid`, `center`, `right`) extracted from the raw 4K match video:
+```bash
+# 1) Extract white-line + 200px grid anchor frames & landmarks template
+python3 pipeline/calibrate_pitch_helper.py extract \
+  --video /path/to/match_4k.mp4 \
+  --times "left=120,mid=300,center=600,right=900" \
+  --out-dir tmp_work/<YYYYMMDD>/calib
+
+# 2) Fit homographies (+ optional --fit-lens radial lens_k1) & render verify_calib4.jpg
+python3 pipeline/calibrate_pitch_helper.py fit \
+  --landmarks tmp_work/<YYYYMMDD>/calib/landmarks_template.json \
+  --out-json tmp_work/<YYYYMMDD>/calib_<YYYYMMDD>.json \
+  --verify-jpg tmp_work/<YYYYMMDD>/calib/verify_calib4.jpg --fit-lens
+```
 - Use **only crisp interior painted white pitch lines** (18-yd box, 6-yd box, goalposts, halfway line, center circle). **Never force wide-angle-curved bottom near-touchline points into a straight pinhole homography** (it warps the 18-yd box by ~5 m).
 - Target reprojection RMSE **`<= 20 px`** on 4K (`11–18 px` typical).
 - Set `"color_mode"`:
   - `"orange_vs_blue"` when Team 1 wears distinct Orange and Team 2 wears Sky/Royal Blue.
   - `"light_vs_dark"` when a team wears mixed light jerseys (White/Orange) vs dark jerseys (Blue/Black).
-- Render a 4-panel verification collage (`verify_calib4.jpg`) and inspect with `read_file` before tracking.
+- Inspect `verify_calib4.jpg` with `read_file` before tracking.
 
 ## Step 5: Single-Clip Verification, Full 2D Tracking & Post-Tracking Web Clips
 Run `pipeline/match_tactics_tracker.py` on **1 representative clip** (e.g. a goal clip with a pan) first:
@@ -79,12 +92,14 @@ python3 pipeline/match_tactics_tracker.py \
 ```
 *(Dual-Cam GK-First Order: if behind-the-goal GK footage exists for the same match, analyze GK first, then fuse GK-cam keeper tracking into all match clips via `pipeline/assist_match_gk_from_gkcam.py`.)*
 
-Then render stabilized 1440p web clips from the raw 4K cuts (`--web-only`):
+Then render post-tracking ball-guided 1440p web clips from the raw 4K cuts (`--web-only --tactics-dir`):
 ```bash
 python3 pipeline/cut_and_zoom_clips.py \
   --stats matches/<YYYYMMDD>/stats.json \
   --raw-out-dir tmp_work/<YYYYMMDD>/raw_clips \
   --web-out-dir matches/<YYYYMMDD>/clips \
+  --tactics-dir matches/<YYYYMMDD>/tactics \
+  --calib tmp_work/<YYYYMMDD>/calib_<YYYYMMDD>.json \
   --web-only
 ```
 

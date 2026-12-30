@@ -40,13 +40,13 @@ You don't need a computer-vision degree to understand this stack. Here is what e
 | :--- | :--- | :--- |
 | **`FFmpeg` / `ffprobe`** | Universal command-line video editor & inspector | Cuts clips, extracts 10 fps frames, builds **lossless combined 4K/1440p highlight reels**, and probes video resolution/bitrate |
 | **`Node.js`** | JavaScript runtime | Lets `pipeline/audit_data.py` check inline JavaScript in `index.html`, `match.html`, and `gk.html` for syntax bugs |
-| **`pytest`** | Automated Python test runner | Runs our 12 unit tests (ball physics, referee filter, rigid-bone biomechanics, cloud skills, privacy check) in ~1 second |
-| **`pip-audit`** | Python security vulnerability scanner | Checks all installed Python libraries against the PyPI / OSV **CVE** (known security vulnerability) database every week |
+| **`pytest`** | Automated Python test runner | Runs our 16 unit tests (ball physics, referee filter, radial undistort & multi-anchor blend, calibration helper, GK keypoint cache, rigid-bone biomechanics, cloud skills, privacy check) in ~1 second |
+| **`pip-audit`** | Python security vulnerability scanner | Checks all installed Python libraries against the PyPI / OSV **CVE** (known security vulnerability) database every week (ignoring unpatched unused Pillow TIFF `CVE-2026-137940`) |
 | **`bandit`** | Static code security analyzer (**SAST**) | Scans our Python scripts in `pipeline/` for risky coding patterns (command injection, hardcoded passwords, etc.) |
 | **GitHub Pages** | Free static website host built into GitHub | Hosts `index.html`, `match.html`, `gk.html`, and lightweight JSON files (`< 5 MB` total) |
 | **GitHub Releases** | Free large-file hosting attached to a GitHub repo (up to **2 GB per file**, unlimited releases) | Stores individual highlight `.mp4` clips and the **combined highest-res highlight reel** |
 | **Cloudflare Worker** | Tiny free serverless script running on Cloudflare's global network | Streams GitHub Release `.mp4` files with proper `video/mp4` headers so iPhones/Safari play inline instead of downloading |
-| **Dependabot** | GitHub's built-in dependency update bot | Checks weekly for outdated or vulnerable Python/GitHub Action packages and opens automatic update PRs |
+| **Dependabot** | GitHub's built-in dependency update bot | Checks weekly for outdated or vulnerable Python/GitHub Action packages and opens **grouped** update PRs (`python-deps` and `actions-deps`) to keep PR noise minimal |
 
 ---
 
@@ -98,9 +98,10 @@ flowchart LR
 
 ### Stage 1 & 2: Mapping Camera Pixels to Real Pitch Meters (Homography & SIFT)
 - **Homography (Perspective Mapping Matrix):** A 3×3 math matrix that flattens a tilted camera view of the grass into a top-down `101.2 m × 62.0 m` map — so any player's foot pixel `(u, v)` converts directly into real meters `(X, Y)`.
-- **4 Anchors (`left`, `mid`, `center`, `right`):** Because the sideline camera pans left and right, we calibrate 4 reference views using painted white lines (18-yd box, 6-yd box, center circle, halfway line). Keeping calibration on crisp interior white lines (avoiding wide-angle lens curvature at the very bottom edge) achieves **11–20 px accuracy on 4K** (~0.25–0.4 m on the field).
+- **4 Anchors (`left`, `mid`, `center`, `right`) & Auto-Assisted Helper (`pipeline/calibrate_pitch_helper.py`):** Because the sideline camera pans left and right, we calibrate 4 reference views using painted white lines (18-yd box, 6-yd box, center circle, halfway line). `calibrate_pitch_helper.py extract` highlights white lines on turf with a 200 px grid, and `fit [--fit-lens]` solves homographies plus an optional radial lens distortion coefficient (`lens_k1`) with 4K reprojection RMSE **`<= 20 px`** (~0.25–0.4 m on the field).
 - **SIFT (Scale-Invariant Feature Transform):** Finds hundreds of stationary visual "fingerprints" (buildings, fences, goalposts, trees) in each frame to measure exactly how far the camera panned from the nearest calibrated anchor.
-- **Zero-Lag Anchor Cross-Fade:** When panning from `mid` to `left`, a small ~3–5 m alignment step between anchors could split players into duplicate tracks. We blend the matrices symmetrically over `±5` frames around anchor switches — **zero motion lag** and **zero duplicate players**.
+- **Zero-Lag Anchor Cross-Fade & Multi-Anchor Screen-X Blending:** When panning between anchors, we blend homographies symmetrically over `±5` frames around switches (**zero motion lag**, **zero duplicate players**). Whenever a strong secondary anchor also matches (`>= 45` inliers and `>= 14 m` away in pitch-X), `blend_multi_anchor_pitch()` smoothly blends each player/ball position toward the closer anchor (with a strict `<= 10 m X / <= 6 m Y` agreement guard) to curb wide-angle edge stretching at zero extra SIFT cost.
+- **Post-Tracking Ball-Guided 1440p Web Framing (`cut_and_zoom_clips.py --tactics-dir`):** After 2D tracking finishes, 1440p web clips can be framed directly from the real tracked 2D ball (`2×` weighted) and active nearby players (`<= 24 m` of the ball) projected back into 4K coordinates so the ball and attacking action stay centered cleanly.
 
 ### Stage 3: 6-Tile 4K Detection & Bottom-Occlusion Foot Recovery
 A single resized YOLO pass misses tiny players on the far touchline and small white balls. We slice every 4K frame into **6 overlapping tiles**:
@@ -172,18 +173,18 @@ Off-the-shelf 3D pose estimators guess depth from a single camera, causing skele
 ```mermaid
 flowchart LR
     Calib["1. Static 3D Calib\n+ 18-yd Box-ROI Scan"] --> Cut["2. Lossless Raw 4K\n(-c copy, 79x Faster)"]
-    Cut --> Pose2D["3. Single-Pass YOLO\n(--skip-mp, Auto Box-Track)"]
-    Pose2D --> IK["4. Parallel 6w 2D-IK\n(Rigid Bones, 5x Faster)"]
+    Cut --> Pose2D["3. Single-Pass YOLO\n(--skip-mp + KP Cache)"]
+    Pose2D --> IK["4. Parallel 6w 2D-IK\n(Cached KPs, Rigid Bones)"]
     IK --> Frame["5. Post-Tracking 1440p\n(GK + Far-Threat Framing)"]
-    Frame --> View3D["6. gk.html 3D Lab\n(Exact Angular Coverage)"]
+    Frame --> View3D["6. gk.html 3D Lab\n(±1f Stepper & Coverage)"]
 ```
 
-- **IK (Inverse Kinematics) in Plain English:** Instead of letting joints float freely, we lock every bone to real human lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m`) and rotate the joints until the 3D skeleton's shadow lands right on top of the 4K video pixels (`~1.1–4.0 px` accuracy). Using `--skip-mp` skips the redundant CPU MediaPipe Heavy pass, and `--workers 6` solves overlapping frame chunks in parallel across CPU cores (**`~5×` faster**, ~15–25 s/clip).
+- **IK (Inverse Kinematics) & Cached 2D Keypoints (`--kp-cache-dir`):** Instead of letting joints float freely, we lock every bone to real human lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m`) and rotate the joints until the 3D skeleton's shadow lands right on top of the 4K video pixels (`~1.1–4.0 px` accuracy). Using `--skip-mp` skips the redundant CPU MediaPipe Heavy pass, `--kp-cache-dir` caches Pass-1 4K YOLO keypoints (`kp_<id>.npz`) so `gk_ik_3d_solver.py` skips the 2nd 4K video decode & YOLO pass entirely (lazy-loading YOLO only on cache miss or drift re-track), and `--workers 6` solves overlapping frame chunks in parallel across CPU cores (**`~5–8×` faster** end-to-end).
 - **Why Forward Lean Works Automatically:** Because a rigid `0.53 m` torso looks shorter on camera when you crouch forward (perspective foreshortening), the IK optimizer *must* tilt the torso forward (`+25° to +38°`) to match the real 4K shoulder & hip pixels!
 - **Anti-Inversion & Background-Player De-Spiking (Dives & Rolls):** During a fast dive roll, pose detectors can briefly mistake bright white socks for a head (180° flip) or jump onto a background defender. Our solver runs a bidirectional trajectory **de-spiker** before 4K cropping, locks mid-dive torso orientation for up to `2.5 s` until the keeper recovers upright, bounds lateral roll to `±93°`, adds a head-above-feet gravity prior, smoothly interpolates joint angles across rejected dive-roll frames, and clamps root speed (`≤ 8.4 m/s`).
 - **Box-Line-Anchored GK Re-Tracking & Planted-Foot Depth (`--retrack-box` / Auto):** When a keeper walks behind a vertical goalpost (e.g., setting up a goal kick on the 6-yard line), narrow crop trackers can lose the keeper and latch onto a distant outfield player. Using the calibrated FIFA **goal line (`Y = 0`), 6-yard box (`|X| ≤ 9.16 m, Y ≤ 5.5 m`), and 18-yard box (`|X| ≤ 20.16 m, Y ≤ 16.5 m`)** together with perspective-expected body height (`f × 1.68 / dist`), `retrack_gk_box_anchored()` auto-triggers on drift using fast sequential `cap.grab()` decoding, bridges goalpost occlusions smoothly, and anchors depth to the **planted (lower) foot** so a high kicking follow-through never projects the keeper outside the 6-yard box.
 - **Post-Tracking 1440p Framing (`cut_and_zoom_clips.py --web-only`):** After 3D tracking finishes, web clips are framed directly from real tracked GK + live ball + box attackers (`Y ≤ 18 m`) with pitch-band vertical bias — trimming wasted sky and automatically widening out to `1.0×` whenever a far-side attacker threatens.
-- **Exact 2D Angular GK–Goalpost Coverage (`gk.html`):** Shot-angle coverage is computed by positive-depth ray-angle intersection (`atan2` rays from the ball/shooter to the calibrated `±3.66 m` goalposts intersected with the keeper's reach arc), strictly gated to live forward shooting sectors (`sy > gy + 1.2 m`, `|sx| ≤ sy × 1.05 + 3.66 m`). When the real ball is tracked, only the ball drives the cone — preventing parried balls rolling wide or near-bench noise from inverting or stretching coverage across to the far goalpost.
+- **Exact 2D Angular GK–Goalpost Coverage & Frame-by-Frame Dive Lab (`gk.html`):** Shot-angle coverage is computed by positive-depth ray-angle intersection (`atan2` rays from the ball/shooter to the calibrated `±3.66 m` goalposts intersected with the keeper's reach arc), strictly gated to live forward shooting sectors (`sy > gy + 1.2 m`, `|sx| ≤ sy × 1.05 + 3.66 m`). When the real ball is tracked, only the ball drives the cone — preventing parried balls rolling wide or near-bench noise from inverting or stretching coverage across to the far goalpost. Coaches can also inspect explosive saves one frame at a time with **`◀ -1f` / `+1f ▶`** buttons (or `,` / `.` keyboard shortcuts), showing exact frame index (`fN`), lateral push-off speed (`Push: X.X m/s`), and glove span (`Span X.XX m`).
 
 ---
 
@@ -192,9 +193,9 @@ flowchart LR
 ```mermaid
 flowchart LR
     Gate["Fail-Fast Pre-Publish Gate\n(audit --strict + pytest)"] --> Rel["Build Combined High-Res Reel\n& Upload GitHub Release"]
-    Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (12 Unit & Physics Tests)"]
+    Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (16 Unit & Physics Tests)"]
     Trigger --> J2["Job 2: Dependency CVE Scan\n- pip-audit vs PyPI / OSV Advisories"]
-    Dep["Weekly Dependabot\n(Monday 04:00 UTC)"] --> PR["Automatic Security & Version Update PRs"]
+    Dep["Weekly Dependabot\n(Monday 04:00 UTC)"] --> PR["Grouped Security & Version PRs (python-deps & actions-deps)"]
 ```
 
 - **Fail-Fast Pre-Publish Gate (`pipeline/publish_release.py`):** Runs `audit_data.py --strict` and `pytest` **before** building reels or uploading any video assets to GitHub Releases (supports `--dry-run` for local verification).

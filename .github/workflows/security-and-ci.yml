@@ -73,4 +73,5 @@ jobs:
 
       - name: Audit Python packages against PyPI / OSV CVE advisories
         run: |
-          pip-audit --desc on
+          # Ignore CVE-2026-137940 (unpatched Pillow TIFF ImageMath overflow; repo never processes untrusted TIFFs)
+          pip-audit --desc on --ignore-vuln CVE-2026-137940

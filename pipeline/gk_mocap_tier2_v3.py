@@ -482,7 +482,7 @@ def clean_ball_bounce_rays(cam, raw_b):
     return cleaned
 
 
-def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_out=None, clip_label="", skip_mp=False):
+def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_out=None, clip_label="", skip_mp=False, kp_cache_npz=None):
     t0 = time.time()
     landmarker = None
     if not skip_mp:
@@ -1082,6 +1082,22 @@ def process_clip(clip_mp4, out_json, cam, pose_model, det_model, device, verify_
     with open(out_json, "w") as f:
         json.dump(result, f, separators=(",", ":"))
 
+    # Cache 4K GK 2D keypoints for instant reuse in gk_ik_3d_solver.py (skips 2nd 4K video decode + YOLO pass!)
+    if kp_cache_npz:
+        os.makedirs(os.path.dirname(os.path.abspath(kp_cache_npz)), exist_ok=True)
+        xy_arr = np.zeros((N, 17, 2), dtype=np.float32)
+        cf_arr = np.zeros((N, 17), dtype=np.float32)
+        bx_arr = np.zeros((N, 4), dtype=np.float32)
+        val_arr = np.zeros((N,), dtype=np.bool_)
+        for i in range(N):
+            p = gk_det[i]
+            if p is not None and p.get("kxy") is not None:
+                xy_arr[i] = p["kxy"][:17]
+                cf_arr[i] = p["kcf"][:17]
+                bx_arr[i] = p["box"][:4]
+                val_arr[i] = True
+        np.savez_compressed(kp_cache_npz, kps_xy=xy_arr, kps_cf=cf_arr, boxes=bx_arr, valid=val_arr)
+
     # Render verification overlay frame (choose peak frame with ball near GK or mid-clip!)
     v_frame_out = None
     if verify_out is not None:
@@ -1158,6 +1174,8 @@ def main():
     ap.add_argument("--only", default="")
     ap.add_argument("--skip-mp", action="store_true",
                     help="Skip CPU MediaPipe Heavy pass when feeding directly into gk_ik_3d_solver.py")
+    ap.add_argument("--kp-cache-dir", default="",
+                    help="Optional directory to cache 4K GK 2D keypoints (.npz) for fast reuse in gk_ik_3d_solver.py")
     args = ap.parse_args()
 
     cam = FisheyeCam(json.load(open(args.calib)))
@@ -1175,8 +1193,12 @@ def main():
             continue
         clip_p = os.path.join(args.clips_dir, h["filename"])
         out_p = os.path.join(args.out_dir, f"mocap_{h['id']:02d}.json")
+        kp_p = os.path.join(args.kp_cache_dir, f"kp_{h['id']:02d}.npz") if args.kp_cache_dir else None
         label = f"#{h['id']:02d} {h['type'].upper()}"
-        tile = process_clip(clip_p, out_p, cam, pose_model, det_model, device, verify_out=True, clip_label=label, skip_mp=args.skip_mp)
+        tile = process_clip(
+            clip_p, out_p, cam, pose_model, det_model, device,
+            verify_out=True, clip_label=label, skip_mp=args.skip_mp, kp_cache_npz=kp_p,
+        )
         if tile is not None:
             v_tiles.append(tile)
 

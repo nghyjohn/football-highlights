@@ -706,12 +706,50 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
     return complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=clip_meta)
 
 
+def undistort_px(px, py, W, H, k1=0.0, k2=0.0):
+    """Optional radial lens undistortion in normalized image coordinates (no-op when k1=k2=0)."""
+    if abs(k1) < 1e-9 and abs(k2) < 1e-9:
+        return float(px), float(py)
+    cx, cy = W * 0.5, H * 0.5
+    s = max(W, H) * 0.5
+    xn, yn = (px - cx) / s, (py - cy) / s
+    r2 = xn * xn + yn * yn
+    fac = 1.0 + k1 * r2 + k2 * r2 * r2
+    if fac <= 0.2:
+        return float(px), float(py)
+    return float(cx + (xn / fac) * s), float(cy + (yn / fac) * s)
+
+
+def blend_multi_anchor_pitch(wx1, wy1, cx1, wx2, wy2, cx2, L, W, sigma_x=18.0):
+    """
+    Smoothly blend primary & secondary anchor pitch projections by distance from each anchor's
+    calibrated pitch-X center. Only blends when both projections agree closely (<=10m X, <=6m Y),
+    reducing wide-angle edge stretching without ever letting a weak secondary match pull Y off.
+    """
+    if wx1 is None:
+        return wx2, wy2
+    if wx2 is None or cx1 is None or cx2 is None:
+        return wx1, wy1
+    if not (-10.0 <= wx2 <= L + 10.0 and -6.0 <= wy2 <= W + 6.0):
+        return wx1, wy1
+    if abs(wx1 - wx2) > 10.0 or abs(wy1 - wy2) > 6.0:
+        return wx1, wy1
+    w1 = math.exp(-(((wx1 - cx1) / sigma_x) ** 2))
+    w2 = math.exp(-(((wx2 - cx2) / sigma_x) ** 2))
+    ws = w1 + w2
+    if ws <= 1e-9:
+        return wx1, wy1
+    return float((wx1 * w1 + wx2 * w2) / ws), float((wy1 * w1 + wy2 * w2) / ws)
+
+
 class FullPitchTracker:
     def __init__(self, calib_json, scale=0.35):
         self.cal = json.load(open(calib_json))
         self.L = float(self.cal["pitch_length"])
         self.W = float(self.cal["pitch_width"])
         self.color_mode = self.cal.get("color_mode", "light_vs_dark")
+        self.lens_k1 = float(self.cal.get("lens_k1", 0.0))
+        self.lens_k2 = float(self.cal.get("lens_k2", 0.0))
         self.scale = scale
         self.S = np.diag([scale, scale, 1.0])
         self.S_inv = np.diag([1.0 / scale, 1.0 / scale, 1.0])
@@ -730,10 +768,14 @@ class FullPitchTracker:
                 self.static_mask[0:int(gh * 0.15), 0:int(gw * 0.42)] = 0
                 self.static_mask[int(gh * 0.87):gh, int(gw * 0.78):gw] = 0
             kp, des = self.sift.detectAndCompute(g, self.static_mask)
+            H_a2p = np.array(a["H_img_to_pitch"], dtype=np.float64)
+            ih, iw = img.shape[:2]
+            acx, _ = self.px_to_pitch(iw * 0.5, ih * 0.52, H_a2p, iw, ih)
             self.anchors[name] = {
                 "kp": kp, "des": des,
                 "H_p2a": np.array(a["H_pitch_to_img"], dtype=np.float64),
-                "H_a2p": np.array(a["H_img_to_pitch"], dtype=np.float64),
+                "H_a2p": H_a2p,
+                "cx": float(acx) if acx is not None else self.L * 0.5,
             }
 
         self.device = select_torch_device()
@@ -822,8 +864,9 @@ class FullPitchTracker:
 
         return None, None, "none", 0, (kp, des)
 
-    def px_to_pitch(self, px, py, H_i2p):
-        q = H_i2p @ np.array([px, py, 1.0], dtype=np.float64)
+    def px_to_pitch(self, px, py, H_i2p, fw=3840.0, fh=2160.0):
+        ux, uy = undistort_px(px, py, fw, fh, self.lens_k1, self.lens_k2)
+        q = H_i2p @ np.array([ux, uy, 1.0], dtype=np.float64)
         if abs(q[2]) < 1e-8:
             return None, None
         return float(q[0] / q[2]), float(q[1] / q[2])
@@ -868,23 +911,31 @@ class FullPitchTracker:
         kds = {}
         direct_H = {}
         direct_tag = {}
+        direct_sec = {}
         for i in key_idxs:
             g = cv2.cvtColor(cv2.resize(frames_bgr[i], (0, 0), fx=self.scale, fy=self.scale), cv2.COLOR_BGR2GRAY)
             kp, des = self.sift.detectAndCompute(g, self.static_mask)
             kds[i] = (kp, des)
-            best_name, best_H, best_inl = None, None, 0
+            matched = []
             for name, a in self.anchors.items():
                 Hs, ni = self._match(a["kp"], a["des"], kp, des)
-                if Hs is not None and ni > best_inl:
+                if Hs is not None and ni >= 26:
                     H_a2t = self.S_inv @ Hs @ self.S
                     H_p2t = H_a2t @ a["H_p2a"]
                     if abs(H_p2t[2, 2]) > 1e-8:
                         H_p2t /= H_p2t[2, 2]
                         if self._is_valid_homog(H_p2t):
-                            best_inl, best_H, best_name = ni, H_p2t, name
-            if best_H is not None and best_inl >= 26:
+                            matched.append((ni, name, H_p2t, a["cx"]))
+            matched.sort(key=lambda t: -t[0])
+            if matched:
+                best_inl, best_name, best_H, best_cx = matched[0]
                 direct_H[i] = best_H
                 direct_tag[i] = (best_name, best_inl)
+                # Keep a strong secondary anchor (>=45 inliers, >=14m away) for multi-anchor edge blending!
+                for ni2, name2, H2, cx2 in matched[1:]:
+                    if ni2 >= 45 and abs(cx2 - best_cx) >= 14.0:
+                        direct_sec[i] = (np.linalg.inv(H2), cx2)
+                        break
 
         # Fallback if entire clip had <26 direct inliers: accept >=18 valid direct anchor as seed
         if not direct_H:
@@ -1015,6 +1066,17 @@ class FullPitchTracker:
                 frame_raw_ppl.append([])
                 frame_raw_balls.append([])
                 continue
+            anc_nm = anchor_tags[i][0]
+            prim_cx = self.anchors[anc_nm]["cx"] if anc_nm in self.anchors else None
+            sec_entry = direct_sec.get(i) or direct_sec.get(i - 1)
+            fh_cur, fw_cur = fr.shape[:2]
+
+            def _proj_pt(px_v, py_v):
+                wx1, wy1 = self.px_to_pitch(px_v, py_v, Hi2p, fw_cur, fh_cur)
+                if sec_entry is not None and prim_cx is not None and wx1 is not None:
+                    wx2, wy2 = self.px_to_pitch(px_v, py_v, sec_entry[0], fw_cur, fh_cur)
+                    return blend_multi_anchor_pitch(wx1, wy1, prim_cx, wx2, wy2, sec_entry[1], self.L, self.W)
+                return wx1, wy1
 
             # Find vertical pixel span of visible pitch points in this frame
             grid_pts = []
@@ -1116,7 +1178,7 @@ class FullPitchTracker:
                                 continue
                         if any(math.hypot(bpx - ob[0], bpy - ob[1]) < 22 for ob in balls):
                             continue
-                        wx, wy = self.px_to_pitch(bpx, bpy, Hi2p)
+                        wx, wy = _proj_pt(bpx, bpy)
                         if wx is not None and -1.0 <= wx <= self.L + 1.0 and 0.5 <= wy <= self.W - 0.8:
                             balls.append((bpx, bpy, wx, wy, cf))
 
@@ -1150,7 +1212,7 @@ class FullPitchTracker:
             for p in raw_ppl_boxes:
                 gx0, gy0, gx1, gy1 = p["gx0"], p["gy0"], p["gx1"], p["gy1"]
                 fx, fy, cf = p["fx"], p["fy"], p["conf"]
-                wx, wy = self.px_to_pitch(fx, fy, Hi2p)
+                wx, wy = _proj_pt(fx, fy)
                 if wx is None:
                     continue
                 # Inside-pitch filter: allow goal-line GKs (wx up to +-3.5m inside goal mouth) while dropping far-side AR, benches & behind-net spectators!

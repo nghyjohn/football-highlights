@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Weekly Python dependency security & version update PRs
+  # Weekly grouped Python dependency updates (1 combined PR instead of per-package spam)
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
@@ -8,12 +8,19 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "UTC"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      python-deps:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "security"
 
-  # Weekly GitHub Actions workflow dependency updates
+  # Weekly grouped GitHub Actions workflow updates
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -21,7 +28,11 @@ updates:
       day: "monday"
       time: "04:00"
       timezone: "UTC"
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 3
+    groups:
+      actions-deps:
+        patterns:
+          - "*"
     labels:
       - "dependencies"
       - "ci"

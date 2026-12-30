@@ -314,6 +314,8 @@
         <div class="bio-hud" id="bioHud">Loading 3D MoCap…</div>
         <div class="t3d-ctrl">
           <button class="btn-sm" id="t3dPlayBtn" onclick="T3D.togglePlay()">▶ Play</button>
+          <button class="btn-sm" title="Step back 1 frame (,)" onclick="T3D.stepFrame(-1)">◀ -1f</button>
+          <button class="btn-sm" title="Step forward 1 frame (.)" onclick="T3D.stepFrame(1)">+1f ▶</button>
           <input type="range" id="t3dSlider" min="0" max="1000" value="0" oninput="T3D.setSliderFrac(this.value/1000)">
           <div style="display:flex;gap:4px;">
             <button class="spd-btn" data-spd="0.25" onclick="T3D.setSpeed(0.25)">0.25×</button>
@@ -550,6 +552,16 @@ const T3D = (() => {
     }
     playing = !playing;
     if (playing && tSec >= clipDuration - 0.1) tSec = 0;
+    updatePlayBtn();
+  }
+  function stepFrame(deltaFrames) {
+    const fpsNow = (mocap && mocap.fps) ? mocap.fps : 30.0;
+    const vid = document.getElementById("player");
+    if (syncVideo && vid && !vid.paused) vid.pause();
+    playing = false;
+    const nt = Math.max(0, Math.min(clipDuration, tSec + deltaFrames / fpsNow));
+    tSec = nt;
+    if (syncVideo && vid && vid.readyState >= 1) vid.currentTime = nt;
     updatePlayBtn();
   }
   function setSliderFrac(f) {
@@ -946,13 +958,19 @@ const T3D = (() => {
     ents.sort((a, b) => b.d - a.d);
     ents.forEach(e => e.fn());
 
-    // Live Real Biomechanical Telemetry from Apple Vision Joints!
+    // Live Real Biomechanical Telemetry from Rigid-Bone 3D IK Joints!
     const wj = samp.gkJoints;
     const kneeDeg = vecAngleDeg(wj.r_hip, wj.r_knee, wj.r_foot);
     const torsoDx = wj.neck[0] - wj.pelvis[0];
     const torsoDz = wj.neck[2] - wj.pelvis[2];
     const bodyTilt = Math.round(Math.atan2(Math.abs(torsoDx), Math.max(0.05, torsoDz)) * 180 / Math.PI);
     const maxHandZ = Math.max(wj.l_hand[2], wj.r_hand[2]);
+    // Lateral push-off speed (m/s) over 0.2s centered window & peak horizontal glove reach from pelvis
+    const winF = Math.max(1, Math.round(fpsNow * 0.1));
+    const fA = frs[Math.max(0, samp.i0 - winF)], fB = frs[Math.min(frs.length - 1, samp.i0 + winF)];
+    const dtLat = Math.max(0.04, (fB.t - fA.t) || (2 * winF / fpsNow));
+    const latSpd = Math.abs(fB.g[0] - fA.g[0]) / dtLat;
+    const handSpan = Math.hypot(wj.l_hand[0] - wj.r_hand[0], wj.l_hand[2] - wj.r_hand[2]);
     const nAtt = samp.players.filter(p => p.team === 1).length;
     const nDef = samp.players.filter(p => p.team === 2).length;
 
@@ -961,14 +979,15 @@ const T3D = (() => {
       const fpsTag = (mocap && mocap.tier3_stereo)
         ? "TIER 3 DUAL-CAM 3D STEREO"
         : ((mocap && mocap.tier2_3d)
-          ? "TIER 2 TRUE 3D (MP3D + YOLO11)"
+          ? "TIER 2 TRUE 3D (2D-IK + YOLO11)"
           : ((mocap && mocap.fps) ? `${mocap.fps}fps ALL FRAMES` : "30fps"));
       hudEl.innerHTML = `
-        <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (${tSec.toFixed(2)}s)</span>
+        <span style="color:#4ade80;"><strong>🎥 ${fpsTag}</strong> (f${samp.i0} • ${tSec.toFixed(2)}s)</span>
         <span><strong>Off Line:</strong> ${gy.toFixed(1)}m</span>
+        <span><strong>Push:</strong> ${latSpd.toFixed(1)}m/s</span>
         <span><strong>Knee:</strong> ${kneeDeg}°</span>
         <span><strong>Tilt:</strong> ${bodyTilt}°</span>
-        <span><strong>Hand Z:</strong> ${maxHandZ.toFixed(2)}m</span>
+        <span><strong>Hand Z:</strong> ${maxHandZ.toFixed(2)}m (Span ${handSpan.toFixed(2)}m)</span>
         <span><strong>Players:</strong> ${nAtt} ATT / ${nDef} DEF</span>
         ${covPct ? `<span><strong>Cov:</strong> ${covPct}%</span>` : ""}
       `;
@@ -1008,7 +1027,7 @@ const T3D = (() => {
     requestAnimationFrame(loop);
   }
 
-  return { init, loadClip, setPreset, setSpeed, setSync, setGhost, setAngles, togglePlay, setSliderFrac };
+  return { init, loadClip, setPreset, setSpeed, setSync, setGhost, setAngles, togglePlay, stepFrame, setSliderFrac };
 })();
 
 const MOCAP_CACHE = {};
@@ -1091,6 +1110,8 @@ function init(d) {
     if (e.target.tagName === "INPUT") return;
     if (e.key === "ArrowLeft") step(-1);
     if (e.key === "ArrowRight") step(1);
+    if (e.key === ",") T3D.stepFrame(-1);
+    if (e.key === ".") T3D.stepFrame(1);
   });
   document.getElementById("copyPageBtn").onclick = () => {
   navigator.clipboard.writeText(location.href.split("#")[0]);

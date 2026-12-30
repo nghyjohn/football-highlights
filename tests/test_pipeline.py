@@ -24,10 +24,12 @@ from build_combined_reel import resolve_ordered_clips
 from common import detect_h264_encoder, select_torch_device
 from gk_biomechanics import enforce_human_biomechanics
 from match_tactics_tracker import (
+    blend_multi_anchor_pitch,
     complete_occluded_ball_paths,
     sample_orange_blue,
     smooth_1d,
     solve_physics_ball_trajectory,
+    undistort_px,
 )
 
 
@@ -204,6 +206,115 @@ def test_antigravity_cloud_skills_and_agents_present():
         assert sk.is_file(), f"Missing Antigravity skill: {sk}"
         txt = sk.read_text(encoding="utf-8")
         assert txt.startswith("---\n") and f"name: {skill}" in txt and "description:" in txt
-    # Verify clip cutter module imports cleanly
-    import cut_and_zoom_clips  # noqa: F401
+    # Verify clip cutter module & post-tracking match framing helper import cleanly
+    import cut_and_zoom_clips
+    assert hasattr(cut_and_zoom_clips, "render_tracked_match_framing")
+
+
+def test_radial_undistort_and_multi_anchor_blend():
+    # Zero distortion must be exact identity
+    assert undistort_px(3200.0, 1800.0, 3840.0, 2160.0, 0.0, 0.0) == (3200.0, 1800.0)
+    # Negative radial k1 (barrel undistortion, division model xn/(1+k1*r^2)) pushes corners symmetrically outward
+    u1, v1 = undistort_px(3840.0, 2160.0, 3840.0, 2160.0, -0.08, 0.0)
+    u2, v2 = undistort_px(0.0, 0.0, 3840.0, 2160.0, -0.08, 0.0)
+    assert u1 > 3840.0 and v1 > 2160.0
+    assert (u1 - 1920.0) == pytest.approx(-(u2 - 1920.0), rel=1e-6)
+    assert (v1 - 1080.0) == pytest.approx(-(v2 - 1080.0), rel=1e-6)
+
+    # Multi-anchor blending smoothly interpolates when two anchors agree
+    bx, by = blend_multi_anchor_pitch(
+        wx1=35.0, wy1=30.0, cx1=20.0,
+        wx2=37.0, wy2=32.0, cx2=50.0,
+        L=101.2, W=62.0, sigma_x=18.0,
+    )
+    assert 35.5 < bx < 36.5 and 30.5 < by < 31.5
+
+    # Discordant secondary anchor (>6m Y disagreement) must be ignored in favor of primary
+    bx2, by2 = blend_multi_anchor_pitch(
+        wx1=18.0, wy1=28.0, cx1=16.0,
+        wx2=19.0, wy2=41.0, cx2=46.0,
+        L=101.2, W=62.0, sigma_x=18.0,
+    )
+    assert bx2 == pytest.approx(18.0) and by2 == pytest.approx(28.0)
+
+
+def test_calibrate_pitch_helper_homography_and_lens_fit():
+    from calibrate_pitch_helper import fit_anchor_homography, fit_joint_radial_k1
+
+    # Synthetic projective camera spanning the full 4K frame (edges + center)
+    H_true = np.array([
+        [36.0, 0.0, 120.0],
+        [0.0, 30.0, 150.0],
+        [0.0, 0.0005, 1.0],
+    ], dtype=np.float64)
+    pitch_pts = np.array([
+        [0.0, 0.0], [50.0, 0.0], [100.0, 0.0],
+        [0.0, 31.0], [50.0, 31.0], [100.0, 31.0],
+        [0.0, 62.0], [50.0, 62.0], [100.0, 62.0],
+    ], dtype=np.float64)
+    und_pts = []
+    for wx, wy in pitch_pts:
+        q = H_true @ np.array([wx, wy, 1.0])
+        und_pts.append([q[0] / q[2], q[1] / q[2]])
+    und_pts = np.array(und_pts, dtype=np.float64)
+
+    _, _, rmse0 = fit_anchor_homography(pitch_pts, und_pts, 3840.0, 2160.0, k1=0.0)
+    assert rmse0 < 1e-4
+
+    # Synthesize barrel-distorted pixels such that undistort_px(u, v, k1=-0.10) == (uu, vv)
+    k1_true = -0.10
+    dist_pts = []
+    cx, cy, s_norm = 1920.0, 1080.0, 1920.0
+    for uu, vv in und_pts:
+        u, v = uu, vv
+        for _ in range(12):
+            xn, yn = (u - cx) / s_norm, (v - cy) / s_norm
+            fac = 1.0 + k1_true * (xn * xn + yn * yn)
+            u = cx + (uu - cx) * fac
+            v = cy + (vv - cy) * fac
+        dist_pts.append([u, v])
+    dist_pts = np.array(dist_pts, dtype=np.float64)
+
+    _, _, rmse_no_lens = fit_anchor_homography(pitch_pts, dist_pts, 3840.0, 2160.0, k1=0.0)
+    k1_est = fit_joint_radial_k1({"center": {"pitch_pts": pitch_pts, "img_pts": dist_pts}}, 3840.0, 2160.0)
+    _, _, rmse_with_lens = fit_anchor_homography(pitch_pts, dist_pts, 3840.0, 2160.0, k1=k1_est)
+    assert abs(k1_est - k1_true) < 0.015
+    assert rmse_with_lens < rmse_no_lens * 0.1
+
+
+def test_gk_cached_keypoints_roundtrip_and_anti_inversion(tmp_path):
+    from gk_ik_3d_solver import load_cached_gk_keypoints
+
+    N = 4
+    kps_xy = np.zeros((N, 17, 2), dtype=np.float32)
+    kps_cf = np.full((N, 17), 0.9, dtype=np.float32)
+    boxes = np.tile(np.array([1800, 900, 2000, 1300], dtype=np.float32), (N, 1))
+    valid = np.array([True, True, True, False], dtype=bool)
+
+    # Frame 0 & 1: normal upright keeper (shoulders at y=1000, hips at y=1120 -> tvy = -120)
+    for f in (0, 1):
+        kps_xy[f, 5] = [1880, 1000]
+        kps_xy[f, 6] = [1920, 1000]
+        kps_xy[f, 11] = [1885, 1120]
+        kps_xy[f, 12] = [1915, 1120]
+    # Frame 2: inverted upside-down YOLO swap (shoulders BELOW hips -> tvy = +110 > 20!)
+    kps_xy[2, 5] = [1880, 1210]
+    kps_xy[2, 6] = [1920, 1210]
+    kps_xy[2, 11] = [1885, 1100]
+    kps_xy[2, 12] = [1915, 1100]
+
+    npz_path = tmp_path / "kp_01.npz"
+    np.savez_compressed(npz_path, kps_xy=kps_xy, kps_cf=kps_cf, boxes=boxes, valid=valid)
+
+    out_xy, out_cf, out_bx = load_cached_gk_keypoints(str(npz_path), N)
+    assert out_xy[0] is not None and out_xy[1] is not None
+    assert out_xy[2] is None, "Upside-down inverted pose frame must be rejected by anti-inversion guard"
+    assert out_xy[3] is None
+    assert out_bx[0] == pytest.approx((1800.0, 900.0, 2000.0, 1300.0))
+
+
+def test_gk_html_stepper_controls_present():
+    html = (REPO_ROOT / "gk.html").read_text(encoding="utf-8")
+    assert "stepFrame(-1)" in html and "stepFrame(1)" in html
+    assert "Push:" in html and "Span " in html
 

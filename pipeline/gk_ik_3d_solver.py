@@ -662,18 +662,93 @@ def _solve_ik_chunk(task):
     return out
 
 
-def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=False, workers=1, out_json=None):
+def load_cached_gk_keypoints(cache_npz, N):
+    """
+    Load cached 4K GK 2D keypoints (.npz saved by gk_mocap_tier2_v3.py) and apply the exact same
+    anti-inversion torso orientation guard so gk_ik_3d_solver.py can skip re-decoding the 4K video!
+    """
+    if not cache_npz or not os.path.exists(cache_npz):
+        return None, None, None
+    z = np.load(cache_npz)
+    xy_arr = z["kps_xy"]
+    cf_arr = z["kps_cf"]
+    bx_arr = z["boxes"]
+    val_arr = z["valid"]
+    if len(val_arr) != N:
+        return None, None, None
+    kps_xy = [None] * N
+    kps_cf = [None] * N
+    boxes_4k = [None] * N
+    prev_torso_vec = None
+    prev_torso_f = -99
+    for i in range(N):
+        if not bool(val_arr[i]):
+            continue
+        kxy_g = np.asarray(xy_arr[i], dtype=np.float64)
+        kcf_g = np.asarray(cf_arr[i], dtype=np.float64)
+        boxes_4k[i] = tuple(float(v) for v in bx_arr[i])
+        inverted = False
+        if min(kcf_g[5], kcf_g[6], kcf_g[11], kcf_g[12]) >= 0.28:
+            sh_u = 0.5 * (kxy_g[5][0] + kxy_g[6][0])
+            sh_v = 0.5 * (kxy_g[5][1] + kxy_g[6][1])
+            hp_u = 0.5 * (kxy_g[11][0] + kxy_g[12][0])
+            hp_v = 0.5 * (kxy_g[11][1] + kxy_g[12][1])
+            tvx, tvy = sh_u - hp_u, sh_v - hp_v
+            tnorm = math.hypot(tvx, tvy)
+            if tnorm > 12.0:
+                ux_t, uy_t = tvx / tnorm, tvy / tnorm
+                if tvy > 20.0:
+                    inverted = True
+                elif prev_torso_vec is not None and (i - prev_torso_f) <= 75:
+                    cos_t = ux_t * prev_torso_vec[0] + uy_t * prev_torso_vec[1]
+                    if cos_t < 0.25 and not (uy_t < -0.78 and (i - prev_torso_f) > 10):
+                        inverted = True
+                    elif abs(prev_torso_vec[0]) > 0.45 and (ux_t * prev_torso_vec[0] < -0.15) and uy_t > -0.78:
+                        inverted = True
+                if not inverted:
+                    prev_torso_vec = (ux_t, uy_t)
+                    prev_torso_f = i
+        if not inverted:
+            kps_xy[i] = kxy_g
+            kps_cf[i] = kcf_g
+    return kps_xy, kps_cf, boxes_4k
+
+
+_LAZY_POSE_MODEL = None
+
+
+def _get_lazy_pose_model(pose_model):
+    global _LAZY_POSE_MODEL
+    if pose_model is not None:
+        return pose_model
+    if _LAZY_POSE_MODEL is None:
+        _LAZY_POSE_MODEL = YOLO(resolve_model_path("yolo11m-pose.pt"))
+    return _LAZY_POSE_MODEL
+
+
+def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=False, workers=1, out_json=None, kp_cache_npz=None):
     t0 = time.time()
     data = json.load(open(mocap_json))
     frs = data["frames"]
     N = len(frs)
     init_gk_xy = despike_gk_xy([(f["g"][0], f["g"][1]) for f in frs])
-    if retrack_box or _needs_box_retrack(init_gk_xy):
+    needs_retrack = bool(retrack_box or _needs_box_retrack(init_gk_xy))
+    if needs_retrack:
+        pose_model = _get_lazy_pose_model(pose_model)
         init_gk_xy = retrack_gk_box_anchored(clip_mp4, cam, init_gk_xy, pose_model, device)
 
-    # 1. Extract crisp 4K 2D GK keypoints on every frame
+    # 1. Reuse cached 4K GK 2D keypoints if available & clean (skips 2nd 4K decode + YOLO pass!); else extract fresh
     t_pose = time.time()
-    kps_xy, kps_cf, boxes_4k = extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
+    used_cache = False
+    kps_xy, kps_cf, boxes_4k = (None, None, None)
+    if (not needs_retrack) and kp_cache_npz:
+        c_xy, c_cf, c_bx = load_cached_gk_keypoints(kp_cache_npz, N)
+        if c_xy is not None and (sum(1 for k in c_xy if k is not None) / max(1, N)) >= 0.70:
+            kps_xy, kps_cf, boxes_4k = c_xy, c_cf, c_bx
+            used_cache = True
+    if not used_cache:
+        pose_model = _get_lazy_pose_model(pose_model)
+        kps_xy, kps_cf, boxes_4k = extract_clean_gk_2d_keypoints(clip_mp4, cam, init_gk_xy, pose_model, device)
     det_cnt = sum(1 for k in kps_xy if k is not None)
     pose_sec = time.time() - t_pose
 
@@ -809,7 +884,7 @@ def solve_clip_ik(clip_mp4, mocap_json, cam, pose_model, device, retrack_box=Fal
         json.dump(data, f, separators=(",", ":"))
     print(
         f"IK DONE {os.path.basename(clip_mp4):28s} in {time.time()-t0:4.1f}s "
-        f"(pose {pose_sec:4.1f}s + IK {ik_sec:4.1f}s x{n_workers}w) | GK={det_cnt}/{N} | "
+        f"({'cache' if used_cache else 'pose'} {pose_sec:4.1f}s + IK {ik_sec:4.1f}s x{n_workers}w) | GK={det_cnt}/{N} | "
         f"2D Reproj Err = {mean_err:4.1f} px (max {max_err:5.1f} px)"
     )
     return kps_xy, kps_cf, mean_err
@@ -893,6 +968,8 @@ def main():
                     help="Parallel CPU workers for 24-DoF IK chunk solving (default: auto up to 6)")
     ap.add_argument("--out-dir", default="",
                     help="Optional separate output directory for solved mocap JSONs (leaves --mocap-dir untouched)")
+    ap.add_argument("--kp-cache-dir", default="",
+                    help="Optional directory of cached GK 2D keypoints (.npz) from gk_mocap_tier2_v3.py")
     args = ap.parse_args()
 
     cam = FisheyeCam(json.load(open(args.calib)))
@@ -900,7 +977,7 @@ def main():
     hl = raw_hl["highlights"] if isinstance(raw_hl, dict) else raw_hl
     only_ids = set(int(x) for x in args.only.split(",") if x.strip()) if args.only else None
     device = select_torch_device()
-    pose_model = YOLO(resolve_model_path("yolo11m-pose.pt"))
+    pose_model = None
 
     overlay_clips = []
     for h in hl:
@@ -911,9 +988,12 @@ def main():
         if not os.path.exists(clip_mp4) or not os.path.exists(mocap_json):
             continue
         out_json = os.path.join(args.out_dir, f"mocap_{h['id']:02d}.json") if args.out_dir else None
+        kp_p = os.path.join(args.kp_cache_dir, f"kp_{h['id']:02d}.npz") if args.kp_cache_dir else None
+        if pose_model is None and (not kp_p or not os.path.exists(kp_p) or args.retrack_box):
+            pose_model = YOLO(resolve_model_path("yolo11m-pose.pt"))
         kxy, kcf, merr = solve_clip_ik(
             clip_mp4, mocap_json, cam, pose_model, device,
-            retrack_box=args.retrack_box, workers=args.workers, out_json=out_json,
+            retrack_box=args.retrack_box, workers=args.workers, out_json=out_json, kp_cache_npz=kp_p,
         )
         if args.overlay_out and h["id"] in (1, 5, 7, 11):
             win = {1: (80, 210), 5: (70, 200), 7: (45, 175), 11: (100, 250)}[h["id"]]

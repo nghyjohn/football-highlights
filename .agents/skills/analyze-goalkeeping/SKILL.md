@@ -39,14 +39,15 @@ python3 pipeline/cut_and_zoom_clips.py \
 ```
 *(Do **not** render 1440p cropped web clips yet — wait until Step 5 so framing uses exact tracked 3D GK + far-side attacker positions!)*
 
-## Step 4: Single-Pass MoCap (`--skip-mp`) + Parallel 6-Worker 3D-IK
-1. Run **Tier-2 v3 (`--skip-mp`, skipping redundant CPU MediaPipe Heavy) + Parallel 2D-IK Rigid-Bone Solver (`--workers 6`, auto box-line re-tracking)** on **1–2 clips first** (`--only 1,8`):
+## Step 4: Single-Pass MoCap (`--skip-mp` + `--kp-cache-dir`) + Parallel 6-Worker 3D-IK
+1. Run **Tier-2 v3 (`--skip-mp` + `--kp-cache-dir`, caching Pass-1 4K YOLO keypoints) + Parallel 2D-IK Rigid-Bone Solver (`--workers 6 --kp-cache-dir`, skipping the 2nd 4K decode & YOLO pass)** on **1–2 clips first** (`--only 1,8`):
 ```bash
 python3 pipeline/gk_mocap_tier2_v3.py \
   --calib tmp_work/<YYYYMMDD>/gk_calib.json \
   --highlights gk/<YYYYMMDD>/stats.json \
   --clips-dir tmp_work/<YYYYMMDD>/raw_clips \
   --out-dir gk/<YYYYMMDD>/mocap \
+  --kp-cache-dir tmp_work/<YYYYMMDD>/kp_cache \
   --verify-sheet tmp_work/<YYYYMMDD>/verify_sheet.jpg \
   --only 1,8 --skip-mp
 
@@ -55,6 +56,7 @@ python3 pipeline/gk_ik_3d_solver.py \
   --highlights gk/<YYYYMMDD>/stats.json \
   --clips-dir tmp_work/<YYYYMMDD>/raw_clips \
   --mocap-dir gk/<YYYYMMDD>/mocap \
+  --kp-cache-dir tmp_work/<YYYYMMDD>/kp_cache \
   --only 1,8 --workers 6 \
   --overlay-out tmp_work/<YYYYMMDD>/verify_gk_overlay.mp4
 ```

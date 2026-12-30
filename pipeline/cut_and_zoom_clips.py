@@ -296,6 +296,128 @@ def render_tracked_gk_framing(
             raise subprocess.CalledProcessError(ret, cmd)
 
 
+def render_tracked_match_framing(
+    in_mp4: Path,
+    out_mp4: Path,
+    tactics_json: Path,
+    calib_json: Path,
+    out_w: int = 2560,
+    out_h: int = 1440,
+    max_zoom: float = 1.28,
+) -> None:
+    """
+    Post-tracking intelligent 1440p Match web framing driven by tracked 2D ball + active
+    attacking/defending players from `tactics_*.json` projected back onto the 4K camera frame.
+    Automatically widens whenever far-side runners expand the play and falls back smoothly
+    to motion centroid if homography is unavailable on a frame.
+    """
+    from match_tactics_tracker import FullPitchTracker
+
+    tac = json.loads(tactics_json.read_text(encoding="utf-8"))
+    frs = tac.get("frames") or []
+    tac_fps = float(tac.get("fps", 10.0))
+    if not frs:
+        return render_stabilized_autozoom(in_mp4, out_mp4, out_w, out_h, zoom_factor=max_zoom)
+
+    tr = FullPitchTracker(str(calib_json))
+    cap = cv2.VideoCapture(str(in_mp4))
+    fps = cap.get(cv2.CAP_PROP_FPS) or 30.0
+    src_w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
+    src_h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
+    n = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    if src_w <= 0 or src_h <= 0 or n <= 0:
+        cap.release()
+        return render_stabilized_autozoom(in_mp4, out_mp4, out_w, out_h, zoom_factor=max_zoom)
+
+    # Sample homography at 2 Hz (every ~15 frames) and project tracked ball + nearby players -> smooth crop trajectory
+    sample_step = max(5, int(round(fps * 0.5)))
+    cx_raw = np.full(n, 0.5, dtype=np.float64)
+    cy_raw = np.full(n, 0.54, dtype=np.float64)
+    z_raw = np.full(n, min(1.22, max_zoom), dtype=np.float64)
+    prev_state = None
+    last_vals = (0.5, 0.54, min(1.22, max_zoom))
+
+    for i in range(n):
+        if i % sample_step != 0:
+            if not cap.grab():
+                break
+            cx_raw[i], cy_raw[i], z_raw[i] = last_vals
+            continue
+        ok, fr = cap.read()
+        if not ok:
+            break
+        Hp2i, _, _, nin, kdes = tr.solve_frame_homog(fr, prev_state=prev_state)
+        if Hp2i is not None and nin >= 20:
+            prev_state = (Hp2i, kdes[0], kdes[1])
+            t_idx = min(len(frs) - 1, max(0, int(round((i / fps) * tac_fps))))
+            tfr = frs[t_idx]
+            pts_u, pts_v = [], []
+            bx, by = (tfr["b"][0], tfr["b"][1]) if tfr.get("b") else (None, None)
+            if bx is not None:
+                bp = tr.pitch_to_px(bx, by, Hp2i)
+                if bp and 0 <= bp[0] <= src_w and 0 <= bp[1] <= src_h:
+                    pts_u.extend([bp[0] / src_w] * 2)  # double weight on live ball
+                    pts_v.extend([bp[1] / src_h] * 2)
+            for p in tfr.get("p", []):
+                px, py = p[3], p[4]
+                if bx is None or math.hypot(px - bx, py - by) <= 24.0:
+                    pp = tr.pitch_to_px(px, py, Hp2i)
+                    if pp and 0.02 * src_w <= pp[0] <= 0.98 * src_w and 0.08 * src_h <= pp[1] <= 0.95 * src_h:
+                        pts_u.append(pp[0] / src_w)
+                        pts_v.append(pp[1] / src_h)
+            if pts_u:
+                u_min, u_max = min(pts_u), max(pts_u)
+                v_min, v_max = min(pts_v), max(pts_v)
+                span_u = min(1.0, (u_max - u_min) + 0.30)
+                span_v = min(1.0, (v_max - v_min) + 0.32)
+                zf = max(1.0, min(max_zoom, 1.0 / max(span_u, span_v, 1.0 / max_zoom)))
+                cx = float(np.clip(0.5 * (u_min + u_max), 0.15, 0.85))
+                cy = float(np.clip(0.5 * (v_min + v_max) + 0.03, 0.48, 0.66))
+                last_vals = (cx, cy, zf)
+        cx_raw[i], cy_raw[i], z_raw[i] = last_vals
+    cap.release()
+
+    rad = max(6, int(round(fps * 1.2)))
+    sm_x = np.array([float(np.mean(cx_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
+    sm_y = np.array([float(np.mean(cy_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
+    sm_z = np.array([float(np.mean(z_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
+
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [
+        "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+        "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{out_w}x{out_h}", "-r", f"{fps:.4f}", "-i", "-",
+        "-i", str(in_mp4),
+        "-map", "0:v:0", "-map", "1:a:0?",
+        *build_h264_args("15M"),
+        "-c:a", "aac", "-b:a", "160k",
+        "-shortest", "-movflags", "+faststart",
+        str(out_mp4),
+    ]
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
+    cap = cv2.VideoCapture(str(in_mp4))
+    idx = 0
+    try:
+        while True:
+            ok, fr = cap.read()
+            if not ok or idx >= n:
+                break
+            zf = max(1.0, float(sm_z[idx]))
+            cw = int(round(src_w / zf)); cw -= cw % 2
+            ch = int(round(src_h / zf)); ch -= ch % 2
+            x0 = max(0, min(src_w - cw, int(round(sm_x[idx] * src_w - cw * 0.5))))
+            y0 = max(0, min(src_h - ch, int(round(sm_y[idx] * src_h - ch * 0.5))))
+            resized = cv2.resize(fr[y0:y0 + ch, x0:x0 + cw], (out_w, out_h), interpolation=cv2.INTER_AREA)
+            proc.stdin.write(resized.tobytes())
+            idx += 1
+    finally:
+        cap.release()
+        if proc.stdin:
+            proc.stdin.close()
+        ret = proc.wait()
+        if ret != 0:
+            raise subprocess.CalledProcessError(ret, cmd)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Cut high-res highlight clips & optional stabilized/tracked auto-zoom web clips.")
     ap.add_argument("--stats", required=True, help="Path to stats.json listing highlights with start, end, filename")
@@ -307,7 +429,8 @@ def main():
     ap.add_argument("--web-only", action="store_true", help="Skip cutting raw clips; render web clips from existing --raw-out-dir (post-tracking stage)")
     ap.add_argument("--reencode-raw", action="store_true", help="Force H.264 re-encode on local raw cuts instead of fast lossless -c copy")
     ap.add_argument("--mocap-dir", help="Optional GK mocap JSON dir to drive post-tracking GK+far-threat framing")
-    ap.add_argument("--calib", help="Optional 3D GK fisheye calibration JSON (used with --mocap-dir)")
+    ap.add_argument("--tactics-dir", help="Optional Match tactics JSON dir to drive post-tracking ball+play framing")
+    ap.add_argument("--calib", help="Optional calibration JSON (used with --mocap-dir or --tactics-dir)")
     ap.add_argument("--zoom", type=float, default=1.28, help="Max auto-zoom factor for web clips (default: 1.28)")
     ap.add_argument("--only", default="", help="Comma-separated highlight IDs to process (default: all)")
     args = ap.parse_args()
@@ -322,6 +445,7 @@ def main():
     raw_dir = Path(args.raw_out_dir).expanduser().resolve()
     web_dir = Path(args.web_out_dir).expanduser().resolve() if args.web_out_dir else None
     mocap_dir = Path(args.mocap_dir).expanduser().resolve() if args.mocap_dir else None
+    tactics_dir = Path(args.tactics_dir).expanduser().resolve() if args.tactics_dir else None
     calib_p = Path(args.calib).expanduser().resolve() if args.calib else None
 
     vid_url, aud_url = ("", "")
@@ -348,9 +472,13 @@ def main():
         if web_dir is not None:
             web_p = web_dir / fn
             mc_p = (mocap_dir / f"mocap_{cid:02d}.json") if mocap_dir else None
+            tc_p = (tactics_dir / f"tactics_{cid:02d}.json") if tactics_dir else None
             if mc_p and mc_p.exists() and calib_p and calib_p.exists():
                 render_tracked_gk_framing(raw_p, web_p, mc_p, calib_p, max_zoom=args.zoom)
                 print(f"TRACKED-ZOOM #{cid:02d} -> {web_p.name} ({web_p.stat().st_size / 1e6:.1f} MB)")
+            elif tc_p and tc_p.exists() and calib_p and calib_p.exists():
+                render_tracked_match_framing(raw_p, web_p, tc_p, calib_p, max_zoom=args.zoom)
+                print(f"MATCH-TRACKED-ZOOM #{cid:02d} -> {web_p.name} ({web_p.stat().st_size / 1e6:.1f} MB)")
             else:
                 render_stabilized_autozoom(raw_p, web_p, zoom_factor=args.zoom)
                 print(f"ZOOM #{cid:02d} -> {web_p.name} ({web_p.stat().st_size / 1e6:.1f} MB)")
