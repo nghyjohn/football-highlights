@@ -1,5 +1,7 @@
 # 🧠 Technical Guide — How Everything Works (Beginner-Friendly)
 
+> **Language / 語言切換:** **English** | [繁體中文](TECHNICAL.zh-TW.md)
+
 This guide explains the full system from raw 4K camera footage to interactive 2D tactical maps, 3D goalkeeping skeletons, and free high-res video streaming — in plain language with diagrams.
 
 ---
