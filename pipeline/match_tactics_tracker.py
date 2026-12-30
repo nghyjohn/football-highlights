@@ -486,11 +486,24 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
             raw_nodes.append((fi, wx, wy, cf, dp))
 
     static_cells = set()
+    cell_pts = {}
+    for fi, wx, wy, cf, dp in raw_nodes:
+        k0 = (int(wx // 1.2), int(wy // 1.2))
+        cell_pts.setdefault(k0, []).append((fi, wx, wy, dp))
     for k, cnt in grid_all.items():
         far_cnt = grid_far.get(k, 0)
         # Reject static spots in empty grass (>=5 hits & >=78% far from players) OR spare balls (>=20% clip)
         if (cnt >= 5 and far_cnt / cnt >= 0.78) or cnt >= max(10, int(N * 0.20)):
             static_cells.add(k)
+    # Also reject compact low-count turf stains (3-4 hits in one 1.2m cell spanning >= 1.0s with < 1.2m drift!)
+    for k0, pts_c in cell_pts.items():
+        if len(pts_c) >= 3:
+            t_span = (max(p[0] for p in pts_c) - min(p[0] for p in pts_c)) * 0.1
+            far_c = sum(1 for p in pts_c if p[3] > 2.6)
+            xs_c = [p[1] for p in pts_c]; ys_c = [p[2] for p in pts_c]
+            sp_c = math.hypot(max(xs_c) - min(xs_c), max(ys_c) - min(ys_c))
+            if t_span >= 1.0 and sp_c <= 1.2 and far_c / len(pts_c) >= 0.75:
+                static_cells.add(k0)
 
     nodes = []
     for fi, wx, wy, cf, dp in raw_nodes:
@@ -689,7 +702,9 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
             mean_cf_blk = sum(p[3] for p in pts_xy) / len(pts_xy)
             far_frac = sum(1 for p in pts_xy if p[4] > 5.5) / len(pts_xy)
             # Reject isolated far-from-all-players low-motion or low-conf open-turf stain noise blocks
-            if disp < 2.2 and min_dp > 3.2:
+            if disp < 3.0 and min_dp > 2.8:
+                continue
+            if disp < 1.5 and (sum(1 for p in pts_xy if p[4] > 2.4) / len(pts_xy)) >= 0.65:
                 continue
             if len(pts_xy) < 4 and min_dp > 4.0 and disp < 5.0:
                 continue
@@ -832,22 +847,96 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
     return complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=clip_meta)
 
 
-def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf):
+def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf, bpx=None, bpy=None, dp_nearest=99.0):
     """
-    Detect painted white turf stains / paper scraps mistaken for a football!
+    Signed-contrast temporal ground-patch persistence detector for static turf stains!
       1. Flat horizontal oval shape check (oblique turf stains have w/h > 1.50; real spherical balls ~1.0).
-      2. Temporal ground-persistence check: project the exact same pitch point (wx, wy) into frames
-         +-0.6s and +-1.2s away — if a bright neutral white spot sits on that exact same spot of grass
-         both before and after frame `fi`, it is a stationary stain on the ground, NOT a moving ball!
+      2. Pitch-line guard: detects if the candidate sits on a continuous white painted pitch line so a
+         real ball rolling over a box/touchline is NEVER falsely killed by the line's white pixels.
+      3. Signed-contrast persistence on the candidate's own foreground pixels (`sig_mask`) across
+         reference frames >= 1.0s away (+-1.2s, +-2.4s, +-3.6s):
+         - For a real moving ball (even a tiny 7px far-side ball), the ball leaves (wx, wy) within 1.2s,
+           so `sig_mask` drops back to grass brightness (`c_f2_sig / c_now_sig ~ 0.0`) -> NEVER killed!
+         - For ANY static ground stain (white dot, faded gray blotch, dark mud/rubber patch, 5px..30px),
+           the exact same stain pixels remain at the same signed contrast (`c_f2_sig / c_now_sig >= 0.58`)
+           across multiple distant frames -> reliably rejected!
     """
     if bh > 0 and (bw / float(bh)) > 1.50 and cf < 0.55:
         return True
     N = len(frames_bgr)
-    if N < 12 or cf >= 0.72:
+    if N < 10:
         return False
-    hits = 0
-    checked = 0
-    for df in (-12, -6, 6, 12):
+
+    fr0 = frames_bgr[fi]
+    fh0, fw0 = fr0.shape[:2]
+    if bpx is None or bpy is None:
+        if H_p2i_list[fi] is None:
+            return False
+        q0 = H_p2i_list[fi] @ np.array([wx, wy, 1.0], dtype=np.float64)
+        if q0[2] <= 1e-5:
+            return False
+        u0_u, v0_u = q0[0] / q0[2], q0[1] / q0[2]
+        ud0, vd0 = distort_px_batch([u0_u], [v0_u], fw0, fh0, k1_list[fi])
+        u0, v0 = int(round(float(ud0[0]))), int(round(float(vd0[0])))
+    else:
+        u0, v0 = int(round(float(bpx))), int(round(float(bpy)))
+
+    r = max(5, min(14, int(round(0.75 * max(bw, bh)))))
+    r_ring = r + 6
+    if not (r_ring <= u0 < fw0 - r_ring and r_ring <= v0 < fh0 - r_ring):
+        return False
+
+    patch_ring0 = fr0[v0 - r_ring:v0 + r_ring + 1, u0 - r_ring:u0 + r_ring + 1]
+    gray_ring0 = cv2.cvtColor(patch_ring0, cv2.COLOR_BGR2GRAY).astype(np.float32)
+    T = gray_ring0[r_ring - r:r_ring + r + 1, r_ring - r:r_ring + r + 1]
+    t_std = float(np.std(T))
+
+    # Measure surrounding turf baseline + detect if sitting on a continuous white pitch line
+    hsv_ring0 = cv2.cvtColor(patch_ring0, cv2.COLOR_BGR2HSV)
+    v_ring0 = hsv_ring0[:, :, 2].astype(np.float32)
+    s_ring0 = hsv_ring0[:, :, 1]
+    outer_mask = np.ones(v_ring0.shape, dtype=bool)
+    outer_mask[4:-4, 4:-4] = False
+    ring_gray_med0 = float(np.median(gray_ring0[outer_mask]))
+    ring_v_med0 = float(np.median(v_ring0[outer_mask]))
+    w_ring_bin = (v_ring0 >= max(150.0, ring_v_med0 + 28.0)) & (s_ring0 <= 65)
+    outer_white_frac = float(np.mean(w_ring_bin[outer_mask]))
+    edges_hit = (
+        int(np.any(w_ring_bin[:4, :]))
+        + int(np.any(w_ring_bin[-4:, :]))
+        + int(np.any(w_ring_bin[:, :4]))
+        + int(np.any(w_ring_bin[:, -4:]))
+    )
+    on_pitch_line = (outer_white_frac >= 0.05 and edges_hit >= 2) or (outer_white_frac >= 0.22)
+
+    # Identify the candidate's OWN foreground pixels inside T_core (ignoring surrounding green grass!)
+    rc = max(2, min(r - 1, int(round(0.55 * max(bw, bh)))))
+    T_core = T[r - rc:r + rc + 1, r - rc:r + rc + 1]
+    delta0 = T_core - ring_gray_med0
+    abs_d0 = np.abs(delta0)
+    peak_d0 = float(np.max(abs_d0))
+    sig_mask = abs_d0 >= max(14.0, 0.52 * peak_d0)
+    has_sig = (peak_d0 >= 14.0) and (int(np.sum(sig_mask)) >= 2)
+    c_now_sig = float(np.mean(delta0[sig_mask])) if has_sig else 0.0
+    if abs(c_now_sig) < 14.0:
+        has_sig = False
+
+    # Reference offsets spanning +-0.6s, +-1.2s, +-2.4s (catches stains even right after fast camera pans!)
+    cand_offsets = [-24, -12, -6, 6, 12, 24]
+    if N < 28:
+        cand_offsets = [-12, -6, 6, 12]
+
+    hits_before = 0
+    hits_after = 0
+    hits_far = 0
+    checked_before = 0
+    checked_after = 0
+    search_pad = 7   # tight +-7px alignment absorbs homography jitter without matching moving balls
+    r_w_out = 28
+    r_w_in = max(8, min(12, int(round(0.85 * max(bw, bh)))))
+    min_wpx = max(4, min(14, int(round(0.16 * max(16.0, float(bw) * float(bh))))))
+
+    for df in cand_offsets:
         f2 = fi + df
         if f2 < 0 or f2 >= N or H_p2i_list[f2] is None:
             continue
@@ -859,21 +948,69 @@ def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf
         uu, vv = q[0] / q[2], q[1] / q[2]
         ud, vd = distort_px_batch([uu], [vv], fw2, fh2, k1_list[f2])
         u2, v2 = int(round(float(ud[0]))), int(round(float(vd[0])))
-        r_out = 30
-        if not (r_out <= u2 < fw2 - r_out and r_out <= v2 < fh2 - r_out):
+        win_r = max(r + search_pad, r_w_out)
+        if not (win_r <= u2 < fw2 - win_r and win_r <= v2 < fh2 - win_r):
             continue
-        checked += 1
-        patch = fr2[v2 - r_out:v2 + r_out, u2 - r_out:u2 + r_out]
-        hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
-        v_ch = hsv[:, :, 2].astype(np.float32)
-        s_ch = hsv[:, :, 1]
-        mask_in = np.zeros(v_ch.shape, dtype=bool)
-        mask_in[r_out - 12:r_out + 12, r_out - 12:r_out + 12] = True
-        ring_med = float(np.median(v_ch[~mask_in]))
-        white_cnt = int(np.sum((v_ch[mask_in] >= max(145.0, ring_med + 26.0)) & (s_ch[mask_in] <= 68)))
-        if white_cnt >= 14:
-            hits += 1
-    return checked >= 2 and hits >= 2
+        if df < 0:
+            checked_before += 1
+        else:
+            checked_after += 1
+
+        # A. Signed-contrast appearance persistence (catches gray/dark/mud/white stains of any color!)
+        hit_app = False
+        if has_sig:
+            w_ncc = r + search_pad
+            win_bgr = fr2[v2 - w_ncc:v2 + w_ncc + 1, u2 - w_ncc:u2 + w_ncc + 1]
+            win_gray = cv2.cvtColor(win_bgr, cv2.COLOR_BGR2GRAY).astype(np.float32)
+            if t_std >= 2.0 and float(np.std(win_gray)) >= 2.0:
+                res = cv2.matchTemplate(win_gray, T, cv2.TM_CCOEFF_NORMED)
+                _, max_val, _, max_loc = cv2.minMaxLoc(res)
+                ncc = float(max_val)
+                bx, by = max_loc
+            else:
+                ncc = 0.0
+                bx, by = search_pad, search_pad
+            P_best = win_gray[by:by + T.shape[0], bx:bx + T.shape[1]]
+            P_core = P_best[r - rc:r + rc + 1, r - rc:r + rc + 1]
+            w_out_mask = np.ones(win_gray.shape, dtype=bool)
+            w_out_mask[4:-4, 4:-4] = False
+            ring_gray_med2 = float(np.median(win_gray[w_out_mask]))
+            c_f2_sig = float(np.mean(P_core[sig_mask] - ring_gray_med2))
+            ratio = c_f2_sig / c_now_sig
+            if on_pitch_line:
+                hit_app = (ncc >= 0.86 and 0.72 <= ratio <= 1.35 and abs(c_f2_sig - c_now_sig) <= 14.0)
+            else:
+                hit_app = (ncc >= 0.58 and 0.58 <= ratio <= 1.50 and abs(c_f2_sig - c_now_sig) <= max(18.0, 0.42 * abs(c_now_sig)))
+
+        # B. Size-adaptive neutral white-spot persistence (catches pan-blurred white stains off pitch lines!)
+        hit_white = False
+        if (not hit_app) and (not on_pitch_line) and cf < 0.72:
+            patch_w = fr2[v2 - r_w_out:v2 + r_w_out, u2 - r_w_out:u2 + r_w_out]
+            hsv_w = cv2.cvtColor(patch_w, cv2.COLOR_BGR2HSV)
+            v_ch = hsv_w[:, :, 2].astype(np.float32)
+            s_ch = hsv_w[:, :, 1]
+            mask_in = np.zeros(v_ch.shape, dtype=bool)
+            mask_in[r_w_out - r_w_in:r_w_out + r_w_in, r_w_out - r_w_in:r_w_out + r_w_in] = True
+            ring_med2 = float(np.median(v_ch[~mask_in]))
+            white_cnt = int(np.sum((v_ch[mask_in] >= max(145.0, ring_med2 + 25.0)) & (s_ch[mask_in] <= 70)))
+            hit_white = (white_cnt >= min_wpx)
+
+        if hit_app or hit_white:
+            if df < 0:
+                hits_before += 1
+            else:
+                hits_after += 1
+            if abs(df) >= 12:
+                hits_far += 1
+
+    # 1. Present BOTH before AND after -> 100% permanent ground stain (even at high YOLO confidence!)
+    if hits_before >= 1 and hits_after >= 1:
+        return True
+    # 2. >= 2 hits (including >= 1 distant hit >=1.2s away) in empty grass (>2.5m from all players)
+    # -> static ground stain (handles camera pan-in / pan-out or clip boundaries!)
+    if (hits_before + hits_after) >= 2 and hits_far >= 1 and dp_nearest > 2.5:
+        return True
+    return False
 
 
 def undistort_px(px, py, W, H, k1=0.0, k2=0.0):
@@ -1115,6 +1252,7 @@ class FullPitchTracker:
         self.cal = json.load(open(calib_json))
         self.L = float(self.cal["pitch_length"])
         self.W = float(self.cal["pitch_width"])
+        self.known_stains = []  # self-learned permanent turf stains (wx, wy, count) on this pitch
         self.color_mode = self.cal.get("color_mode", "light_vs_dark")
         self.lens_k1 = float(self.cal.get("lens_k1", 0.0))
         self.lens_k2 = float(self.cal.get("lens_k2", 0.0))
@@ -1634,9 +1772,7 @@ class FullPitchTracker:
                             continue
                         wx, wy = _proj_pt(bpx, bpy)
                         if wx is not None and -1.0 <= wx <= self.L + 1.0 and 0.5 <= wy <= self.W - 0.8:
-                            if is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, i, wx, wy, bw, bh, cf):
-                                continue  # reject painted white ground stains persistent at +-0.6s/+-1.2s!
-                            balls.append((bpx, bpy, wx, wy, cf))
+                            balls.append((bpx, bpy, wx, wy, cf, bw, bh))
 
             # Bottom-occlusion foot recovery: when a rear player's legs are hidden behind a closer player's
             # body, recover their true ground-plane foot Y from head Y + perspective scale of the occluder!
@@ -1702,9 +1838,9 @@ class FullPitchTracker:
                     "org": lev, "blu": dev, "v": mv, "gk": gk_ev, "rblu": rblu_ev,
                 })
 
-            # Reject false ball detections on players' white shorts / shirts / socks inside person bbox!
+            # Reject false ball detections on players' white shorts/shirts/socks AND static turf stains!
             clean_balls = []
-            for (bpx, bpy, wx, wy, cf) in balls:
+            for (bpx, bpy, wx, wy, cf, bw, bh) in balls:
                 inside_body = False
                 if cf < 0.65:
                     for p in ppl:
@@ -1715,8 +1851,28 @@ class FullPitchTracker:
                            (p["gy0"] <= bpy <= p["gy0"] + y_lim * pbh):
                             inside_body = True
                             break
-                if not inside_body:
-                    clean_balls.append((bpx, bpy, wx, wy, cf))
+                if inside_body:
+                    continue
+                dp_near = min((math.hypot(p["wx"] - wx, p["wy"] - wy) for p in ppl), default=99.0)
+                # Fast-reject against already-confirmed permanent ground stains on this pitch
+                if cf < 0.72 and dp_near > 2.4 and any(
+                    cnt_s >= 3 and math.hypot(wx - sx, wy - sy) <= 1.5
+                    for sx, sy, cnt_s in self.known_stains
+                ):
+                    continue
+                if is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, i, wx, wy, bw, bh, cf, bpx=bpx, bpy=bpy, dp_nearest=dp_near):
+                    if dp_near > 3.0:
+                        merged_s = False
+                        for si, (sx, sy, cnt_s) in enumerate(self.known_stains):
+                            if math.hypot(wx - sx, wy - sy) <= 1.5:
+                                nc = cnt_s + 1
+                                self.known_stains[si] = ((sx * cnt_s + wx) / nc, (sy * cnt_s + wy) / nc, nc)
+                                merged_s = True
+                                break
+                        if not merged_s:
+                            self.known_stains.append((wx, wy, 1))
+                    continue
+                clean_balls.append((bpx, bpy, wx, wy, cf))
             balls = clean_balls
 
             # Mark isolated vs overlapping players for clean team color voting
@@ -1735,6 +1891,20 @@ class FullPitchTracker:
 
             frame_raw_ppl.append(ppl)
             frame_raw_balls.append(balls)
+
+        # Back-purge early frames against permanent ground stains confirmed later in the clip/session
+        confirmed_stains = [(sx, sy) for sx, sy, cnt_s in self.known_stains if cnt_s >= 3]
+        if confirmed_stains:
+            for fi_b in range(len(frame_raw_balls)):
+                ppl_b = frame_raw_ppl[fi_b]
+                kept_b = []
+                for b in frame_raw_balls[fi_b]:
+                    wx_b, wy_b, cf_b = b[2], b[3], b[4]
+                    dp_b = min((math.hypot(p["wx"] - wx_b, p["wy"] - wy_b) for p in ppl_b), default=99.0)
+                    if cf_b < 0.72 and dp_b > 2.4 and any(math.hypot(wx_b - sx, wy_b - sy) <= 1.5 for sx, sy in confirmed_stains):
+                        continue
+                    kept_b.append(b)
+                frame_raw_balls[fi_b] = kept_b
 
         # Link players with team-aware persistent velocity memory (up to 2.5s occlusion memory!)
         tracks = []

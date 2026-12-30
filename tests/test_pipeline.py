@@ -365,6 +365,20 @@ def test_turf_stain_rejector_and_ball_forecast_guard():
     cv2.circle(frames_move[15], (100, 100), 6, (235, 235, 235), -1)
     assert is_static_turf_stain(frames_move, H_id, k1_0, 15, 100.0, 100.0, 18, 18, 0.35) is False
 
+    # 2B. Dark/muddy non-white static ground stain persisting across frames must also be rejected
+    frames_dark = [green.copy() for _ in range(N_fr)]
+    for fr in frames_dark:
+        cv2.circle(fr, (100, 100), 6, (35, 42, 48), -1)
+    assert is_static_turf_stain(frames_dark, H_id, k1_0, 15, 100.0, 100.0, 14, 14, 0.35) is True
+
+    # 2C. Real moving ball rolling across a continuous white painted pitch line must NOT be rejected
+    frames_line = [green.copy() for _ in range(N_fr)]
+    for fr in frames_line:
+        cv2.line(fr, (60, 100), (140, 100), (225, 225, 225), 4)
+    cv2.circle(frames_line[15], (100, 100), 7, (250, 250, 250), -1)
+    cv2.circle(frames_line[15], (100, 107), 5, (30, 35, 30), -1)  # cast shadow under spherical ball
+    assert is_static_turf_stain(frames_line, H_id, k1_0, 15, 100.0, 100.0, 16, 16, 0.45) is False
+
     # 3. Ball motion-forecast guard rejects an empty-grass secondary chain 40m off the forward forecast
     N = 120
     L, W = 101.2, 62.0
