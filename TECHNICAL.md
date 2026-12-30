@@ -89,11 +89,11 @@ sequenceDiagram
 Converting a single sideline camera into a top-down 2D tactical radar happens in **5 stages**:
 
 ```mermaid
-flowchart TD
-    S1["1. 4-Anchor Pitch Calibration\n(Map video pixels -> pitch meters)"] --> S2["2. Camera Pan Tracking + Cross-Fade\n(SIFT matching + smooth anchor handoff)"]
-    S2 --> S3["3. 6-Tile 4K AI Detection\n(YOLO11s + Occlusion Foot Recovery)"]
-    S3 --> S4["4. Smart Filtering & Player Memory\n(Drop Refs/Flags, Keep Yellow GK, 2.5s ID Memory)"]
-    S4 --> S5["5. Physics Ball Solver\n(Zero Zigzags + Occluded Goal Finish)"]
+flowchart LR
+    S1["1. 4-Anchor Calib\n(Pixels -> Meters)"] --> S2["2. Pan Tracking\n(SIFT + Cross-Fade)"]
+    S2 --> S3["3. 6-Tile 4K YOLO\n(+ Foot Recovery)"]
+    S3 --> S4["4. Filter & Memory\n(2.5s ID, GK, No Refs)"]
+    S4 --> S5["5. Physics Ball\n(0 Zigzag + Goal)"]
 ```
 
 ### Stage 1 & 2: Mapping Camera Pixels to Real Pitch Meters (Homography & SIFT)
@@ -138,11 +138,11 @@ flowchart LR
 YOLO often mistakes white shorts, bright yellow socks, or turf spots for a football. We solve the true ball path using **2nd-Order Viterbi DP** (a dynamic-programming pathfinder that tests thousands of possible ball sequences and picks the single most physically realistic path):
 
 ```mermaid
-flowchart TD
-    RawB["Raw YOLO Ball Detections"] --> F1["1. Reject Inside-Torso White Shorts\n& Inner-Core Yellow/Orange Socks (warm >= 22%)"]
-    F1 --> F2["2. Reject Static Empty-Grass Spots\n(>= 5 Hits Far From All Players)"]
-    F2 --> DP["3. 2nd-Order Viterbi DP\n- Empty grass: NO turns > 28 deg, NO self-acceleration\n- Near player (<= 2.8m): Passes/Shots allowed\n- Cross-chain speed <= 34 m/s (Zero teleports)"]
-    DP --> Comp["4. Occluded Path & Goal Completion\n- Bridge <= 1.4s straight passes\n- On confirmed goals: trim frozen post-shot tail\n  & finish shot cleanly into the net"]
+flowchart LR
+    RawB["Raw YOLO\nBall Boxes"] --> F1["1. Drop Shorts\n& Yellow Socks"]
+    F1 --> F2["2. Drop Static\nGrass Spots"]
+    F2 --> DP["3. Viterbi Physics\n(<=28 deg Free,\n<=34 m/s Cross)"]
+    DP --> Comp["4. Fill Occlusions\n(<=1.4s Pass &\nGoal Finish)"]
 ```
 
 ---
