@@ -17,12 +17,29 @@
     color: var(--text); line-height: 1.5; padding: 20px 16px 64px;
   }
   .container { max-width: 1540px; margin: 0 auto; }
-  .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap; }
-  .back-link {
-    color: #93c5fd; text-decoration: none; font-weight: 600; font-size: 13px; padding: 6px 12px;
-    background: #111827; border: 1px solid #1f2937; border-radius: 10px;
+  .top-nav {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 10px; flex-wrap: wrap;
+    background: rgba(15,23,42,0.85); border: 1px solid #1f2937; border-radius: 14px; padding: 8px 12px;
   }
-  .back-link:hover { background: #1e293b; }
+  .nav-left, .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .back-link {
+    color: #93c5fd; text-decoration: none; font-weight: 700; font-size: 13px; padding: 6px 12px;
+    background: #0b1324; border: 1px solid #263449; border-radius: 9px;
+  }
+  .back-link:hover { background: #1e293b; color: #fff; }
+  .page-switch {
+    display: inline-flex; background: #070d19; border: 1px solid #334155; border-radius: 10px; padding: 2px; gap: 2px;
+  }
+  .ps-btn {
+    text-decoration: none; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px; color: #94a3b8;
+  }
+  .ps-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .ps-btn.active { background: rgba(34,197,94,0.22); color: #dcfce7; border: 1px solid rgba(34,197,94,0.45); }
+  .ps-btn.match-link:hover { background: rgba(56,189,248,0.2); color: #e0f2fe; }
+  .sess-select {
+    background: #070d19; color: #e2e8f0; border: 1px solid #334155; border-radius: 9px;
+    padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; max-width: 280px;
+  }
 
   .hero {
     background: linear-gradient(135deg, rgba(34,197,94,0.12) 0%, rgba(17,24,39,0.96) 48%, rgba(56,189,248,0.14) 100%);
@@ -183,7 +200,19 @@
 </head>
 <body>
 <div class="container" id="app">
-  <div class="top-nav"><a class="back-link" href="index.html">← All Matches & GK Sessions</a><button class="btn-sm" id="copyPageBtn">🔗 Copy Session Link</button></div>
+  <div class="top-nav">
+    <div class="nav-left">
+      <a class="back-link" href="index.html">← Hub</a>
+      <div class="page-switch" id="pageSwitchBar">
+        <a class="ps-btn match-link" id="switchToMatch" href="match.html">⚽ Match Tactics</a>
+        <span class="ps-btn active">🧤 Goalkeeping Lab</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <select class="sess-select" id="sessionJump" aria-label="Switch GK or Match Session" style="display:none;"></select>
+      <button class="btn-sm" id="copyPageBtn">🔗 Copy Session Link</button>
+    </div>
+  </div>
   <section class="hero">
     <div class="hero-meta">
       <span id="hDate">Loading…</span>
@@ -1140,6 +1169,51 @@ function updateNav() {
   document.getElementById("prevBtn").disabled = fi <= 0;
   document.getElementById("nextBtn").disabled = fi < 0 || fi >= filtered.length - 1;
 }
+
+// Hydrate Cross-Page GK <-> Match Switcher & Session Picker (gracefully skipped offline)
+(function initGkSwitcher() {
+  if (location.protocol === "file:") return;
+  const curId = new URLSearchParams(location.search).get("id") || "20261227";
+  fetch("matches.json").then(r => r.ok ? r.json() : null).then(reg => {
+    if (!reg) return;
+    const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const mLink = document.getElementById("switchToMatch");
+    if (mLink && ms.length) {
+      const sameDay = ms.find(m => m.id === curId);
+      const tgt = sameDay || ms[0];
+      mLink.href = `match.html?id=${encodeURIComponent(tgt.id)}`;
+      mLink.textContent = sameDay ? `⚽ ${tgt.date} Full Match` : `⚽ Match Tactics`;
+    }
+    const sel = document.getElementById("sessionJump");
+    if (sel) {
+      sel.innerHTML = "";
+      if (gks.length) {
+        const og = document.createElement("optgroup"); og.label = "🧤 Goalkeeping Lab";
+        gks.forEach(g => {
+          const o = document.createElement("option");
+          o.value = `gk.html?id=${encodeURIComponent(g.id)}`;
+          o.textContent = `🧤 ${g.date} • ${g.title.slice(0, 34)}`;
+          if (g.id === curId) o.selected = true;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      }
+      if (ms.length) {
+        const og = document.createElement("optgroup"); og.label = "⚽ Full Matches";
+        ms.forEach(m => {
+          const o = document.createElement("option");
+          o.value = `match.html?id=${encodeURIComponent(m.id)}`;
+          o.textContent = `⚽ ${m.date} • ${m.home_name} ${m.home_score}–${m.away_score} ${m.away_name}`;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      }
+      sel.style.display = "inline-block";
+      sel.onchange = () => { if (sel.value) location.href = sel.value; };
+    }
+  }).catch(() => {});
+})();
 
 const params = new URLSearchParams(location.search);
 const sid = params.get("id") || "20261227";

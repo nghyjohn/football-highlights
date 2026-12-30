@@ -3,156 +3,636 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>11v11 Match Highlights & Stats</title>
+<title>Football Analytics Hub — Match Highlights & 3D GK Lab</title>
 <style>
   :root {
-    --bg: #0b1120; --card: #111827; --border: #1f2937;
-    --text: #f1f5f9; --muted: #94a3b8; --green: #22c55e; --accent: #38bdf8;
+    --bg: #070d19;
+    --surface: #0f172a;
+    --card: #111c32;
+    --card-hover: #172542;
+    --border: #1e293b;
+    --border-hi: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --match: #38bdf8;
+    --orange: #f97316;
+    --gk: #22c55e;
+    --warmup: #14b8a6;
+    --gold: #eab308;
+    --purple: #a855f7;
+    --red: #ef4444;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
-    background: radial-gradient(circle at top, #13203d 0%, var(--bg) 55%);
-    color: var(--text); line-height: 1.5; min-height: 100vh; padding: 32px 18px 64px;
+    background:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(56,189,248,0.14), transparent 60%),
+      radial-gradient(ellipse 70% 50% at 85% -10%, rgba(34,197,94,0.13), transparent 60%),
+      var(--bg);
+    color: var(--text); line-height: 1.5; min-height: 100vh;
   }
-  .container { max-width: 1020px; margin: 0 auto; }
-  header { margin-bottom: 28px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 14px; }
-  h1 { font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
-  .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
-  .section-hdr {
-    font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;
-    color: var(--muted); margin: 28px 0 12px; display: flex; align-items: center; gap: 8px;
+
+  /* Sticky Top Navigation */
+  .navbar {
+    position: sticky; top: 0; z-index: 40;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    background: rgba(7, 13, 25, 0.84);
+    border-bottom: 1px solid rgba(51,65,85,0.45);
   }
-  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: 20px; }
-  @media (max-width: 640px) { .kpi-row { grid-template-columns: 1fr; } }
+  .nav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 12px 18px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text);
+  }
+  .brand-icon {
+    width: 34px; height: 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #f97316, #38bdf8 55%, #22c55e);
+    display: grid; place-items: center; font-size: 18px; box-shadow: 0 4px 14px rgba(56,189,248,0.28);
+  }
+  .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+  .brand-sub { font-size: 11px; color: var(--muted); display: block; margin-top: -2px; }
+
+  .mode-switch {
+    display: inline-flex; background: #0b1325; border: 1px solid var(--border-hi);
+    border-radius: 12px; padding: 3px; gap: 3px; flex-wrap: wrap;
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+    padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700;
+    transition: all 0.15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mode-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .mode-btn.active { background: #1e293b; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.3); }
+  .mode-btn.active[data-tab="matches"] { background: linear-gradient(135deg, rgba(249,115,22,0.28), rgba(56,189,248,0.28)); color: #e0f2fe; border: 1px solid rgba(56,189,248,0.45); }
+  .mode-btn.active[data-tab="gk"] { background: linear-gradient(135deg, rgba(34,197,94,0.28), rgba(20,184,166,0.28)); color: #dcfce7; border: 1px solid rgba(34,197,94,0.45); }
+  .mode-btn.active[data-tab="finder"] { background: rgba(168,85,247,0.25); color: #f3e8ff; border: 1px solid rgba(168,85,247,0.45); }
+
+  .quick-jumps { display: flex; gap: 8px; flex-wrap: wrap; }
+  .jump-link {
+    text-decoration: none; font-size: 12px; font-weight: 700; padding: 7px 12px;
+    border-radius: 9px; transition: all 0.15s; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .jump-match { background: rgba(56,189,248,0.14); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .jump-match:hover { background: rgba(56,189,248,0.26); color: #fff; }
+  .jump-gk { background: rgba(34,197,94,0.14); color: #86efac; border: 1px solid rgba(34,197,94,0.35); }
+  .jump-gk:hover { background: rgba(34,197,94,0.26); color: #fff; }
+
+  /* Main Container */
+  .container { max-width: 1180px; margin: 0 auto; padding: 24px 18px 72px; }
+
+  /* Hero Banner */
+  .hero {
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 18px; align-items: center;
+    background: linear-gradient(135deg, rgba(17,28,50,0.92), rgba(15,23,42,0.86));
+    border: 1px solid var(--border-hi); border-radius: 20px; padding: 24px 26px; margin-bottom: 22px;
+    box-shadow: 0 20px 45px rgba(0,0,0,0.38);
+  }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+  .hero h1 { font-size: 28px; font-weight: 850; letter-spacing: -0.025em; margin-bottom: 6px; }
+  .hero-sub { color: var(--muted); font-size: 13.5px; max-width: 580px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .kpi {
-    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+    background: rgba(7,13,25,0.68); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px;
   }
-  .kpi-val { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
-  .kpi-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
-  .match-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
-  .match-card {
-    display: block; text-decoration: none; color: inherit;
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-    padding: 22px 24px; transition: transform 0.15s, border-color 0.15s, background 0.15s;
+  .kpi-val { font-size: 24px; font-weight: 850; font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .kpi-lbl { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Search & Instant Clip Finder Bar */
+  .finder-bar {
+    background: var(--surface); border: 1px solid var(--border-hi); border-radius: 16px;
+    padding: 16px 18px; margin-bottom: 22px;
   }
-  .match-card:hover { transform: translateY(-2px); border-color: #475569; background: #162033; }
-  .gk-card {
-    background: linear-gradient(135deg, rgba(34,197,94,0.08) 0%, var(--card) 55%, rgba(56,189,248,0.08) 100%);
+  .finder-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+  .search-wrap { flex: 1 1 260px; position: relative; }
+  .search-input {
+    width: 100%; background: #070d19; border: 1px solid var(--border-hi); border-radius: 11px;
+    color: var(--text); padding: 10px 14px 10px 38px; font-size: 13.5px; outline: none;
+    transition: border-color 0.15s;
   }
-  .m-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
-  .m-date { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
-  .m-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+  .search-input:focus { border-color: var(--match); }
+  .search-ico { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: 0.65; pointer-events: none; }
+  .select-box {
+    background: #070d19; border: 1px solid var(--border-hi); border-radius: 11px;
+    color: var(--text); padding: 10px 12px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .chip {
+    background: #162138; border: 1px solid #293855; color: #cbd5e1;
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.14s;
+  }
+  .chip:hover { border-color: #64748b; color: #fff; }
+  .chip.active { background: #38bdf8; border-color: #38bdf8; color: #062136; }
+  .chip.active[data-cat="save"] { background: #22c55e; border-color: #22c55e; color: #052e16; }
+  .chip.active[data-cat="warmup"] { background: #14b8a6; border-color: #14b8a6; color: #042f2e; }
+  .chip.active[data-cat="goal"] { background: #f97316; border-color: #f97316; color: #270c02; }
+  .chip.active[data-cat="sweep"] { background: #38bdf8; border-color: #38bdf8; color: #062136; }
+  .chip.active[data-cat="conceded"] { background: #ef4444; border-color: #ef4444; color: #fff; }
+  .chip.active[data-cat="skill"] { background: #a855f7; border-color: #a855f7; color: #fff; }
+
+  /* Section Headers */
+  .section-hdr {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin: 26px 0 14px;
+  }
+  .section-title {
+    font-size: 14px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+    color: #cbd5e1; display: flex; align-items: center; gap: 8px;
+  }
+  .section-count { font-size: 12px; color: var(--muted); font-weight: 600; }
+
+  /* Session Cards Grid */
+  .session-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 820px) { .session-grid { grid-template-columns: 1fr; } }
+  .s-card {
+    background: var(--card); border: 1px solid var(--border-hi); border-radius: 18px;
+    padding: 20px 22px; display: flex; flex-direction: column; gap: 12px;
+    transition: transform 0.16s, border-color 0.16s, box-shadow 0.16s;
+  }
+  .s-card:hover { transform: translateY(-2px); border-color: #64748b; box-shadow: 0 14px 32px rgba(0,0,0,0.35); }
+  .s-card.match-theme {
+    background: linear-gradient(145deg, rgba(249,115,22,0.09) 0%, var(--card) 42%, rgba(56,189,248,0.08) 100%);
+  }
+  .s-card.gk-theme {
+    background: linear-gradient(145deg, rgba(34,197,94,0.10) 0%, var(--card) 45%, rgba(20,184,166,0.08) 100%);
+  }
+  .s-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .s-badge {
+    font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em;
+    padding: 3px 10px; border-radius: 999px;
+  }
+  .s-badge.match { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .s-badge.gk { background: rgba(34,197,94,0.16); color: #86efac; border: 1px solid rgba(34,197,94,0.38); }
+  .s-date { font-size: 12px; color: var(--muted); font-weight: 700; font-variant-numeric: tabular-nums; }
+
+  .score-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 22px; font-weight: 850; }
+  .score-pill {
+    background: #060b16; border: 1px solid #334155; border-radius: 10px;
+    padding: 3px 13px; font-variant-numeric: tabular-nums; font-size: 21px;
+  }
+  .s-title { font-size: 19px; font-weight: 800; letter-spacing: -0.015em; line-height: 1.28; }
+  .s-desc { font-size: 13px; color: #cbd5e1; line-height: 1.5; }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; }
   .pill {
-    background: #1e293b; border: 1px solid #334155; color: #cbd5e1;
-    border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 600;
+    background: rgba(15,23,42,0.85); border: 1px solid #334155; color: #cbd5e1;
+    border-radius: 999px; padding: 3px 10px; font-size: 11.5px; font-weight: 700;
   }
-  .pill-save { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.35); color: #86efac; }
-  .pill-sweep { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.35); color: #7dd3fc; }
-  .m-score-row { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 800; margin-bottom: 8px; flex-wrap: wrap; }
-  .score-badge {
-    background: #020617; border: 1px solid #334155; border-radius: 10px;
-    padding: 4px 14px; font-variant-numeric: tabular-nums;
+  .pill-green { background: rgba(34,197,94,0.14); border-color: rgba(34,197,94,0.35); color: #86efac; }
+  .pill-teal { background: rgba(20,184,166,0.14); border-color: rgba(20,184,166,0.38); color: #5eead4; }
+  .pill-blue { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.35); color: #7dd3fc; }
+  .pill-orange { background: rgba(249,115,22,0.14); border-color: rgba(249,115,22,0.38); color: #fdba74; }
+
+  /* Quick-jump clip pills inside each session card */
+  .quick-clips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+  .qclip {
+    text-decoration: none; font-size: 11.5px; font-weight: 700; padding: 4px 10px;
+    border-radius: 8px; background: rgba(7,13,25,0.75); border: 1px solid #2c3c58;
+    color: #e2e8f0; transition: all 0.14s;
   }
-  .m-summary { color: #cbd5e1; font-size: 13.5px; }
-  .cta { display: inline-block; margin-top: 12px; color: var(--accent); font-size: 13px; font-weight: 700; }
+  .qclip:hover { border-color: #60a5fa; background: #1e293b; transform: translateY(-1px); }
+
+  .card-actions {
+    margin-top: auto; padding-top: 10px; border-top: 1px solid rgba(255,255,255,0.07);
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+  }
+  .btn-primary {
+    text-decoration: none; font-size: 13px; font-weight: 800; padding: 8px 14px; border-radius: 10px;
+    display: inline-flex; align-items: center; gap: 6px; transition: all 0.15s;
+  }
+  .btn-match { background: #0284c7; color: #fff; }
+  .btn-match:hover { background: #0ea5e9; }
+  .btn-gk { background: #16a34a; color: #fff; }
+  .btn-gk:hover { background: #22c55e; }
+  .btn-cross {
+    text-decoration: none; font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 9px;
+    background: rgba(255,255,255,0.06); border: 1px solid #334155; color: #cbd5e1;
+  }
+  .btn-cross:hover { background: #1e293b; color: #fff; border-color: #64748b; }
+
+  /* Clip Finder Results List */
+  .clip-results { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .clip-row {
+    display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center;
+    text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 12px 16px; transition: all 0.14s;
+  }
+  .clip-row:hover { border-color: #60a5fa; background: var(--card-hover); transform: translateX(2px); }
+  .clip-meta-col { display: flex; flex-direction: column; gap: 3px; min-width: 112px; }
+  .clip-date { font-size: 11px; color: var(--muted); font-weight: 700; font-family: ui-monospace, monospace; }
+  .clip-time { font-size: 12.5px; color: #e2e8f0; font-weight: 800; font-family: ui-monospace, monospace; }
+  .clip-title { font-size: 14px; font-weight: 750; color: #f8fafc; margin-bottom: 2px; }
+  .clip-desc { font-size: 12.5px; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .clip-play {
+    font-size: 12px; font-weight: 800; color: #7dd3fc; white-space: nowrap;
+    padding: 6px 12px; border-radius: 9px; background: rgba(56,189,248,0.12); border: 1px solid rgba(56,189,248,0.3);
+  }
+  .clip-row.gk-row .clip-play { color: #86efac; background: rgba(34,197,94,0.12); border-color: rgba(34,197,94,0.32); }
+  @media (max-width: 640px) {
+    .clip-row { grid-template-columns: 1fr; gap: 6px; }
+    .clip-play { justify-self: start; }
+  }
+
+  .tbadge {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  .tb-goal { background: rgba(249,115,22,0.2); color: #fdba74; border: 1px solid rgba(249,115,22,0.42); }
+  .tb-chance { background: rgba(234,179,8,0.16); color: #fde047; border: 1px solid rgba(234,179,8,0.36); }
+  .tb-skill { background: rgba(168,85,247,0.2); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.42); }
+  .tb-save { background: rgba(34,197,94,0.2); color: #86efac; border: 1px solid rgba(34,197,94,0.42); }
+  .tb-warmup { background: rgba(20,184,166,0.2); color: #5eead4; border: 1px solid rgba(20,184,166,0.42); }
+  .tb-sweep { background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.38); }
+  .tb-distribution { background: rgba(234,179,8,0.16); color: #fde047; border: 1px solid rgba(234,179,8,0.36); }
+  .tb-review { background: rgba(249,115,22,0.18); color: #fdba74; border: 1px solid rgba(249,115,22,0.4); }
+  .tb-conceded { background: rgba(239,68,68,0.18); color: #fca5a5; border: 1px solid rgba(239,68,68,0.4); }
+
+  .empty-state {
+    background: var(--surface); border: 1px dashed var(--border-hi); border-radius: 14px;
+    padding: 30px; text-align: center; color: var(--muted); font-size: 13.5px;
+  }
+  .hidden { display: none !important; }
   .err { background: rgba(239,68,68,0.12); border: 1px solid rgba(239,68,68,0.35); padding: 16px; border-radius: 12px; font-size: 13px; }
 </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <div>
-      <h1 id="siteTitle">11v11 Match Highlights & Stats</h1>
-      <div class="sub" id="siteSub">Auto-zoomed, stabilized match highlights & telemetry</div>
-    </div>
-  </header>
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <div class="brand-icon">⚽</div>
+      <div>
+        <span class="brand-name" id="navTitle">Football Analytics Hub</span>
+        <span class="brand-sub">Match Tactics & 3D Goalkeeping Lab</span>
+      </div>
+    </a>
 
-  <section class="kpi-row">
-    <div class="kpi"><div class="kpi-val" id="kMatches">–</div><div class="kpi-lbl">Matches & GK Sessions</div></div>
-    <div class="kpi"><div class="kpi-val" style="color:var(--green)" id="kGoals">–</div><div class="kpi-lbl">Total Goals Verified</div></div>
-    <div class="kpi"><div class="kpi-val" id="kClips">–</div><div class="kpi-lbl">Total Highlight Clips</div></div>
+    <div class="mode-switch" role="tablist">
+      <button class="mode-btn active" data-tab="all">🏟️ All</button>
+      <button class="mode-btn" data-tab="matches">⚽ Matches <span id="tabMatchCnt"></span></button>
+      <button class="mode-btn" data-tab="gk">🧤 Goalkeeping <span id="tabGkCnt"></span></button>
+      <button class="mode-btn" data-tab="finder">🔎 Clip Finder <span id="tabClipCnt"></span></button>
+    </div>
+
+    <div class="quick-jumps">
+      <a class="jump-link jump-match" id="latestMatchLink" href="#">⚽ Latest Match</a>
+      <a class="jump-link jump-gk" id="latestGkLink" href="#">🧤 Latest GK Lab</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <section class="hero">
+    <div>
+      <h1 id="siteTitle">11v11 Match Highlights & 3D GK Lab</h1>
+      <p class="hero-sub" id="siteSub">Browse full matches with synced 2D tactical pitch tracking, dive into behind-the-goal 3D rigid-bone GK biomechanics, or search every clip across all dates instantly.</p>
+    </div>
+    <div class="kpi-grid">
+      <div class="kpi"><div class="kpi-val" style="color:var(--match)" id="kMatches">–</div><div class="kpi-lbl">Full Matches</div></div>
+      <div class="kpi"><div class="kpi-val" style="color:var(--gk)" id="kGkSessions">–</div><div class="kpi-lbl">GK Sessions</div></div>
+      <div class="kpi"><div class="kpi-val" style="color:var(--orange)" id="kGoalsSaves">–</div><div class="kpi-lbl">Goals / GK Saves</div></div>
+      <div class="kpi"><div class="kpi-val" id="kClips">–</div><div class="kpi-lbl">Searchable Clips</div></div>
+    </div>
   </section>
 
-  <div class="section-hdr">⚽ Full Match Highlights</div>
-  <main class="match-grid" id="matchGrid"></main>
+  <!-- Instant Clip Finder & Filter Bar -->
+  <section class="finder-bar">
+    <div class="finder-top">
+      <div class="search-wrap">
+        <span class="search-ico">🔎</span>
+        <input class="search-input" id="searchInput" type="search" placeholder="Find any Match or GK clip (e.g. 'goal', 'diving', '1v1', '09FC', 'sweep', 'warmup', '67:21')…">
+      </div>
+      <select class="select-box" id="scopeSelect">
+        <option value="all">All Clip Types</option>
+        <option value="match">⚽ Match Clips Only</option>
+        <option value="gk">🧤 GK Clips Only</option>
+      </select>
+      <select class="select-box" id="dateSelect">
+        <option value="all">All Dates</option>
+      </select>
+    </div>
+    <div class="chip-row" id="catChips">
+      <button class="chip active" data-cat="all">All Categories</button>
+      <button class="chip" data-cat="goal">⚽ Goals</button>
+      <button class="chip" data-cat="chance">🎯 Chances</button>
+      <button class="chip" data-cat="skill">✨ Skills</button>
+      <button class="chip" data-cat="save">🧤 GK Saves</button>
+      <button class="chip" data-cat="warmup">🏋️ Warm-Up</button>
+      <button class="chip" data-cat="sweep">⚡ Sweeps</button>
+      <button class="chip" data-cat="distribution">🎯 Dist.</button>
+      <button class="chip" data-cat="conceded">❌ Conceded</button>
+    </div>
+  </section>
 
-  <div class="section-hdr" id="gkHeader" style="display:none;">🧤 Goalkeeping Highlights (Behind-the-Goal Cam)</div>
-  <section class="match-grid" id="gkGrid"></section>
+  <!-- Live Clip Finder Results (auto-opens when searching/filtering or on Finder tab) -->
+  <section id="finderSection" class="hidden">
+    <div class="section-hdr">
+      <div class="section-title">🔎 Matching Clips</div>
+      <div class="section-count" id="finderCount">Loading clips…</div>
+    </div>
+    <div class="clip-results" id="clipResults"></div>
+  </section>
+
+  <!-- Full Match Highlights Section -->
+  <section id="matchSection">
+    <div class="section-hdr">
+      <div class="section-title">⚽ Full Match Highlights & 2D Tactical Pitch</div>
+      <div class="section-count" id="matchSectionCount"></div>
+    </div>
+    <div class="session-grid" id="matchGrid"></div>
+  </section>
+
+  <!-- Goalkeeping Highlights Section -->
+  <section id="gkSection">
+    <div class="section-hdr">
+      <div class="section-title">🧤 Goalkeeping Highlights & 3D Skeleton Lab</div>
+      <div class="section-count" id="gkSectionCount"></div>
+    </div>
+    <div class="session-grid" id="gkGrid"></div>
+  </section>
 </div>
 
 <script>
+const STATE = {
+  tab: "all",       // all | matches | gk | finder
+  scope: "all",     // all | match | gk
+  cat: "all",
+  date: "all",
+  q: "",
+  matches: [],
+  gks: [],
+  allClips: [],     // flat searchable index across all matches & gk sessions
+  clipsLoaded: false,
+};
+
+const TYPE_LABEL = {
+  goal: "⚽ Goal", chance: "🎯 Chance", skill: "✨ Skill", offside: "🚩 Offside",
+  save: "🧤 Save", warmup: "🏋️ Warm-Up", sweep: "⚡ Sweep", claim: "🙌 Claim",
+  distribution: "🎯 Dist.", review: "🔍 Review", conceded: "❌ Conceded",
+};
+
+function fmtDur(sec) {
+  const m = Math.floor((sec || 0) / 60);
+  const s = String((sec || 0) % 60).padStart(2, "0");
+  return `${m}m ${s}s`;
+}
+
+function setTab(tab) {
+  STATE.tab = tab;
+  document.querySelectorAll(".mode-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
+  if (tab === "matches") { STATE.scope = "match"; document.getElementById("scopeSelect").value = "match"; }
+  else if (tab === "gk") { STATE.scope = "gk"; document.getElementById("scopeSelect").value = "gk"; }
+  else if (tab === "all") { STATE.scope = "all"; document.getElementById("scopeSelect").value = "all"; }
+  renderView();
+}
+
+function isFilterActive() {
+  return STATE.tab === "finder" || STATE.q.trim().length > 0 || STATE.cat !== "all" || STATE.date !== "all";
+}
+
+function renderView() {
+  const showFinder = isFilterActive();
+  document.getElementById("finderSection").classList.toggle("hidden", !showFinder);
+  const showMatches = (STATE.tab === "all" || STATE.tab === "matches") && !showFinder;
+  const showGk = (STATE.tab === "all" || STATE.tab === "gk") && !showFinder;
+  document.getElementById("matchSection").classList.toggle("hidden", !showMatches);
+  document.getElementById("gkSection").classList.toggle("hidden", !showGk);
+
+  if (showFinder) renderClipResults();
+}
+
+function renderClipResults() {
+  const box = document.getElementById("clipResults");
+  const cntEl = document.getElementById("finderCount");
+  if (!STATE.clipsLoaded) {
+    cntEl.textContent = "Indexing clips…";
+    box.innerHTML = `<div class="empty-state">Loading clip index across all matches & GK sessions…</div>`;
+    return;
+  }
+  const q = STATE.q.trim().toLowerCase();
+  const list = STATE.allClips.filter(c => {
+    if (STATE.scope !== "all" && c.kind !== STATE.scope) return false;
+    if (STATE.cat !== "all" && c.type !== STATE.cat) return false;
+    if (STATE.date !== "all" && c.sessionId !== STATE.date) return false;
+    if (q) {
+      const hay = `${c.sessionDate} ${c.sessionTitle} ${c.title} ${c.description} ${c.team || ""} ${c.type} ${c.start_str}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  cntEl.textContent = `${list.length} clip${list.length === 1 ? "" : "s"} found`;
+  if (!list.length) {
+    box.innerHTML = `<div class="empty-state">No clips match your current filters. Try clearing the search box or switching categories.</div>`;
+    return;
+  }
+  box.innerHTML = list.map(c => {
+    const isGk = c.kind === "gk";
+    const lbl = TYPE_LABEL[c.type] || c.type;
+    const tb = `tb-${c.type}`;
+    return `
+      <a class="clip-row ${isGk ? "gk-row" : ""}" href="${c.url}">
+        <div class="clip-meta-col">
+          <span class="clip-date">${isGk ? "🧤 GK" : "⚽ MATCH"} • ${c.sessionDate}</span>
+          <span class="clip-time">#${String(c.id).padStart(2,"0")} • ${c.start_str}</span>
+          <div><span class="tbadge ${tb}">${lbl}</span></div>
+        </div>
+        <div>
+          <div class="clip-title">${c.title}</div>
+          <div class="clip-desc">${c.description || ""}</div>
+        </div>
+        <span class="clip-play">▶ Watch${isGk ? " + 3D" : " + Tactics"}</span>
+      </a>
+    `;
+  }).join("");
+}
+
+function renderSessions() {
+  const gkIdSet = new Set(STATE.gks.map(g => g.id));
+  const matchIdSet = new Set(STATE.matches.map(m => m.id));
+
+  // Match Cards
+  const mGrid = document.getElementById("matchGrid");
+  document.getElementById("matchSectionCount").textContent = `${STATE.matches.length} match${STATE.matches.length === 1 ? "" : "es"}`;
+  mGrid.innerHTML = STATE.matches.map(m => {
+    const hasGk = gkIdSet.has(m.id);
+    return `
+      <article class="s-card match-theme" data-match-id="${m.id}">
+        <div class="s-top">
+          <span class="s-badge match">⚽ Full Match • 2D Tactics</span>
+          <span class="s-date">${m.date}</span>
+        </div>
+        <div class="score-row">
+          <span style="color:${m.home_color || "#f97316"}">${m.home_name}</span>
+          <span class="score-pill">${m.home_score} – ${m.away_score}</span>
+          <span style="color:${m.away_color || "#38bdf8"}">${m.away_name}</span>
+        </div>
+        <div class="pill-row">
+          <span class="pill pill-orange">⚽ ${m.goals_count} Goals</span>
+          <span class="pill">🎬 ${m.highlights_count} Clips (${fmtDur(m.duration_sec)})</span>
+          <span class="pill pill-blue">📐 Synced 2D Pitch</span>
+        </div>
+        <p class="s-desc">${m.summary || ""}</p>
+        <div class="quick-clips" id="qm-${m.id}"></div>
+        <div class="card-actions">
+          <a class="btn-primary btn-match" href="match.html?id=${encodeURIComponent(m.id)}">▶ Watch Match & Tactics →</a>
+          ${hasGk ? `<a class="btn-cross" href="gk.html?id=${encodeURIComponent(m.id)}">🧤 Switch to ${m.date} GK Lab</a>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  // GK Cards
+  const gGrid = document.getElementById("gkGrid");
+  document.getElementById("gkSectionCount").textContent = `${STATE.gks.length} session${STATE.gks.length === 1 ? "" : "s"}`;
+  gGrid.innerHTML = STATE.gks.map(g => {
+    const hasMatch = matchIdSet.has(g.id);
+    return `
+      <article class="s-card gk-theme" data-gk-id="${g.id}">
+        <div class="s-top">
+          <span class="s-badge gk">🧤 GK Cam • 3D Skeleton Lab</span>
+          <span class="s-date">${g.date}</span>
+        </div>
+        <div class="s-title" style="color:#86efac">${g.title}</div>
+        <div class="pill-row">
+          <span class="pill pill-green">🧤 ${g.saves_count} Match Saves</span>
+          ${g.warmup_count ? `<span class="pill pill-teal">🏋️ ${g.warmup_count} Warm-Up</span>` : ""}
+          <span class="pill pill-blue">⚡ ${g.sweeps_count} Sweeps</span>
+          <span class="pill">🎬 ${g.highlights_count} Clips (${fmtDur(g.duration_sec)})</span>
+        </div>
+        <p class="s-desc">${g.summary || ""}</p>
+        <div class="quick-clips" id="qg-${g.id}"></div>
+        <div class="card-actions">
+          <a class="btn-primary btn-gk" href="gk.html?id=${encodeURIComponent(g.id)}">▶ Open 3D GK Lab →</a>
+          ${hasMatch ? `<a class="btn-cross" href="match.html?id=${encodeURIComponent(g.id)}">⚽ Switch to ${g.date} Full Match</a>` : ""}
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function hydrateAllClips() {
+  const jobs = [
+    ...STATE.matches.map(m =>
+      fetch(`matches/${encodeURIComponent(m.id)}/stats.json`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => ({ kind: "match", meta: m, data: d }))
+        .catch(() => null)
+    ),
+    ...STATE.gks.map(g =>
+      fetch(`gk/${encodeURIComponent(g.id)}/stats.json`)
+        .then(r => r.ok ? r.json() : null)
+        .then(d => ({ kind: "gk", meta: g, data: d }))
+        .catch(() => null)
+    ),
+  ];
+
+  Promise.all(jobs).then(res => {
+    const flat = [];
+    res.filter(Boolean).forEach(({ kind, meta, data }) => {
+      if (!data || !data.highlights) return;
+      // Add top 4 quick-jump pills on each session card
+      const qBox = document.getElementById(kind === "match" ? `qm-${meta.id}` : `qg-${meta.id}`);
+      const featured = kind === "match"
+        ? data.highlights.filter(h => h.type === "goal" || h.type === "skill").slice(0, 4)
+        : data.highlights.filter(h => h.type === "save" || h.type === "sweep").slice(0, 4);
+      if (qBox && featured.length) {
+        qBox.innerHTML = featured.map(h => {
+          const href = `${kind === "match" ? "match" : "gk"}.html?id=${encodeURIComponent(meta.id)}#clip=${h.id}`;
+          const ico = h.type === "goal" ? "⚽" : (h.type === "save" ? "🧤" : (h.type === "skill" ? "✨" : "⚡"));
+          return `<a class="qclip" href="${href}">${ico} ${h.start_str} #${String(h.id).padStart(2,"0")}</a>`;
+        }).join("");
+      }
+      data.highlights.forEach(h => {
+        flat.push({
+          kind,
+          sessionId: meta.id,
+          sessionDate: meta.date,
+          sessionTitle: meta.title,
+          id: h.id,
+          type: h.type,
+          team: h.team || "",
+          start_str: h.start_str || "",
+          title: h.title || "",
+          description: h.description || "",
+          url: `${kind === "match" ? "match" : "gk"}.html?id=${encodeURIComponent(meta.id)}#clip=${h.id}`,
+        });
+      });
+    });
+
+    // Sort newest date first, then clip ID ascending
+    flat.sort((a, b) => b.sessionDate.localeCompare(a.sessionDate) || a.id - b.id);
+    STATE.allClips = flat;
+    STATE.clipsLoaded = true;
+    document.getElementById("tabClipCnt").textContent = `(${flat.length})`;
+    document.getElementById("kClips").textContent = flat.length;
+    if (isFilterActive()) renderClipResults();
+  });
+}
+
+// Wire UI Events
+document.querySelectorAll(".mode-btn").forEach(btn => btn.onclick = () => setTab(btn.dataset.tab));
+document.getElementById("searchInput").addEventListener("input", e => { STATE.q = e.target.value; renderView(); });
+document.getElementById("scopeSelect").addEventListener("change", e => { STATE.scope = e.target.value; renderView(); });
+document.getElementById("dateSelect").addEventListener("change", e => { STATE.date = e.target.value; renderView(); });
+document.querySelectorAll("#catChips .chip").forEach(btn => {
+  btn.onclick = () => {
+    STATE.cat = btn.dataset.cat;
+    document.querySelectorAll("#catChips .chip").forEach(b => b.classList.toggle("active", b === btn));
+    // Auto-select scope if user taps a GK-only or Match-only category
+    if (["goal","chance","skill"].includes(STATE.cat)) { STATE.scope = "match"; document.getElementById("scopeSelect").value = "match"; }
+    else if (["save","warmup","sweep","distribution","conceded"].includes(STATE.cat)) { STATE.scope = "gk"; document.getElementById("scopeSelect").value = "gk"; }
+    else if (STATE.cat === "all") { STATE.scope = "all"; document.getElementById("scopeSelect").value = "all"; }
+    renderView();
+  };
+});
+
 fetch("matches.json")
   .then(r => { if (!r.ok) throw new Error("Failed to load matches.json"); return r.json(); })
   .then(data => {
-    document.getElementById("siteTitle").textContent = data.team_site_title || "Match Highlights";
-    document.getElementById("siteSub").textContent = data.subtitle || "";
-    const list = data.matches || [];
-    const gks = data.gk_sessions || [];
-    document.getElementById("kMatches").textContent = list.length + gks.length;
-    document.getElementById("kGoals").textContent = list.reduce((a, m) => a + (m.goals_count || 0), 0);
-    document.getElementById("kClips").textContent =
-      list.reduce((a, m) => a + (m.highlights_count || 0), 0) +
-      gks.reduce((a, g) => a + (g.highlights_count || 0), 0);
+    const t = data.team_site_title || "Football Analytics Hub";
+    document.getElementById("siteTitle").textContent = t;
+    document.getElementById("navTitle").textContent = t;
+    if (data.subtitle) document.getElementById("siteSub").textContent = data.subtitle;
 
-    const grid = document.getElementById("matchGrid");
-    list.forEach(m => {
-      const a = document.createElement("a");
-      a.className = "match-card";
-      a.href = `match.html?id=${encodeURIComponent(m.id)}`;
-      const mins = Math.floor((m.duration_sec || 0) / 60);
-      const secs = String((m.duration_sec || 0) % 60).padStart(2, "0");
-      a.innerHTML = `
-        <div class="m-top">
-          <span class="m-date">${m.date} • ${m.title}</span>
-          <div class="m-tags">
-            <span class="pill">⚽ ${m.goals_count} Goals</span>
-            <span class="pill">🎬 ${m.highlights_count} Clips (${mins}m ${secs}s)</span>
-          </div>
-        </div>
-        <div class="m-score-row">
-          <span style="color:${m.home_color || '#f97316'}">${m.home_name}</span>
-          <span class="score-badge">${m.home_score} – ${m.away_score}</span>
-          <span style="color:${m.away_color || '#3b82f6'}">${m.away_name}</span>
-        </div>
-        <div class="m-summary">${m.summary || ""}</div>
-        <span class="cta">Watch Highlights & Match Stats →</span>
-      `;
-      grid.appendChild(a);
+    STATE.matches = (data.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+    STATE.gks = (data.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+
+    document.getElementById("kMatches").textContent = STATE.matches.length;
+    document.getElementById("kGkSessions").textContent = STATE.gks.length;
+    const totGoals = STATE.matches.reduce((a, m) => a + (m.goals_count || 0), 0);
+    const totSaves = STATE.gks.reduce((a, g) => a + (g.saves_count || 0) + (g.warmup_count || 0), 0);
+    document.getElementById("kGoalsSaves").textContent = `${totGoals} / ${totSaves}`;
+    const totClips = STATE.matches.reduce((a, m) => a + (m.highlights_count || 0), 0)
+                   + STATE.gks.reduce((a, g) => a + (g.highlights_count || 0), 0);
+    document.getElementById("kClips").textContent = totClips;
+    document.getElementById("tabMatchCnt").textContent = `(${STATE.matches.length})`;
+    document.getElementById("tabGkCnt").textContent = `(${STATE.gks.length})`;
+    document.getElementById("tabClipCnt").textContent = `(${totClips})`;
+
+    if (STATE.matches[0]) document.getElementById("latestMatchLink").href = `match.html?id=${encodeURIComponent(STATE.matches[0].id)}`;
+    if (STATE.gks[0]) document.getElementById("latestGkLink").href = `gk.html?id=${encodeURIComponent(STATE.gks[0].id)}`;
+
+    // Populate Date filter dropdown
+    const dateMap = new Map();
+    STATE.matches.forEach(m => dateMap.set(m.id, m.date));
+    STATE.gks.forEach(g => dateMap.set(g.id, g.date));
+    const sel = document.getElementById("dateSelect");
+    [...dateMap.entries()].sort((a, b) => b[1].localeCompare(a[1])).forEach(([id, dt]) => {
+      const opt = document.createElement("option");
+      opt.value = id;
+      opt.textContent = dt;
+      sel.appendChild(opt);
     });
 
-    if (gks.length) {
-      document.getElementById("gkHeader").style.display = "flex";
-      const gGrid = document.getElementById("gkGrid");
-      gks.forEach(g => {
-        const a = document.createElement("a");
-        a.className = "match-card gk-card";
-        a.href = `gk.html?id=${encodeURIComponent(g.id)}`;
-        const mins = Math.floor((g.duration_sec || 0) / 60);
-        const secs = String((g.duration_sec || 0) % 60).padStart(2, "0");
-        a.innerHTML = `
-          <div class="m-top">
-            <span class="m-date">${g.date} • GOALKEEPING CAM</span>
-            <div class="m-tags">
-              <span class="pill pill-save">🧤 ${g.saves_count} Saves</span>
-              ${g.warmup_count ? `<span class="pill" style="background:rgba(20,184,166,0.14);border-color:rgba(20,184,166,0.38);color:#5eead4;">🏋️ ${g.warmup_count} Warm-Up</span>` : ""}
-              <span class="pill pill-sweep">⚡ ${g.sweeps_count} Sweeps</span>
-              <span class="pill">🎬 ${g.highlights_count} Clips (${mins}m ${secs}s)</span>
-            </div>
-          </div>
-          <div class="m-score-row">
-            <span style="color:#86efac">${g.title}</span>
-          </div>
-          <div class="m-summary">${g.summary || ""}</div>
-          <span class="cta" style="color:#4ade80;">Watch Goalkeeping Reel & Telemetry →</span>
-        `;
-        gGrid.appendChild(a);
-      });
-    }
+    renderSessions();
+    renderView();
+    hydrateAllClips();
   })
-  .catch(err => {
+  .catch(() => {
     document.getElementById("matchGrid").innerHTML =
-      `<div class="err">Could not load <code>matches.json</code>. If viewing locally, start a quick server in this folder: <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>.</div>`;
+      `<div class="err">Could not load <code>matches.json</code>. Start a local server: <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>.</div>`;
   });
 </script>
 </body>

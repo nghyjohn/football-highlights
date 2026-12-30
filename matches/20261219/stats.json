@@ -1,0 +1,445 @@
+{
+  "id": "20261219",
+  "title": "09FC vs Da Dui \u2014 Full Match",
+  "date": "2026-12-19",
+  "format": "11v11 Match (54 min \u2022 2 Halves)",
+  "active_minutes": 54,
+  "break_range": [
+    26,
+    27
+  ],
+  "camera": "4K30 XbotGo Falcon (Auto-Zoom + Stabilized 1440p H.264)",
+  "video_base_url": "https://wyk09fc.nghyjohn.workers.dev/match-20261219/",
+  "home_team": {
+    "name": "09FC",
+    "color": "#f97316",
+    "sub": "Orange Kit \u2022 Clinical 3\u20130 Clean Sheet"
+  },
+  "away_team": {
+    "name": "Da Dui",
+    "color": "#38bdf8",
+    "sub": "Sky Blue Kit \u2022 Early 1st-Half Threat"
+  },
+  "score": {
+    "home": 3,
+    "away": 0,
+    "home_1h": 1,
+    "away_1h": 0,
+    "home_2h": 2,
+    "away_2h": 0
+  },
+  "narrative": [
+    {
+      "heading": "0'\u201326' \u2022 Even Battle & Late 09FC Opener (1\u20130)",
+      "color": "#f97316",
+      "text": "Da Dui started brightly with dangerous set pieces (07:08 free kick, 07:36 short corner) and a looping 11:04 effort, before 09FC grew into the contest and struck on a clinical left-side counter right at 25:18 to lead 1\u20130 at halftime."
+    },
+    {
+      "heading": "27'\u201345' \u2022 09FC Second-Half Surge (2\u20130)",
+      "color": "#38bdf8",
+      "text": "Switching ends, 09FC dominated transition play: forcing sharp saves at 27:38, 36:24, and 37:18 (1v1 sweeper smother), doubling the lead via #8's slick midfield pass & low cutback at 40:04, and exploding on an 80m coast-to-coast counter at 43:41."
+    },
+    {
+      "heading": "46'\u201354' \u2022 Clean Sheet & Late 3\u20130 Sealer",
+      "color": "#22c55e",
+      "text": "09FC kept Da Dui pinned back in the closing stretch, skimming the bar at 45:43 before sealing a commanding 3\u20130 victory on a late counter in the 53rd minute."
+    }
+  ],
+  "metrics": {
+    "home_territory_pct": 31.2,
+    "midfield_pct": 37.5,
+    "away_territory_pct": 31.3,
+    "home_box_entries": 59,
+    "away_box_entries": 57,
+    "home_counters": 29,
+    "away_counters": 23,
+    "home_key_chances": 13,
+    "away_key_chances": 4,
+    "home_conversion": 23.1,
+    "away_conversion": 0.0,
+    "total_highlights": 17,
+    "total_highlight_sec": 288
+  },
+  "momentum": [
+    {
+      "min": 0,
+      "val": 20.7
+    },
+    {
+      "min": 3,
+      "val": 6.6
+    },
+    {
+      "min": 6,
+      "val": -7.8
+    },
+    {
+      "min": 9,
+      "val": 0.5
+    },
+    {
+      "min": 12,
+      "val": 3.7
+    },
+    {
+      "min": 15,
+      "val": 3.2
+    },
+    {
+      "min": 18,
+      "val": 48.5
+    },
+    {
+      "min": 21,
+      "val": -25.7
+    },
+    {
+      "min": 24,
+      "val": -37.5
+    },
+    {
+      "min": 27,
+      "val": 3.8
+    },
+    {
+      "min": 30,
+      "val": -6.2
+    },
+    {
+      "min": 33,
+      "val": -4.0
+    },
+    {
+      "min": 36,
+      "val": 7.8
+    },
+    {
+      "min": 39,
+      "val": 8.9
+    },
+    {
+      "min": 42,
+      "val": -42.2
+    },
+    {
+      "min": 45,
+      "val": 19.9
+    },
+    {
+      "min": 48,
+      "val": -13.4
+    },
+    {
+      "min": 51,
+      "val": 6.6
+    }
+  ],
+  "highlights": [
+    {
+      "id": 1,
+      "start": 428,
+      "end": 444,
+      "start_str": "07:08",
+      "end_str": "07:24",
+      "duration": 16,
+      "type": "chance",
+      "team": "Da Dui",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "0-0",
+      "title": "Da Dui Whipped Free Kick & Box Scramble",
+      "description": "Da Dui #66 curls a dangerous free kick into the right penalty area; 09FC's keeper punches clear amid a tense scramble to concede a corner.",
+      "filename": "HL_01_07m08s_CHANCE_DaDui.mp4",
+      "size_mb": 31.4
+    },
+    {
+      "id": 2,
+      "start": 456,
+      "end": 473,
+      "start_str": "07:36",
+      "end_str": "07:53",
+      "duration": 17,
+      "type": "chance",
+      "team": "Da Dui",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "0-0",
+      "title": "Short-Worked Corner Across the 6-Yard Box",
+      "description": "Da Dui works a clever short corner on the right and drives a teasing low delivery across the 6-yard box before 09FC clears the danger.",
+      "filename": "HL_02_07m36s_CHANCE_DaDui.mp4",
+      "size_mb": 33.3
+    },
+    {
+      "id": 3,
+      "start": 505,
+      "end": 520,
+      "start_str": "08:25",
+      "end_str": "08:40",
+      "duration": 15,
+      "type": "chance",
+      "team": "09FC",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "0-0",
+      "title": "09FC Left-Channel Break & Angled Shot",
+      "description": "09FC breaks quickly down the left channel into the penalty box and fires a low angled strike cleanly held by Da Dui's goalkeeper.",
+      "filename": "HL_03_08m25s_CHANCE_09FC.mp4",
+      "size_mb": 29.8
+    },
+    {
+      "id": 4,
+      "start": 540,
+      "end": 555,
+      "start_str": "09:00",
+      "end_str": "09:15",
+      "duration": 15,
+      "type": "chance",
+      "team": "09FC",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "0-0",
+      "title": "09FC Corner Delivery & 6-Yard Scramble",
+      "description": "A whipped 09FC delivery from the left sparks a congested scramble inside the 6-yard area before Da Dui clears under heavy pressure.",
+      "filename": "HL_04_09m00s_CHANCE_09FC.mp4",
+      "size_mb": 29.2
+    },
+    {
+      "id": 5,
+      "start": 664,
+      "end": 678,
+      "start_str": "11:04",
+      "end_str": "11:18",
+      "duration": 14,
+      "type": "chance",
+      "team": "Da Dui",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "0-0",
+      "title": "Looping Strike Claimed Under the Crossbar",
+      "description": "Da Dui floats a dipping curling effort toward the top corner; 09FC's goalkeeper backpedals and leaps cleanly to catch under the bar.",
+      "filename": "HL_05_11m04s_CHANCE_DaDui.mp4",
+      "size_mb": 27.3
+    },
+    {
+      "id": 6,
+      "start": 1208,
+      "end": 1224,
+      "start_str": "20:08",
+      "end_str": "20:24",
+      "duration": 16,
+      "type": "chance",
+      "team": "09FC",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "0-0",
+      "title": "Left-Byline Drive & Near-Post Cross",
+      "description": "09FC beats the full-back to the left byline and clips a sharp cross across the near post, claimed bravely by Da Dui's keeper.",
+      "filename": "HL_06_20m08s_CHANCE_09FC.mp4",
+      "size_mb": 31.2
+    },
+    {
+      "id": 7,
+      "start": 1392,
+      "end": 1407,
+      "start_str": "23:12",
+      "end_str": "23:27",
+      "duration": 15,
+      "type": "chance",
+      "team": "Da Dui",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "0-0",
+      "title": "Fast Right-Flank Counter & Drive Wide",
+      "description": "Da Dui springs a rapid transition down the right flank, cutting into the box to lash an angled shot just wide of the upright.",
+      "filename": "HL_07_23m12s_CHANCE_DaDui.mp4",
+      "size_mb": 29.3
+    },
+    {
+      "id": 8,
+      "start": 1506,
+      "end": 1525,
+      "start_str": "25:06",
+      "end_str": "25:25",
+      "duration": 19,
+      "type": "goal",
+      "team": "09FC",
+      "half": 1,
+      "left_gk_team": 2,
+      "right_gk_team": 1,
+      "score_after": "1-0",
+      "title": "GOAL (1\u20130 09FC): Clinical Left-Side Counter Finish",
+      "description": "09FC breaks rapidly down the left wing just before halftime, releasing the forward inside the box to slot a composed finish past Da Dui's keeper for the opener.",
+      "filename": "HL_08_25m06s_GOAL_09FC.mp4",
+      "size_mb": 37.3
+    },
+    {
+      "id": 9,
+      "start": 1658,
+      "end": 1673,
+      "start_str": "27:38",
+      "end_str": "27:53",
+      "duration": 15,
+      "type": "chance",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "1-0",
+      "title": "Sharp Near-Post Drive & Diving Save",
+      "description": "Immediately after the halftime switch, 09FC bursts into the right box and strikes low toward the near post, drawing a sharp diving parry.",
+      "filename": "HL_09_27m38s_CHANCE_09FC.mp4",
+      "size_mb": 29.1
+    },
+    {
+      "id": 10,
+      "start": 1721,
+      "end": 1735,
+      "start_str": "28:41",
+      "end_str": "28:55",
+      "duration": 14,
+      "type": "chance",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "1-0",
+      "title": "Edge-of-Box Combination & Low Strike Wide",
+      "description": "Crisp one-touch interplay on the edge of the right penalty area sets up a low driven shot that whistles inches wide of the post.",
+      "filename": "HL_10_28m41s_CHANCE_09FC.mp4",
+      "size_mb": 27.2
+    },
+    {
+      "id": 11,
+      "start": 2184,
+      "end": 2198,
+      "start_str": "36:24",
+      "end_str": "36:38",
+      "duration": 14,
+      "type": "chance",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "1-0",
+      "title": "Long-Range Curling Effort & Full-Stretch Catch",
+      "description": "09FC unleashes a curling long-distance strike aimed for the far corner, forcing Da Dui's goalkeeper into an athletic full-stretch dive.",
+      "filename": "HL_11_36m24s_CHANCE_09FC.mp4",
+      "size_mb": 27.4
+    },
+    {
+      "id": 12,
+      "start": 2238,
+      "end": 2253,
+      "start_str": "37:18",
+      "end_str": "37:33",
+      "duration": 15,
+      "type": "chance",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "1-0",
+      "title": "Lofted Through-Ball 1v1 & Keeper Sweeper Smother",
+      "description": "A direct lofted pass splits Da Dui's back line to send 09FC clean through on goal, denied only by a brave diving sweeper smother outside the 6-yard box.",
+      "filename": "HL_12_37m18s_CHANCE_09FC.mp4",
+      "size_mb": 29.2
+    },
+    {
+      "id": 13,
+      "start": 2394,
+      "end": 2414,
+      "start_str": "39:54",
+      "end_str": "40:14",
+      "duration": 20,
+      "type": "goal",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "2-0",
+      "title": "GOAL (2\u20130 09FC): Midfield Drive, Cutback & Clinical Finish",
+      "description": "09FC #8 glides through midfield and slips a killer pass into the left channel; a crisp low cutback across the 6-yard box is tucked home to double the lead.",
+      "filename": "HL_13_39m54s_GOAL_09FC.mp4",
+      "size_mb": 38.9
+    },
+    {
+      "id": 14,
+      "start": 2463,
+      "end": 2478,
+      "start_str": "41:03",
+      "end_str": "41:18",
+      "duration": 15,
+      "type": "chance",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "2-0",
+      "title": "Lightning Three-Pass Counter & Curling Shot",
+      "description": "09FC breaks out from their own penalty box in three crisp vertical passes to create a shooting lane on the right, curling an effort just off target.",
+      "filename": "HL_14_41m03s_CHANCE_09FC.mp4",
+      "size_mb": 29.5
+    },
+    {
+      "id": 15,
+      "start": 2621,
+      "end": 2642,
+      "start_str": "43:41",
+      "end_str": "44:02",
+      "duration": 21,
+      "type": "skill",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "2-0",
+      "title": "80-Meter Coast-to-Coast 2v1 Counter-Attack",
+      "description": "After defending a Da Dui corner cleanly, 09FC explodes on a blazing 80-meter 2v1 sprint the full length of the pitch to carve out a point-blank 1v1 shot blocked by the keeper.",
+      "filename": "HL_15_43m41s_SKILL_09FC.mp4",
+      "size_mb": 41.2
+    },
+    {
+      "id": 16,
+      "start": 2743,
+      "end": 2756,
+      "start_str": "45:43",
+      "end_str": "45:56",
+      "duration": 13,
+      "type": "chance",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "2-0",
+      "title": "Edge-of-Box Curling Strike Just Over the Bar",
+      "description": "Patient 09FC buildup around the right penalty arc ends with a whipped curling effort skimming narrowly over the crossbar.",
+      "filename": "HL_16_45m43s_CHANCE_09FC.mp4",
+      "size_mb": 25.4
+    },
+    {
+      "id": 17,
+      "start": 3129,
+      "end": 3163,
+      "start_str": "52:09",
+      "end_str": "52:43",
+      "duration": 34,
+      "type": "goal",
+      "team": "09FC",
+      "half": 2,
+      "left_gk_team": 1,
+      "right_gk_team": 2,
+      "score_after": "3-0",
+      "title": "GOAL (3\u20130 09FC): Late Counter Winner (Off-Camera Finish + Celebration)",
+      "description": "09FC launches a long counter-attack punt upfield and seals the 3\u20130 win in the closing minute (the auto-tracking camera lagged left during the finish, capturing the team's arms-up celebration and kickoff reset).",
+      "filename": "HL_17_52m09s_GOAL_09FC.mp4",
+      "size_mb": 66.3
+    }
+  ]
+}

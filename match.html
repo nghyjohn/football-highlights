@@ -19,12 +19,27 @@
   .container { max-width: 1540px; margin: 0 auto; }
   .top-nav {
     display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; font-size: 13px; gap: 10px; flex-wrap: wrap;
+    background: rgba(15,23,42,0.85); border: 1px solid #1f2937; border-radius: 14px; padding: 8px 12px;
   }
+  .nav-left, .nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   .back-link {
-    color: #93c5fd; text-decoration: none; font-weight: 600; padding: 6px 12px;
-    background: #111827; border: 1px solid #1f2937; border-radius: 10px;
+    color: #93c5fd; text-decoration: none; font-weight: 700; padding: 6px 12px;
+    background: #0b1324; border: 1px solid #263449; border-radius: 9px;
   }
-  .back-link:hover { background: #1e293b; }
+  .back-link:hover { background: #1e293b; color: #fff; }
+  .page-switch {
+    display: inline-flex; background: #070d19; border: 1px solid #334155; border-radius: 10px; padding: 2px; gap: 2px;
+  }
+  .ps-btn {
+    text-decoration: none; font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 8px; color: #94a3b8;
+  }
+  .ps-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .ps-btn.active { background: rgba(56,189,248,0.22); color: #e0f2fe; border: 1px solid rgba(56,189,248,0.45); }
+  .ps-btn.gk-link:hover { background: rgba(34,197,94,0.2); color: #dcfce7; }
+  .sess-select {
+    background: #070d19; color: #e2e8f0; border: 1px solid #334155; border-radius: 9px;
+    padding: 6px 10px; font-size: 12px; font-weight: 600; cursor: pointer; max-width: 280px;
+  }
 
   /* Hero */
   .hero {
@@ -220,8 +235,17 @@
 <body>
 <div class="container">
   <div class="top-nav">
-    <a class="back-link" href="index.html">← All Matches & GK Sessions</a>
-    <span class="mono" id="topMatchId"></span>
+    <div class="nav-left">
+      <a class="back-link" href="index.html">← Hub</a>
+      <div class="page-switch">
+        <span class="ps-btn active">⚽ Match Tactics</span>
+        <a class="ps-btn gk-link" id="switchToGk" href="gk.html">🧤 Goalkeeping Lab</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <select class="sess-select" id="sessionJump" aria-label="Switch Match or GK Session" style="display:none;"></select>
+      <span class="mono" id="topMatchId"></span>
+    </div>
   </div>
   <div id="app">Loading match data...</div>
 </div>
@@ -1067,6 +1091,50 @@ function initMatch(DATA) {
   const startId = hashMatch ? parseInt(hashMatch[1], 10) : (DATA.highlights[0]?.id || null);
   if (startId) playClip(startId, false, false);
 }
+
+// Hydrate Cross-Page Match <-> GK Switcher & Session Picker
+(function initSwitcher() {
+  const curId = new URLSearchParams(location.search).get("id") || "20261227";
+  fetch("matches.json").then(r => r.ok ? r.json() : null).then(reg => {
+    if (!reg) return;
+    const ms = (reg.matches || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const gks = (reg.gk_sessions || []).slice().sort((a, b) => b.date.localeCompare(a.date));
+    const gkLink = document.getElementById("switchToGk");
+    if (gkLink && gks.length) {
+      const sameDay = gks.find(g => g.id === curId);
+      const tgt = sameDay || gks[0];
+      gkLink.href = `gk.html?id=${encodeURIComponent(tgt.id)}`;
+      gkLink.textContent = sameDay ? `🧤 ${tgt.date} GK Lab` : `🧤 Goalkeeping Lab`;
+    }
+    const sel = document.getElementById("sessionJump");
+    if (sel) {
+      sel.innerHTML = "";
+      if (ms.length) {
+        const og = document.createElement("optgroup"); og.label = "⚽ Full Matches";
+        ms.forEach(m => {
+          const o = document.createElement("option");
+          o.value = `match.html?id=${encodeURIComponent(m.id)}`;
+          o.textContent = `⚽ ${m.date} • ${m.home_name} ${m.home_score}–${m.away_score} ${m.away_name}`;
+          if (m.id === curId) o.selected = true;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      }
+      if (gks.length) {
+        const og = document.createElement("optgroup"); og.label = "🧤 Goalkeeping Lab";
+        gks.forEach(g => {
+          const o = document.createElement("option");
+          o.value = `gk.html?id=${encodeURIComponent(g.id)}`;
+          o.textContent = `🧤 ${g.date} • ${g.title.slice(0, 34)}`;
+          og.appendChild(o);
+        });
+        sel.appendChild(og);
+      }
+      sel.style.display = "inline-block";
+      sel.onchange = () => { if (sel.value) location.href = sel.value; };
+    }
+  }).catch(() => {});
+})();
 </script>
 </body>
 </html>

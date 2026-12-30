@@ -5,7 +5,7 @@
     {
       "id": "20261227",
       "date": "2026-12-27",
-      "title": "Orange vs Blue \u2014 11v11 Friendly",
+      "title": "Orange vs Blue — 11v11 Friendly",
       "home_name": "Orange",
       "away_name": "Blue",
       "home_color": "#f97316",
@@ -15,7 +15,22 @@
       "highlights_count": 24,
       "goals_count": 5,
       "duration_sec": 408,
-      "summary": "Orange jumped 2\u20130 ahead in the first half, Blue rallied to 2\u20132 in the second, and Orange struck an 80' winner to take it 3\u20132."
+      "summary": "Orange jumped 2–0 ahead in the first half, Blue rallied to 2–2 in the second, and Orange struck an 80' winner to take it 3–2."
+    },
+    {
+      "id": "20261219",
+      "date": "2026-12-19",
+      "title": "09FC vs Da Dui — Full Match",
+      "home_name": "09FC",
+      "away_name": "Da Dui",
+      "home_color": "#f97316",
+      "away_color": "#38bdf8",
+      "home_score": 3,
+      "away_score": 0,
+      "highlights_count": 17,
+      "goals_count": 3,
+      "duration_sec": 289,
+      "summary": "09FC struck a clinical counter opener just before halftime (25:18), doubled the lead after the break via #8's slick cutback build-up (40:04), and sealed a 3–0 clean sheet late on."
     }
   ],
   "gk_sessions": [
