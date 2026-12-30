@@ -6,12 +6,14 @@ gk/*/clips/*.mp4
 *.mov
 *.mkv
 
-# Local Python environments, caches, and downloaded ML weights
+# Local Python environments, caches, temporary work dirs, and downloaded ML weights
 .venv/
 venv/
 __pycache__/
 *.py[cod]
 .pytest_cache/
+tmp_work/
+tmp_verify/
 models/*.pt
 models/*.pth
 models/*.onnx

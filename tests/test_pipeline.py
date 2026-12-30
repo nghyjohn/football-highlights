@@ -187,3 +187,17 @@ def test_smooth_1d():
     vals = [0.0, 0.0, 10.0, 0.0, 0.0]
     sm = smooth_1d(vals, rad=1)
     assert sm[2] == pytest.approx(10.0 / 3.0)
+
+
+def test_antigravity_cloud_skills_and_agents_present():
+    # Ensure Antigravity Web Portal / Cloud automatically discovers project rules & skills
+    assert (REPO_ROOT / "AGENTS.md").is_file()
+    assert (REPO_ROOT / "scripts" / "bootstrap_cloud.sh").is_file()
+    for skill in ["analyze-football-match", "analyze-goalkeeping"]:
+        sk = REPO_ROOT / ".agents" / "skills" / skill / "SKILL.md"
+        assert sk.is_file(), f"Missing Antigravity skill: {sk}"
+        txt = sk.read_text(encoding="utf-8")
+        assert txt.startswith("---\n") and f"name: {skill}" in txt and "description:" in txt
+    # Verify clip cutter module imports cleanly
+    import cut_and_zoom_clips  # noqa: F401
+

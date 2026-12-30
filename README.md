@@ -42,11 +42,11 @@ Install these three free tools once:
 ```bash
 git clone https://github.com/nghyjohn/football-highlights.git
 cd football-highlights
-
-python3 -m venv .venv
+./scripts/bootstrap_cloud.sh
 source .venv/bin/activate        # On Windows PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
 ```
+> **Antigravity Web Portal / Cloud Ready:** This repository ships with `AGENTS.md` and workspace skills in `.agents/skills/` (`analyze-football-match` and `analyze-goalkeeping`). When you open this repo in **Antigravity Web Portal / Cloud** and upload a new Match/GK video (or share a YouTube URL), Antigravity automatically discovers the skills, bootstraps the cloud environment via `./scripts/bootstrap_cloud.sh`, verifies overlays, builds the combined highest-res highlight reel, and publishes to GitHub!
+>
 > **GPU auto-detection:** The pipeline automatically picks the fastest accelerator available on your machine: **NVIDIA CUDA → Apple Silicon MPS → CPU**, and the fastest FFmpeg H.264 encoder (**VideoToolbox → NVENC → libx264**). You don't need to edit any code to switch computers!
 
 ### 3. Preview the Dashboard Locally

@@ -41,11 +41,11 @@
 ```bash
 git clone https://github.com/nghyjohn/football-highlights.git
 cd football-highlights
-
-python3 -m venv .venv
+./scripts/bootstrap_cloud.sh
 source .venv/bin/activate        # Windows PowerShell 請改用：.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
 ```
+> **支援 Antigravity Web Portal / 雲端環境即開即用：** 本倉庫已內置 `AGENTS.md` 及 `.agents/skills/` 專屬技能（`analyze-football-match` 與 `analyze-goalkeeping`）。下次在 **Antigravity 網頁版／雲端環境**開啟此倉庫並上載新比賽或龍門影片（或貼上 YouTube 連結），AI 就會自動載入完整分析流程、透過 `./scripts/bootstrap_cloud.sh` 配置環境、驗證疊圖、合成最高解像度精華合集並發佈上 GitHub！
+>
 > **自動硬件加速偵測：** 程式會自動偵測目前電腦最快的運算裝置（**NVIDIA CUDA → Apple Silicon MPS → CPU**）及最快的 FFmpeg H.264 編碼器（**VideoToolbox → NVENC → libx264**），轉到其他電腦運行完全毋須修改程式碼！
 
 ### 3. 本機預覽網頁
