@@ -431,6 +431,7 @@
       "end_str": "52:43",
       "duration": 34,
       "type": "goal",
+      "off_camera_goal": true,
       "team": "09FC",
       "half": 2,
       "left_gk_team": 1,
