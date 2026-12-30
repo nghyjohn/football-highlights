@@ -135,18 +135,18 @@ def complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=None)
     out = {int(f): [float(v[0]), float(v[1])] for f, v in ball_by_f.items()}
     cy_mid = W * 0.5
 
-    # 1. Bridge physically valid occluded pass/carry gaps between consecutive segments
+    # 1. Bridge physically valid occluded pass/carry gaps between consecutive segments (<= 2.2s)
     fs = sorted(out.keys())
     for k in range(len(fs) - 1):
         fa, fb = fs[k], fs[k + 1]
         dt = fb - fa
-        if dt <= 1 or dt > 14:
+        if dt <= 1 or dt > 22:
             continue
         xa, ya = out[fa]
         xb, yb = out[fb]
         dist = math.hypot(xb - xa, yb - ya)
         spd = dist / (dt * 0.1)
-        if 1.0 <= spd <= 26.0:
+        if 1.0 <= spd <= (26.0 if dt <= 14 else 18.0):
             # Smooth straight pass with gentle turf drag (slightly faster at launch, slower on arrival)
             for f in range(fa + 1, fb):
                 u = (f - fa) / float(dt)
@@ -156,6 +156,44 @@ def complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=None)
                     round(max(0.0, min(L, xa + (xb - xa) * s)), 2),
                     round(max(0.0, min(W, ya + (yb - ya) * s)), 2),
                 ]
+
+    # 1B. Possession-Carrier Memory Bridging (1.4s..4.2s occluded dribble by the SAME tracked player ID!)
+    fs = sorted(out.keys())
+    for k in range(len(fs) - 1):
+        fa, fb = fs[k], fs[k + 1]
+        dt = fb - fa
+        if 14 < dt <= 42:
+            xa, ya = out[fa]
+            xb, yb = out[fb]
+            pa = min(frame_players[fa], key=lambda p: math.hypot(p[3] - xa, p[4] - ya), default=None)
+            pb = min(frame_players[fb], key=lambda p: math.hypot(p[3] - xb, p[4] - yb), default=None)
+            if pa is not None and pb is not None and pa[0] == pb[0]:
+                if math.hypot(pa[3] - xa, pa[4] - ya) <= 2.8 and math.hypot(pb[3] - xb, pb[4] - yb) <= 3.2:
+                    pid_c = pa[0]
+                    c_pts = {}
+                    for f in range(fa, fb + 1):
+                        hit = [p for p in frame_players[f] if p[0] == pid_c]
+                        if hit:
+                            c_pts[f] = (hit[0][3], hit[0][4])
+                    if len(c_pts) >= max(4, int(dt * 0.55)):
+                        cfs = sorted(c_pts.keys())
+                        for f in range(fa + 1, fb):
+                            if f in c_pts:
+                                cx, cy = c_pts[f]
+                            else:
+                                prev_f = max((cf for cf in cfs if cf < f), default=cfs[0])
+                                next_f = min((cf for cf in cfs if cf > f), default=cfs[-1])
+                                u = (f - prev_f) / max(1.0, float(next_f - prev_f))
+                                cx = c_pts[prev_f][0] + (c_pts[next_f][0] - c_pts[prev_f][0]) * u
+                                cy = c_pts[prev_f][1] + (c_pts[next_f][1] - c_pts[prev_f][1]) * u
+                            f_fwd = min(fb, f + 3)
+                            if f_fwd in c_pts:
+                                dvx, dvy = c_pts[f_fwd][0] - cx, c_pts[f_fwd][1] - cy
+                                dn = math.hypot(dvx, dvy)
+                                if dn > 0.2:
+                                    cx += (dvx / dn) * 0.45
+                                    cy += (dvy / dn) * 0.45
+                            out[f] = [round(max(0.0, min(L, cx)), 2), round(max(0.0, min(W, cy)), 2)]
 
     # 2. Short ballistic coasting to a receiving player on non-goal occlusions (<= 0.5s)
     def seg_velocity(f_end):
@@ -248,11 +286,67 @@ def complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=None)
                     break
 
         # Step 3B: Otherwise, if the ball vanishes (or stalls dead on a post-shot shoe/shorts marker)
-        # inside the attacking box without ever reaching the goal line, complete the finishing shot!
+        # inside the attacking box — or at a breakaway attacker who sprints into the box — complete the finish!
         box_fs = [
             f for f in sorted(out.keys())
             if ((out[f][0] >= L - 28.0) if att_right else (out[f][0] <= 28.0))
         ]
+        # Ball-carrier breakaway memory: if the last pre-celebration ball ended on an attacker who sprints into the box
+        # (including pan handoff when carrier's ID splits across a fast camera pan)!
+        if (not bridged_goal) and (not box_fs) and out:
+            pre_fs = [f for f in sorted(out.keys()) if f < int(N * 0.85)]
+            f_end_all = pre_fs[-1] if pre_fs else max(out.keys())
+            xe, ye = out[f_end_all]
+            att_near = [
+                p for p in frame_players[f_end_all]
+                if p[1] == att_team_id and p[2] == 0 and math.hypot(p[3] - xe, p[4] - ye) <= 3.5
+            ]
+            if att_near:
+                carrier = min(att_near, key=lambda p: math.hypot(p[3] - xe, p[4] - ye))
+                cid = carrier[0]
+                c_run = []
+                last_cx, last_cy, last_cf = xe, ye, f_end_all
+                for f in range(f_end_all + 1, min(N, int(N * 0.88))):
+                    hit = [p for p in frame_players[f] if p[0] == cid]
+                    if hit:
+                        last_cx, last_cy, last_cf = hit[0][3], hit[0][4], f
+                        c_run.append((f, last_cx, last_cy))
+                    elif f - last_cf <= 10:
+                        cands_h = [
+                            p for p in frame_players[f]
+                            if p[1] == att_team_id and p[2] == 0
+                            and math.hypot(p[3] - last_cx, p[4] - last_cy) <= 10.0
+                            and ((p[3] > last_cx - 1.0) if att_right else (p[3] < last_cx + 1.0))
+                        ]
+                        if cands_h:
+                            nxt = min(cands_h, key=lambda p: math.hypot(p[3] - last_cx, p[4] - last_cy))
+                            cid = nxt[0]
+                            last_cx, last_cy, last_cf = nxt[3], nxt[4], f
+                            c_run.append((f, last_cx, last_cy))
+                in_box_run = [q for q in c_run if ((q[1] >= L - 17.5) if att_right else (q[1] <= 17.5))]
+                if not in_box_run:
+                    in_box_run = [q for q in c_run if ((q[1] >= L - 22.0) if att_right else (q[1] <= 22.0))]
+                if in_box_run:
+                    f_shot_c = in_box_run[min(len(in_box_run) - 1, 14)][0]
+                    for f_del in [f for f in list(out.keys()) if f > f_end_all]:
+                        del out[f_del]
+                    c_map = {q[0]: (q[1], q[2]) for q in c_run if q[0] <= f_shot_c}
+                    c_map[f_end_all] = (xe, ye)
+                    cfs = sorted(c_map.keys())
+                    for k_c in range(len(cfs) - 1):
+                        fa_c, fb_c = cfs[k_c], cfs[k_c + 1]
+                        xa_c, ya_c = c_map[fa_c]
+                        xb_c, yb_c = c_map[fb_c]
+                        for f in range(fa_c + 1, fb_c + 1):
+                            u = (f - fa_c) / max(1.0, float(fb_c - fa_c))
+                            out[f] = [
+                                round(max(0.0, min(L, xa_c + (xb_c - xa_c) * u)), 2),
+                                round(max(0.0, min(W, ya_c + (yb_c - ya_c) * u)), 2),
+                            ]
+                    box_fs = [
+                        f for f in sorted(out.keys())
+                        if ((out[f][0] >= L - 28.0) if att_right else (out[f][0] <= 28.0))
+                    ]
         if (not bridged_goal) and box_fs:
             # Trim any long dead-stationary tail (>= 1.2s moving < 0.65m) back to the exact kick moment!
             if len(box_fs) >= 13:
@@ -582,26 +676,57 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
             if any(occ_f[f] for f in range(bf0, bf1 + 1)):
                 continue
             pts_xy = [(nodes[k][0], nodes[k][1], nodes[k][2], nodes[k][3], nodes[k][4], nodes[k][5]) for k in blk]
+            # Trim isolated empty-grass noise nodes (> 6.5m from all players, not goal mouth, conf < 0.55) at chain ends!
+            while len(pts_xy) >= 3 and pts_xy[0][4] > 6.5 and pts_xy[0][3] < 0.55 and not is_goal_zone(pts_xy[0][1], pts_xy[0][2]):
+                pts_xy.pop(0)
+            while len(pts_xy) >= 3 and pts_xy[-1][4] > 6.5 and pts_xy[-1][3] < 0.55 and not is_goal_zone(pts_xy[-1][1], pts_xy[-1][2]):
+                pts_xy.pop()
+            if len(pts_xy) < 3:
+                continue
+            bf0, bf1 = pts_xy[0][0], pts_xy[-1][0]
             disp = math.hypot(pts_xy[-1][1] - pts_xy[0][1], pts_xy[-1][2] - pts_xy[0][2])
             min_dp = min(p[4] for p in pts_xy)
-            # Reject isolated far-from-all-players low-motion noise blocks
+            mean_cf_blk = sum(p[3] for p in pts_xy) / len(pts_xy)
+            far_frac = sum(1 for p in pts_xy if p[4] > 5.5) / len(pts_xy)
+            # Reject isolated far-from-all-players low-motion or low-conf open-turf stain noise blocks
             if disp < 2.2 and min_dp > 3.2:
                 continue
             if len(pts_xy) < 4 and min_dp > 4.0 and disp < 5.0:
                 continue
-            # Global cross-chain physical reachability: reject sock/shoe false chains that teleport > 34 m/s
-            # from an already-chosen higher-scoring ball trajectory!
+            if far_frac >= 0.55 and mean_cf_blk < 0.48 and min_dp > 3.0:
+                continue
+            # Global cross-chain physical reachability + motion-forecast memory guard!
             teleport = False
-            s_f, s_x, s_y = pts_xy[0][0], pts_xy[0][1], pts_xy[0][2]
-            e_f, e_x, e_y = pts_xy[-1][0], pts_xy[-1][1], pts_xy[-1][2]
+            s_f, s_x, s_y, _, s_dp, _ = pts_xy[0]
+            e_f, e_x, e_y, _, e_dp, _ = pts_xy[-1]
             for prev_ch in chosen_chains:
                 pf_e, px_e, py_e = prev_ch[-1][0], prev_ch[-1][1], prev_ch[-1][2]
                 pf_s, px_s, py_s = prev_ch[0][0], prev_ch[0][1], prev_ch[0][2]
                 if pf_e < s_f:
                     dt_s = (s_f - pf_e) * 0.1
-                    if math.hypot(s_x - px_e, s_y - py_e) / dt_s > 34.0:
+                    jump_d = math.hypot(s_x - px_e, s_y - py_e)
+                    if jump_d / dt_s > 34.0:
                         teleport = True
                         break
+                    # Motion-forecast guard: a secondary chain starting in empty grass (> 5.5m from all players)
+                    # must agree with the previous chain's forward velocity forecast (not teleport 40m opposite!)
+                    if s_dp > 5.5 and dt_s >= 0.4:
+                        k_v = max(0, len(prev_ch) - 4)
+                        dt_v = max(0.1, (prev_ch[-1][0] - prev_ch[k_v][0]) * 0.1)
+                        pvx = (px_e - prev_ch[k_v][1]) / dt_v
+                        pvy = (py_e - prev_ch[k_v][2]) / dt_v
+                        pspd = math.hypot(pvx, pvy)
+                        pred_x = px_e + pvx * min(dt_s, 2.5) * 0.85
+                        pred_y = py_e + pvy * min(dt_s, 2.5) * 0.85
+                        d_pred = math.hypot(s_x - pred_x, s_y - pred_y)
+                        if d_pred > 14.0 + 4.0 * dt_s:
+                            teleport = True
+                            break
+                        if pspd >= 3.5 and jump_d >= 12.0:
+                            cos_m = ((s_x - px_e) * pvx + (s_y - py_e) * pvy) / (jump_d * pspd)
+                            if cos_m < 0.15:
+                                teleport = True
+                                break
                 elif e_f < pf_s:
                     dt_s = (pf_s - e_f) * 0.1
                     if math.hypot(px_s - e_x, py_s - e_y) / dt_s > 34.0:
@@ -705,6 +830,50 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
             ball_by_f[f] = [round(max(0.0, min(L, float(px))), 2), round(max(0.0, min(W, float(py))), 2)]
 
     return complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=clip_meta)
+
+
+def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf):
+    """
+    Detect painted white turf stains / paper scraps mistaken for a football!
+      1. Flat horizontal oval shape check (oblique turf stains have w/h > 1.50; real spherical balls ~1.0).
+      2. Temporal ground-persistence check: project the exact same pitch point (wx, wy) into frames
+         +-0.6s and +-1.2s away — if a bright neutral white spot sits on that exact same spot of grass
+         both before and after frame `fi`, it is a stationary stain on the ground, NOT a moving ball!
+    """
+    if bh > 0 and (bw / float(bh)) > 1.50 and cf < 0.55:
+        return True
+    N = len(frames_bgr)
+    if N < 12 or cf >= 0.72:
+        return False
+    hits = 0
+    checked = 0
+    for df in (-12, -6, 6, 12):
+        f2 = fi + df
+        if f2 < 0 or f2 >= N or H_p2i_list[f2] is None:
+            continue
+        fr2 = frames_bgr[f2]
+        fh2, fw2 = fr2.shape[:2]
+        q = H_p2i_list[f2] @ np.array([wx, wy, 1.0], dtype=np.float64)
+        if q[2] <= 1e-5:
+            continue
+        uu, vv = q[0] / q[2], q[1] / q[2]
+        ud, vd = distort_px_batch([uu], [vv], fw2, fh2, k1_list[f2])
+        u2, v2 = int(round(float(ud[0]))), int(round(float(vd[0])))
+        r_out = 30
+        if not (r_out <= u2 < fw2 - r_out and r_out <= v2 < fh2 - r_out):
+            continue
+        checked += 1
+        patch = fr2[v2 - r_out:v2 + r_out, u2 - r_out:u2 + r_out]
+        hsv = cv2.cvtColor(patch, cv2.COLOR_BGR2HSV)
+        v_ch = hsv[:, :, 2].astype(np.float32)
+        s_ch = hsv[:, :, 1]
+        mask_in = np.zeros(v_ch.shape, dtype=bool)
+        mask_in[r_out - 12:r_out + 12, r_out - 12:r_out + 12] = True
+        ring_med = float(np.median(v_ch[~mask_in]))
+        white_cnt = int(np.sum((v_ch[mask_in] >= max(145.0, ring_med + 26.0)) & (s_ch[mask_in] <= 68)))
+        if white_cnt >= 14:
+            hits += 1
+    return checked >= 2 and hits >= 2
 
 
 def undistort_px(px, py, W, H, k1=0.0, k2=0.0):
@@ -1465,6 +1634,8 @@ class FullPitchTracker:
                             continue
                         wx, wy = _proj_pt(bpx, bpy)
                         if wx is not None and -1.0 <= wx <= self.L + 1.0 and 0.5 <= wy <= self.W - 0.8:
+                            if is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, i, wx, wy, bw, bh, cf):
+                                continue  # reject painted white ground stains persistent at +-0.6s/+-1.2s!
                             balls.append((bpx, bpy, wx, wy, cf))
 
             # Bottom-occlusion foot recovery: when a rear player's legs are hidden behind a closer player's

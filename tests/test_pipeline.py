@@ -28,6 +28,7 @@ from match_tactics_tracker import (
     build_pitch_line_samples,
     complete_occluded_ball_paths,
     distort_px_batch,
+    is_static_turf_stain,
     sample_orange_blue,
     smooth_1d,
     solve_physics_ball_trajectory,
@@ -344,4 +345,38 @@ def test_gk_warm_cleat_ball_rejector():
     # White football (H=0, S=10, V=235) must NOT be rejected
     white = cv2.cvtColor(np.full((60, 60, 3), [0, 10, 235], dtype=np.uint8), cv2.COLOR_HSV2BGR)
     assert is_warm_cleat_patch(white, 10, 10, 50, 50) is False
+
+
+def test_turf_stain_rejector_and_ball_forecast_guard():
+    import cv2
+
+    # 1. Static white stain sitting on green turf across +-0.6s/+-1.2s must be rejected
+    N_fr = 30
+    green = cv2.cvtColor(np.full((200, 200, 3), [55, 110, 110], dtype=np.uint8), cv2.COLOR_HSV2BGR)
+    frames_stain = [green.copy() for _ in range(N_fr)]
+    for fr in frames_stain:
+        cv2.circle(fr, (100, 100), 6, (235, 235, 235), -1)
+    H_id = [np.eye(3, dtype=np.float64) for _ in range(N_fr)]
+    k1_0 = [0.0] * N_fr
+    assert is_static_turf_stain(frames_stain, H_id, k1_0, 15, 100.0, 100.0, 18, 18, 0.35) is True
+
+    # 2. Real moving ball (present ONLY at frame 15, plain grass at +-6/+-12) must NOT be rejected
+    frames_move = [green.copy() for _ in range(N_fr)]
+    cv2.circle(frames_move[15], (100, 100), 6, (235, 235, 235), -1)
+    assert is_static_turf_stain(frames_move, H_id, k1_0, 15, 100.0, 100.0, 18, 18, 0.35) is False
+
+    # 3. Ball motion-forecast guard rejects an empty-grass secondary chain 40m off the forward forecast
+    N = 120
+    L, W = 101.2, 62.0
+    frame_players = [[[1, 1, 0, max(15.0, 60.0 - 0.5 * f), 45.0]] for f in range(N)]
+    frame_raw_balls = [[] for _ in range(N)]
+    # Primary real ball moving left along near wing (x=60 -> 45, y=45) on frames 0..30
+    for f in range(0, 31):
+        frame_raw_balls[f].append((0, 0, 60.0 - 0.5 * f, 45.0, 0.72))
+    # Rogue stain chain starting at frame 60 in empty grass at (2.0, 15.0) moving BACKWARD (+X)
+    for f in range(60, 72):
+        frame_raw_balls[f].append((0, 0, 2.0 + 0.8 * (f - 60), 15.0 + 0.4 * (f - 60), 0.32))
+    traj = solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W)
+    # Rogue empty-grass chain at y~15 must be completely rejected!
+    assert all(xy[1] > 35.0 for xy in traj.values())
 

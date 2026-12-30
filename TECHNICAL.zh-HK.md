@@ -40,7 +40,7 @@
 | :--- | :--- | :--- |
 | **`FFmpeg` / `ffprobe`** | 萬能指令列剪片及影片格式檢查工具 | 剪輯精華、抽取 10 fps 畫面、**無損合併最高解像度 4K/1440p 完整精華合集**，以及檢查影片解像度與位元率 |
 | **`Node.js`** | JavaScript 執行環境 | 讓 `pipeline/audit_data.py` 自動檢查 `index.html`、`match.html`、`gk.html` 內的 JavaScript 有否語法錯誤 |
-| **`pytest`** | Python 自動化測試工具 | 在 ~1 秒內跑完 17 項單元測試（足球物理、球證過濾、徑向去畸變與多錨點融合、校正助手、龍門關鍵點快取與波鞋過濾、剛性骨骼、雲端技能、私隱檢查） |
+| **`pytest`** | Python 自動化測試工具 | 在 ~1 秒內跑完 18 項單元測試（足球物理、草地白斑過濾與預測記憶、球證過濾、徑向去畸變與多錨點融合、校正助手、龍門關鍵點快取與波鞋過濾、剛性骨骼、雲端技能、私隱檢查） |
 | **`pip-audit`** | Python 套件漏洞掃描器 | 每週自動將所有已安裝 Python 套件比對 PyPI / OSV 的 **CVE**（已知安全漏洞）資料庫（排除未用到且上游未修補嘅 Pillow TIFF `CVE-2026-137940`） |
 | **`bandit`** | 靜態程式碼安全掃描器（**SAST**） | 掃描 `pipeline/` 內所有 Python 程式碼，揪出高危寫法（如指令注入、寫死密碼等） |
 | **GitHub Pages** | GitHub 內置免費靜態網站託管服務 | 託管 `index.html`、`match.html`、`gk.html` 及輕量級 JSON 數據（總計 `< 5 MB`） |
@@ -135,8 +135,8 @@ flowchart LR
     GKStitch --> Stable["穩定 2D 戰術板 (每隊 <=11 人、長效 ID)"]
 ```
 
-### 步驟 5：物理足球軌跡求解（`solve_physics_ball_trajectory`）
-YOLO 常把白波褲、螢光黃波襪或草地白點誤當足球。我們用 **二階 Viterbi 動態規劃**（在所有候選球點之間找出最符合真實物理的唯一最佳路線）：
+### 步驟 5：物理足球軌跡求解、草地白斑過濾與帶波記憶（`solve_physics_ball_trajectory`）
+YOLO 常把白波褲、螢光黃波襪或**草地上嘅白色污漬／油漆斑**誤當足球。進入求解前，**`is_static_turf_stain()`** 會將每個候選球點 `(wx, wy)` 投影到前後 `±0.6 秒` 及 `±1.2 秒` 畫面（並踢走扁平橢圓 `w/h > 1.50`）——只要同一個草地位置前後都係固定白斑就即時過濾。其後由 **二階 Viterbi 動態規劃** 配合**足球運動方向預測保護**（拒絕偏離速度預測嘅空草地亂跳段）及**帶波球員記憶**（遇遮擋最長 `4.2 秒` 自動跟隨帶波單刀球員直至起腳入網）：
 
 ```mermaid
 flowchart LR
@@ -193,7 +193,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     Gate["發佈前快速攔截關卡\n(audit --strict + pytest)"] --> Rel["製作高畫質合集\n並上載 GitHub Release"]
-    Trigger["每次 Push / PR / 逢星期一排程"] --> J1["工作 1：程式碼安全及測試\n- Bandit 靜態安全掃描\n- audit_data.py (私隱、密鑰、格式、JS)\n- pytest (17 項單元與物理測試)"]
+    Trigger["每次 Push / PR / 逢星期一排程"] --> J1["工作 1：程式碼安全及測試\n- Bandit 靜態安全掃描\n- audit_data.py (私隱、密鑰、格式、JS)\n- pytest (18 項單元與物理測試)"]
     Trigger --> J2["工作 2：依賴套件漏洞掃描\n- pip-audit 比對 PyPI / OSV CVE 資料庫"]
     Dep["每週 Dependabot\n(星期一 04:00 UTC)"] --> PR["分組安全及套件版本 PR (python-deps & actions-deps)"]
 ```

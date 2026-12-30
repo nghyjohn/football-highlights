@@ -40,7 +40,7 @@ You don't need a computer-vision degree to understand this stack. Here is what e
 | :--- | :--- | :--- |
 | **`FFmpeg` / `ffprobe`** | Universal command-line video editor & inspector | Cuts clips, extracts 10 fps frames, builds **lossless combined 4K/1440p highlight reels**, and probes video resolution/bitrate |
 | **`Node.js`** | JavaScript runtime | Lets `pipeline/audit_data.py` check inline JavaScript in `index.html`, `match.html`, and `gk.html` for syntax bugs |
-| **`pytest`** | Automated Python test runner | Runs our 17 unit tests (ball physics, referee filter, radial undistort & multi-anchor blend, calibration helper, GK keypoint cache & cleat rejector, rigid-bone biomechanics, cloud skills, privacy check) in ~1 second |
+| **`pytest`** | Automated Python test runner | Runs our 18 unit tests (ball physics, turf-stain rejector & forecast memory, referee filter, radial undistort & multi-anchor blend, calibration helper, GK keypoint cache & cleat rejector, rigid-bone biomechanics, cloud skills, privacy check) in ~1 second |
 | **`pip-audit`** | Python security vulnerability scanner | Checks all installed Python libraries against the PyPI / OSV **CVE** (known security vulnerability) database every week (ignoring unpatched unused Pillow TIFF `CVE-2026-137940`) |
 | **`bandit`** | Static code security analyzer (**SAST**) | Scans our Python scripts in `pipeline/` for risky coding patterns (command injection, hardcoded passwords, etc.) |
 | **GitHub Pages** | Free static website host built into GitHub | Hosts `index.html`, `match.html`, `gk.html`, and lightweight JSON files (`< 5 MB` total) |
@@ -135,8 +135,8 @@ flowchart LR
     GKStitch --> Stable["Stable 2D Pitch (<= 11/team, Long IDs)"]
 ```
 
-### Stage 5: Physics Ball Solver (`solve_physics_ball_trajectory`)
-YOLO often mistakes white shorts, bright yellow socks, or turf spots for a football. We solve the true ball path using **2nd-Order Viterbi DP** (a dynamic-programming pathfinder that tests thousands of possible ball sequences and picks the single most physically realistic path):
+### Stage 5: Physics Ball Solver, Turf-Stain Rejection & Carrier Memory (`solve_physics_ball_trajectory`)
+YOLO often mistakes white shorts, bright yellow socks, or **painted white ground stains** for a football. Before the solver runs, **`is_static_turf_stain()`** projects every candidate ball's ground point `(wx, wy)` into frames `±0.6 s` and `±1.2 s` away (plus rejects flat horizontal ovals `w/h > 1.50`) — if a bright neutral white spot stays painted on the exact same patch of turf, it is dropped immediately. Then our **2nd-Order Viterbi DP** enforces **ball motion-forecast continuity** across secondary chains (blocking empty-grass teleports off the velocity cone) and **possession-carrier memory** (smoothly following a tracked breakaway dribbler across occlusions up to `4.2 s` into the finishing shot):
 
 ```mermaid
 flowchart LR
@@ -193,7 +193,7 @@ flowchart LR
 ```mermaid
 flowchart LR
     Gate["Fail-Fast Pre-Publish Gate\n(audit --strict + pytest)"] --> Rel["Build Combined High-Res Reel\n& Upload GitHub Release"]
-    Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (17 Unit & Physics Tests)"]
+    Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (18 Unit & Physics Tests)"]
     Trigger --> J2["Job 2: Dependency CVE Scan\n- pip-audit vs PyPI / OSV Advisories"]
     Dep["Weekly Dependabot\n(Monday 04:00 UTC)"] --> PR["Grouped Security & Version PRs (python-deps & actions-deps)"]
 ```
