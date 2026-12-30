@@ -53,7 +53,7 @@ python3 pipeline/gk_ik_3d_solver.py \
   --only 1,8 \
   --overlay-out tmp_work/<YYYYMMDD>/verify_gk_overlay.mp4
 ```
-3. **Visually verify** `verify_gk_overlay.mp4` (check both camera-view reprojection error `<= 10 px` AND side-view forward lean — keeper must lean forward when crouching/preparing for a save, never backward, and bones must stay rigid with `torso CV < 0.05`).
+3. **Visually verify** `verify_gk_overlay.mp4` (check camera-view reprojection error `<= 10 px`, side-view forward lean on ready stances, **zero upside-down / head-vs-feet swaps during dive rolls**, **zero root jumps onto background players**, and rigid bones with `torso CV < 0.05`).
 4. Once verified, re-run without `--only` for all clips.
 *(Optional: if synced Match Cam footage also exists, fuse with `pipeline/gk_mocap_tier3_stereo.py`.)*
 

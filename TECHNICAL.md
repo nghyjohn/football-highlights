@@ -40,7 +40,7 @@ You don't need a computer-vision degree to understand this stack. Here is what e
 | :--- | :--- | :--- |
 | **`FFmpeg` / `ffprobe`** | Universal command-line video editor & inspector | Cuts clips, extracts 10 fps frames, builds **lossless combined 4K/1440p highlight reels**, and probes video resolution/bitrate |
 | **`Node.js`** | JavaScript runtime | Lets `pipeline/audit_data.py` check inline JavaScript in `index.html`, `match.html`, and `gk.html` for syntax bugs |
-| **`pytest`** | Automated Python test runner | Runs our 11 unit tests (ball physics, referee filter, rigid-bone biomechanics, privacy check) in ~1 second |
+| **`pytest`** | Automated Python test runner | Runs our 12 unit tests (ball physics, referee filter, rigid-bone biomechanics, cloud skills, privacy check) in ~1 second |
 | **`pip-audit`** | Python security vulnerability scanner | Checks all installed Python libraries against the PyPI / OSV **CVE** (known security vulnerability) database every week |
 | **`bandit`** | Static code security analyzer (**SAST**) | Scans our Python scripts in `pipeline/` for risky coding patterns (command injection, hardcoded passwords, etc.) |
 | **GitHub Pages** | Free static website host built into GitHub | Hosts `index.html`, `match.html`, `gk.html`, and lightweight JSON files (`< 5 MB` total) |
@@ -171,15 +171,16 @@ Off-the-shelf 3D pose estimators guess depth from a single camera, causing skele
 
 ```mermaid
 flowchart LR
-    Clip["4K Behind-Goal Fisheye Clip"] --> Calib["Equidistant Fisheye Calibration\n(Goalposts + 6yd/18yd Box)"]
-    Calib --> Pose2D["YOLO11m-Pose 4K Keypoints\n+ 3D Gravity Ball Tracker"]
-    Pose2D --> IK["Rigid-Bone 2D-IK Solver\n(Fixed Human Bone Lengths +\nMinimize 4K Pixel Error)"]
-    IK --> Bio["Biomechanics Filter\n(No Hyper-Extension +\nTurf Ground Contact >= 4 cm)"]
-    Bio --> View3D["gk.html 3D Interactive Lab\n(6 Camera Views, 30 fps Sync)"]
+    Clip["4K Behind-Goal\nFisheye Clip"] --> Calib["Fisheye Calib +\nRoot De-Spiker"]
+    Calib --> Pose2D["YOLO11m-Pose 4K\n+ Anti-Inversion Guard"]
+    Pose2D --> IK["Rigid-Bone 2D-IK\n(Fixed Bones, ±93 deg Roll,\nJoint-Angle Interp)"]
+    IK --> Bio["Biomechanics Filter\n(Turf >= 4 cm,\nSpeed <= 8.4 m/s)"]
+    Bio --> View3D["gk.html 3D Lab\n(6 Views, 30 fps)"]
 ```
 
-- **IK (Inverse Kinematics) in Plain English:** Instead of letting joints float freely, we lock every bone to real human lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m`) and rotate the joints until the 3D skeleton's shadow lands right on top of the 4K video pixels (`~1.4–10 px` accuracy).
+- **IK (Inverse Kinematics) in Plain English:** Instead of letting joints float freely, we lock every bone to real human lengths (torso `0.53 m`, upper arm `0.30 m`, forearm `0.27 m`, thigh `0.42 m`, shin `0.41 m`) and rotate the joints until the 3D skeleton's shadow lands right on top of the 4K video pixels (`~1.2–3.9 px` accuracy).
 - **Why Forward Lean Works Automatically:** Because a rigid `0.53 m` torso looks shorter on camera when you crouch forward (perspective foreshortening), the IK optimizer *must* tilt the torso forward (`+25° to +38°`) to match the real 4K shoulder & hip pixels!
+- **Anti-Inversion & Background-Player De-Spiking (Dives & Rolls):** During a fast dive roll, pose detectors can briefly mistake bright white socks for a head (180° flip) or jump onto a background defender. Our solver runs a bidirectional trajectory **de-spiker** before 4K cropping, locks mid-dive torso orientation for up to `2.5 s` until the keeper recovers upright, bounds lateral roll to `±93°`, adds a head-above-feet gravity prior, smoothly interpolates joint angles across rejected dive-roll frames, and clamps root speed (`≤ 8.4 m/s`).
 
 ---
 
@@ -187,13 +188,13 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (11 Unit & Physics Tests)"]
+    Trigger["Push / PR / Weekly Monday Cron"] --> J1["Job 1: Code Security & Tests\n- Bandit SAST scan\n- audit_data.py (Privacy, Secrets, Schema, JS)\n- pytest (12 Unit & Physics Tests)"]
     Trigger --> J2["Job 2: Dependency CVE Scan\n- pip-audit vs PyPI / OSV Advisories"]
     Dep["Weekly Dependabot\n(Monday 04:00 UTC)"] --> PR["Automatic Security & Version Update PRs"]
 ```
 
 - **Combined Highest-Res Highlight Reel (`pipeline/build_combined_reel.py`):** Reads exact clip order from `stats.json`. When clips share codec/resolution and fit safely under GitHub Releases' 2 GB cap (`≤ 1.94 GB`), FFmpeg uses **lossless stream-copy (`-c copy`)** in a few seconds with zero quality loss. Otherwise it encodes at the highest H.264 bitrate that fits under `1.94 GB` with `+faststart` for instant browser playback.
-- **Privacy & Integrity Guard (`pipeline/audit_data.py`):** Automatically blocks any `/Users/` or `/home/` path leaks, secret tokens, duplicate player IDs, `> 11` players/team, teleporting goalkeepers, or broken HTML/JS syntax.
+- **Privacy & Integrity Guard (`pipeline/audit_data.py`):** Automatically blocks any `/Users/` or `/home/` path leaks, secret tokens, duplicate player IDs, `> 11` players/team, teleporting goalkeepers, upside-down 3D GK skeletons, GK root jump spikes (`> 0.45 m/frame`), or broken HTML/JS syntax.
 
 ---
 
