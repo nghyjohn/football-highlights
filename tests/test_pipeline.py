@@ -379,7 +379,7 @@ def test_turf_stain_rejector_and_ball_forecast_guard():
     cv2.circle(frames_line[15], (100, 107), 5, (30, 35, 30), -1)  # cast shadow under spherical ball
     assert is_static_turf_stain(frames_line, H_id, k1_0, 15, 100.0, 100.0, 16, 16, 0.45) is False
 
-    # 3. Ball motion-forecast guard rejects an empty-grass secondary chain 40m off the forward forecast
+    # 3. Ball motion-forecast guard rejects an empty-grass low-conf secondary chain 40m off forecast
     N = 120
     L, W = 101.2, 62.0
     frame_players = [[[1, 1, 0, max(15.0, 60.0 - 0.5 * f), 45.0]] for f in range(N)]
@@ -393,6 +393,30 @@ def test_turf_stain_rejector_and_ball_forecast_guard():
     traj = solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W)
     # Rogue empty-grass chain at y~15 must be completely rejected!
     assert all(xy[1] > 35.0 for xy in traj.values())
+
+    # 4. Self-frame homography stain check still catches a stain even if blended (wx, wy) is offset by 30px
+    assert is_static_turf_stain(
+        frames_stain, H_id, k1_0, 15, 130.0, 130.0, 18, 18, 0.35, bpx=100.0, bpy=100.0
+    ) is True
+
+    # 5. Verified high-confidence cross-field pass to opposite wing is preserved & bridged cleanly!
+    N2 = 130
+    fp2 = [[] for _ in range(N2)]
+    fb2 = [[] for _ in range(N2)]
+    for f in range(N2):
+        # Carrier #1 runs down left wing (y=48) from x=55 -> x=25
+        cx = max(25.0, 55.0 - 0.35 * f)
+        fp2[f].append([1, 1, 0, cx, 48.0])
+        # Opposite-wing winger #2 waits near right wing box (x=10, y=18)
+        fp2[f].append([2, 1, 0, 10.0, 18.0])
+    for f in range(0, 35):
+        fb2[f].append((0, 0, 55.0 - 0.35 * f, 48.0, 0.72))
+    # After 4.5s carry + cross-field pass across pan, high-conf ball arrives on opposite wing (y=18)
+    for f in range(80, 92):
+        fb2[f].append((0, 0, 11.0 - 0.2 * (f - 80), 20.0 - 0.3 * (f - 80), 0.75))
+    traj2 = solve_physics_ball_trajectory(fb2, fp2, L, W)
+    assert 85 in traj2 and traj2[85][1] < 24.0, "High-conf cross-field ball on opposite wing must be preserved"
+    assert 65 in traj2 and 22.0 < traj2[65][1] < 46.0, "Cross-field pass flight must be bridged cleanly"
 
 
 def test_bilingual_switch_and_no_auto_hidden_sections():

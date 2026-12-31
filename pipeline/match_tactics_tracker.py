@@ -146,12 +146,11 @@ def complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=None)
         xb, yb = out[fb]
         dist = math.hypot(xb - xa, yb - ya)
         spd = dist / (dt * 0.1)
-        if 1.0 <= spd <= (26.0 if dt <= 14 else 18.0):
-            # Smooth straight pass with gentle turf drag (slightly faster at launch, slower on arrival)
+        if (0.2 <= spd <= (26.0 if dt <= 14 else 18.0)) or (dist <= 3.5 and dt <= 16):
+            # Smooth straight pass or close control with gentle turf drag
             for f in range(fa + 1, fb):
                 u = (f - fa) / float(dt)
-                # Mild ease-out s(u) = u + 0.12 * u * (1 - u) mimics turf friction deceleration
-                s = u + 0.12 * u * (1.0 - u)
+                s = u + (0.12 * u * (1.0 - u) if spd >= 3.0 else 0.0)
                 out[f] = [
                     round(max(0.0, min(L, xa + (xb - xa) * s)), 2),
                     round(max(0.0, min(W, ya + (yb - ya) * s)), 2),
@@ -194,6 +193,82 @@ def complete_occluded_ball_paths(ball_by_f, frame_players, L, W, clip_meta=None)
                                     cx += (dvx / dn) * 0.45
                                     cy += (dvy / dn) * 0.45
                             out[f] = [round(max(0.0, min(L, cx)), 2), round(max(0.0, min(W, cy)), 2)]
+
+    # 1C. Carrier Dribble + Long Cross-Field Pass Bridging (2.2s..5.5s gap when a player carries
+    #     across a camera pan and switches the ball cleanly to the opposite wing!)
+    fs = sorted(out.keys())
+    for k in range(len(fs) - 1):
+        fa, fb = fs[k], fs[k + 1]
+        dt = fb - fa
+        if 22 < dt <= 55:
+            xa, ya = out[fa]
+            xb, yb = out[fb]
+            dist_tot = math.hypot(xb - xa, yb - ya)
+            avg_spd = dist_tot / (dt * 0.1)
+            if dist_tot < 15.0 or not (4.5 <= avg_spd <= 22.0):
+                continue
+            pa = min(
+                (p for p in frame_players[fa] if p[2] == 0),
+                key=lambda p: math.hypot(p[3] - xa, p[4] - ya),
+                default=None,
+            )
+            if pa is None or math.hypot(pa[3] - xa, pa[4] - ya) > 3.2:
+                continue
+            # Trace carrier forward (with pan handoff) up to fb - 12 frames
+            cid, cteam = pa[0], pa[1]
+            c_pts = {fa: (xa, ya)}
+            lcx, lcy, lcf = pa[3], pa[4], fa
+            for f in range(fa + 1, fb - 10):
+                hit = [p for p in frame_players[f] if p[0] == cid]
+                if hit:
+                    lcx, lcy, lcf = hit[0][3], hit[0][4], f
+                    c_pts[f] = (lcx, lcy)
+                elif f - lcf <= 10:
+                    cands_h = [
+                        p for p in frame_players[f]
+                        if p[1] == cteam and p[2] == 0
+                        and math.hypot(p[3] - lcx, p[4] - lcy) <= 10.0
+                    ]
+                    if cands_h:
+                        nxt = min(cands_h, key=lambda p: math.hypot(p[3] - lcx, p[4] - lcy))
+                        cid = nxt[0]
+                        lcx, lcy, lcf = nxt[3], nxt[4], f
+                        c_pts[f] = (lcx, lcy)
+            # Pick optimal pass-release frame f_kick where pass speed to (xb, yb) is closest to ~16 m/s
+            best_fk, best_err = None, 1e9
+            for fk, (kx, ky) in c_pts.items():
+                dt_p = (fb - fk) * 0.1
+                if dt_p < 1.2:
+                    continue
+                p_spd = math.hypot(xb - kx, yb - ky) / dt_p
+                if 11.5 <= p_spd <= 25.0:
+                    err = abs(p_spd - 16.0)
+                    if err < best_err:
+                        best_err = err
+                        best_fk = fk
+            if best_fk is not None:
+                # 1) Carrier dribble phase: fa -> best_fk
+                cfs = sorted(f for f in c_pts.keys() if f <= best_fk)
+                for kc in range(len(cfs) - 1):
+                    f1c, f2c = cfs[kc], cfs[kc + 1]
+                    x1c, y1c = c_pts[f1c]
+                    x2c, y2c = c_pts[f2c]
+                    for f in range(f1c + 1, f2c + 1):
+                        u = (f - f1c) / max(1.0, float(f2c - f1c))
+                        out[f] = [
+                            round(max(0.0, min(L, x1c + (x2c - x1c) * u)), 2),
+                            round(max(0.0, min(W, y1c + (y2c - y1c) * u)), 2),
+                        ]
+                # 2) Diagonal pass flight phase: best_fk -> fb
+                xk, yk = out[best_fk]
+                dt_pass = fb - best_fk
+                for f in range(best_fk + 1, fb):
+                    u = (f - best_fk) / float(dt_pass)
+                    s = u + 0.10 * u * (1.0 - u)
+                    out[f] = [
+                        round(max(0.0, min(L, xk + (xb - xk) * s)), 2),
+                        round(max(0.0, min(W, yk + (yb - yk) * s)), 2),
+                    ]
 
     # 2. Short ballistic coasting to a receiving player on non-goal occlusions (<= 0.5s)
     def seg_velocity(f_end):
@@ -517,11 +592,11 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
                 break
             if math.hypot(nodes[idx][1] - wx, nodes[idx][2] - wy) < 1.5:
                 if cf > nodes[idx][3]:
-                    nodes[idx] = (fi, wx, wy, cf, dp, (dp <= 2.8) or is_goal_zone(wx, wy))
+                    nodes[idx] = (fi, wx, wy, cf, dp, (dp <= 2.2) or is_goal_zone(wx, wy))
                 merged_same = True
                 break
         if not merged_same:
-            nodes.append((fi, wx, wy, cf, dp, (dp <= 2.8) or is_goal_zone(wx, wy)))
+            nodes.append((fi, wx, wy, cf, dp, (dp <= 2.2) or is_goal_zone(wx, wy)))
 
     M = len(nodes)
     if M < 2:
@@ -700,6 +775,7 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
             disp = math.hypot(pts_xy[-1][1] - pts_xy[0][1], pts_xy[-1][2] - pts_xy[0][2])
             min_dp = min(p[4] for p in pts_xy)
             mean_cf_blk = sum(p[3] for p in pts_xy) / len(pts_xy)
+            max_cf_blk = max(p[3] for p in pts_xy)
             far_frac = sum(1 for p in pts_xy if p[4] > 5.5) / len(pts_xy)
             # Reject isolated far-from-all-players low-motion or low-conf open-turf stain noise blocks
             if disp < 3.0 and min_dp > 2.8:
@@ -714,6 +790,9 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
             teleport = False
             s_f, s_x, s_y, _, s_dp, _ = pts_xy[0]
             e_f, e_x, e_y, _, e_dp, _ = pts_xy[-1]
+            # High-confidence verified ball chains (>=4 frames & peak conf >=0.58) can legitimately
+            # appear on the opposite wing after a long cross-field pass (>2.5s gap) — never kill them!
+            is_verified_ball = (len(pts_xy) >= 4 and max_cf_blk >= 0.58 and mean_cf_blk >= 0.44)
             for prev_ch in chosen_chains:
                 pf_e, px_e, py_e = prev_ch[-1][0], prev_ch[-1][1], prev_ch[-1][2]
                 pf_s, px_s, py_s = prev_ch[0][0], prev_ch[0][1], prev_ch[0][2]
@@ -723,9 +802,10 @@ def solve_physics_ball_trajectory(frame_raw_balls, frame_players, L, W, clip_met
                     if jump_d / dt_s > 34.0:
                         teleport = True
                         break
-                    # Motion-forecast guard: a secondary chain starting in empty grass (> 5.5m from all players)
-                    # must agree with the previous chain's forward velocity forecast (not teleport 40m opposite!)
-                    if s_dp > 5.5 and dt_s >= 0.4:
+                    # Motion-forecast guard: only block low-confidence empty-grass noise chains (> 5.5m
+                    # from players) that teleport wildly off-forecast within <= 3.5s (never kill verified
+                    # cross-field switches to the opposite wing!)
+                    if (not is_verified_ball) and s_dp > 5.5 and 0.4 <= dt_s <= 3.5:
                         k_v = max(0, len(prev_ch) - 4)
                         dt_v = max(0.1, (prev_ch[-1][0] - prev_ch[k_v][0]) * 0.1)
                         pvx = (px_e - prev_ch[k_v][1]) / dt_v
@@ -869,10 +949,13 @@ def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf
 
     fr0 = frames_bgr[fi]
     fh0, fw0 = fr0.shape[:2]
+    # Use exact self-frame homography inv(H_p2i[fi]) when (bpx, bpy) is known so that
+    # H_p2i[f2] @ inv(H_p2i[fi]) cancels multi-anchor blend offsets and lands within 1-3px of the stain!
+    wx_proj, wy_proj = float(wx), float(wy)
     if bpx is None or bpy is None:
         if H_p2i_list[fi] is None:
             return False
-        q0 = H_p2i_list[fi] @ np.array([wx, wy, 1.0], dtype=np.float64)
+        q0 = H_p2i_list[fi] @ np.array([wx_proj, wy_proj, 1.0], dtype=np.float64)
         if q0[2] <= 1e-5:
             return False
         u0_u, v0_u = q0[0] / q0[2], q0[1] / q0[2]
@@ -880,6 +963,14 @@ def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf
         u0, v0 = int(round(float(ud0[0]))), int(round(float(vd0[0])))
     else:
         u0, v0 = int(round(float(bpx))), int(round(float(bpy)))
+        if H_p2i_list[fi] is not None:
+            try:
+                u0_u, v0_u = undistort_px(float(bpx), float(bpy), fw0, fh0, k1_list[fi], 0.0)
+                p_self = np.linalg.inv(H_p2i_list[fi]) @ np.array([u0_u, v0_u, 1.0], dtype=np.float64)
+                if abs(p_self[2]) > 1e-8:
+                    wx_proj, wy_proj = float(p_self[0] / p_self[2]), float(p_self[1] / p_self[2])
+            except np.linalg.LinAlgError:
+                pass
 
     r = max(5, min(14, int(round(0.75 * max(bw, bh)))))
     r_ring = r + 6
@@ -915,10 +1006,10 @@ def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf
     delta0 = T_core - ring_gray_med0
     abs_d0 = np.abs(delta0)
     peak_d0 = float(np.max(abs_d0))
-    sig_mask = abs_d0 >= max(14.0, 0.52 * peak_d0)
-    has_sig = (peak_d0 >= 14.0) and (int(np.sum(sig_mask)) >= 2)
+    sig_mask = abs_d0 >= max(11.0, 0.50 * peak_d0)
+    has_sig = (peak_d0 >= 11.0) and (int(np.sum(sig_mask)) >= 2)
     c_now_sig = float(np.mean(delta0[sig_mask])) if has_sig else 0.0
-    if abs(c_now_sig) < 14.0:
+    if abs(c_now_sig) < 11.0:
         has_sig = False
 
     # Reference offsets spanning +-0.6s, +-1.2s, +-2.4s (catches stains even right after fast camera pans!)
@@ -942,7 +1033,7 @@ def is_static_turf_stain(frames_bgr, H_p2i_list, k1_list, fi, wx, wy, bw, bh, cf
             continue
         fr2 = frames_bgr[f2]
         fh2, fw2 = fr2.shape[:2]
-        q = H_p2i_list[f2] @ np.array([wx, wy, 1.0], dtype=np.float64)
+        q = H_p2i_list[f2] @ np.array([wx_proj, wy_proj, 1.0], dtype=np.float64)
         if q[2] <= 1e-5:
             continue
         uu, vv = q[0] / q[2], q[1] / q[2]
