@@ -303,15 +303,16 @@ def render_tracked_match_framing(
     calib_json: Path,
     out_w: int = 2560,
     out_h: int = 1440,
-    max_zoom: float = 1.28,
+    max_zoom: float = 1.30,
 ) -> None:
     """
     Post-tracking intelligent 1440p Match web framing driven by tracked 2D ball + active
-    attacking/defending players from `tactics_*.json` projected back onto the 4K camera frame.
-    Automatically widens whenever far-side runners expand the play and falls back smoothly
-    to motion centroid if homography is unavailable on a frame.
+    nearby players + attacking goalposts from `tactics_*.json` projected back onto the 4K frame.
+    Guarantees the crop follows the ball smoothly after kicks/passes (never staying stuck on a
+    foreground kicker), widens dynamically to include nearby runners & the goal mouth, and enforces
+    a post-smoothing hard safety margin so the live ball never drifts near the crop edge.
     """
-    from match_tactics_tracker import FullPitchTracker
+    from match_tactics_tracker import FullPitchTracker, distort_px_batch
 
     tac = json.loads(tactics_json.read_text(encoding="utf-8"))
     frs = tac.get("frames") or []
@@ -329,58 +330,162 @@ def render_tracked_match_framing(
         cap.release()
         return render_stabilized_autozoom(in_mp4, out_mp4, out_w, out_h, zoom_factor=max_zoom)
 
-    # Sample homography at 2 Hz (every ~15 frames) and project tracked ball + nearby players -> smooth crop trajectory
-    sample_step = max(5, int(round(fps * 0.5)))
-    cx_raw = np.full(n, 0.5, dtype=np.float64)
-    cy_raw = np.full(n, 0.54, dtype=np.float64)
-    z_raw = np.full(n, min(1.22, max_zoom), dtype=np.float64)
+    def _proj_uv(wx: float, wy: float, Hp2i) -> tuple[float, float] | None:
+        pt = tr.pitch_to_px(wx, wy, Hp2i)
+        if pt is None:
+            return None
+        if abs(tr.lens_k1) > 1e-7:
+            ud, vd = distort_px_batch([pt[0]], [pt[1]], src_w, src_h, tr.lens_k1)
+            px_v, py_v = float(ud[0]), float(vd[0])
+        else:
+            px_v, py_v = float(pt[0]), float(pt[1])
+        return px_v / float(src_w), py_v / float(src_h)
+
+    # Sample homography at 5 Hz (every ~6 frames at 30fps) so fast free kicks & switches track with zero lag
+    sample_step = max(3, int(round(fps * 0.2)))
+    sample_idxs = []
+    s_cx, s_cy, s_z = [], [], []
+    s_bu, s_bv = [], []  # projected ball UV (NaN if unavailable) for post-smoothing hard safety margin
     prev_state = None
-    last_vals = (0.5, 0.54, min(1.22, max_zoom))
+    last_vals = (0.5, 0.50, min(1.22, max_zoom))
 
     for i in range(n):
-        if i % sample_step != 0:
+        if i % sample_step != 0 and i != n - 1:
             if not cap.grab():
                 break
-            cx_raw[i], cy_raw[i], z_raw[i] = last_vals
             continue
         ok, fr = cap.read()
         if not ok:
             break
         Hp2i, _, _, nin, kdes = tr.solve_frame_homog(fr, prev_state=prev_state)
+        bu, bv = float("nan"), float("nan")
         if Hp2i is not None and nin >= 20:
             prev_state = (Hp2i, kdes[0], kdes[1])
             t_idx = min(len(frs) - 1, max(0, int(round((i / fps) * tac_fps))))
             tfr = frs[t_idx]
-            pts_u, pts_v = [], []
             bx, by = (tfr["b"][0], tfr["b"][1]) if tfr.get("b") else (None, None)
+            pts_u, pts_v = [], []
             if bx is not None:
-                bp = tr.pitch_to_px(bx, by, Hp2i)
-                if bp and 0 <= bp[0] <= src_w and 0 <= bp[1] <= src_h:
-                    pts_u.extend([bp[0] / src_w] * 2)  # double weight on live ball
-                    pts_v.extend([bp[1] / src_h] * 2)
+                b_uv = _proj_uv(bx, by, Hp2i)
+                if b_uv and 0.0 <= b_uv[0] <= 1.0 and 0.0 <= b_uv[1] <= 1.0:
+                    bu, bv = b_uv
+                    pts_u.append(bu)
+                    pts_v.append(bv)
+                # When ball is within 42m of either goal (set pieces & attacking third), include target goal mouth!
+                if bx <= 42.0 or bx >= tr.L - 42.0:
+                    gx_t = 0.0 if bx <= 42.0 else tr.L
+                    for gy_t in (tr.W * 0.5 - 3.7, tr.W * 0.5 + 3.7):
+                        g_uv = _proj_uv(gx_t, gy_t, Hp2i)
+                        if g_uv and 0.02 <= g_uv[0] <= 0.98 and 0.04 <= g_uv[1] <= 0.95:
+                            pts_u.append(g_uv[0])
+                            pts_v.append(g_uv[1])
+            # Include active players near the ball (<= 17m) or all visible players if ball is occluded
+            near_u, near_v = [], []
             for p in tfr.get("p", []):
                 px, py = p[3], p[4]
-                if bx is None or math.hypot(px - bx, py - by) <= 24.0:
-                    pp = tr.pitch_to_px(px, py, Hp2i)
-                    if pp and 0.02 * src_w <= pp[0] <= 0.98 * src_w and 0.08 * src_h <= pp[1] <= 0.95 * src_h:
-                        pts_u.append(pp[0] / src_w)
-                        pts_v.append(pp[1] / src_h)
-            if pts_u:
-                u_min, u_max = min(pts_u), max(pts_u)
-                v_min, v_max = min(pts_v), max(pts_v)
-                span_u = min(1.0, (u_max - u_min) + 0.30)
-                span_v = min(1.0, (v_max - v_min) + 0.32)
+                if bx is None or math.hypot(px - bx, py - by) <= 17.0:
+                    p_uv = _proj_uv(px, py, Hp2i)
+                    if p_uv and 0.02 <= p_uv[0] <= 0.98 and 0.06 <= p_uv[1] <= 0.94:
+                        near_u.append(p_uv[0])
+                        near_v.append(p_uv[1])
+            all_u = pts_u + near_u
+            all_v = pts_v + near_v
+            if all_u:
+                u_min, u_max = min(all_u), max(all_u)
+                v_min, v_max = min(all_v), max(all_v)
+                span_u = min(1.0, (u_max - u_min) + 0.24)
+                span_v = min(1.0, (v_max - v_min) + 0.28)
                 zf = max(1.0, min(max_zoom, 1.0 / max(span_u, span_v, 1.0 / max_zoom)))
-                cx = float(np.clip(0.5 * (u_min + u_max), 0.15, 0.85))
-                cy = float(np.clip(0.5 * (v_min + v_max) + 0.03, 0.48, 0.66))
+                box_cx = 0.5 * (u_min + u_max)
+                box_cy = 0.5 * (v_min + v_max)
+                if not math.isnan(bu):
+                    # Ball-first focus: anchor strongly on live ball + nearby play (never stuck on distant kicker!)
+                    cx = 0.55 * bu + 0.45 * box_cx
+                    cy = 0.45 * bv + 0.55 * box_cy
+                else:
+                    cx, cy = box_cx, box_cy
+                # Clamp cleanly to crop half-extents (allows panning UP onto far penalty boxes & goals!)
+                half_w = 0.5 / zf
+                half_h = 0.5 / zf
+                cx = float(np.clip(cx, half_w, 1.0 - half_w))
+                cy = float(np.clip(cy, max(half_h, 0.34), min(1.0 - half_h, 0.68)))
                 last_vals = (cx, cy, zf)
-        cx_raw[i], cy_raw[i], z_raw[i] = last_vals
+        sample_idxs.append(i)
+        s_cx.append(last_vals[0])
+        s_cy.append(last_vals[1])
+        s_z.append(last_vals[2])
+        s_bu.append(bu)
+        s_bv.append(bv)
     cap.release()
 
-    rad = max(6, int(round(fps * 1.2)))
-    sm_x = np.array([float(np.mean(cx_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
-    sm_y = np.array([float(np.mean(cy_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
-    sm_z = np.array([float(np.mean(z_raw[max(0, i - rad):min(n, i + rad + 1)])) for i in range(n)])
+    if not sample_idxs:
+        return render_stabilized_autozoom(in_mp4, out_mp4, out_w, out_h, zoom_factor=max_zoom)
+
+    # Linearly interpolate 5 Hz samples to every frame
+    all_i = np.arange(n, dtype=np.float64)
+    si = np.array(sample_idxs, dtype=np.float64)
+    cx_raw = np.interp(all_i, si, np.array(s_cx, dtype=np.float64))
+    cy_raw = np.interp(all_i, si, np.array(s_cy, dtype=np.float64))
+    z_raw = np.interp(all_i, si, np.array(s_z, dtype=np.float64))
+
+    # Interpolate valid ball UVs where gap <= 1.0s for the post-smoothing hard safety margin
+    bu_arr = np.full(n, np.nan, dtype=np.float64)
+    bv_arr = np.full(n, np.nan, dtype=np.float64)
+    valid_b = [(sample_idxs[k], s_bu[k], s_bv[k]) for k in range(len(sample_idxs)) if not math.isnan(s_bu[k])]
+    for k in range(len(valid_b)):
+        f1, u1, v1 = valid_b[k]
+        bu_arr[f1], bv_arr[f1] = u1, v1
+        if k + 1 < len(valid_b):
+            f2, u2, v2 = valid_b[k + 1]
+            if 1 < f2 - f1 <= int(round(fps * 1.0)):
+                for f in range(f1 + 1, f2):
+                    u_f = (f - f1) / float(f2 - f1)
+                    bu_arr[f] = u1 + (u2 - u1) * u_f
+                    bv_arr[f] = v1 + (v2 - v1) * u_f
+
+    # Smooth zero-lag Gaussian filter (sigma ~ 0.55s): silky tripod pan that still tracks fast kicks!
+    sigma = max(4.0, fps * 0.55)
+    rad = max(6, int(round(sigma * 2.2)))
+    ks = np.arange(-rad, rad + 1, dtype=np.float64)
+    kern = np.exp(-0.5 * (ks / sigma) ** 2)
+    kern /= kern.sum()
+
+    def _gauss_smooth(arr: np.ndarray) -> np.ndarray:
+        padded = np.pad(arr, (rad, rad), mode="edge")
+        return np.convolve(padded, kern, mode="valid")
+
+    sm_x = _gauss_smooth(cx_raw)
+    sm_y = _gauss_smooth(cy_raw)
+    sm_z = _gauss_smooth(z_raw)
+
+    # Hard post-smoothing safety invariant: live ball must ALWAYS stay inside the inner 70% of the crop!
+    margin_frac = 0.16
+    for i in range(n):
+        if math.isnan(bu_arr[i]):
+            continue
+        zf = max(1.0, float(sm_z[i]))
+        hw = 0.5 / zf
+        hh = 0.5 / zf
+        mx = margin_frac / zf
+        my = margin_frac / zf
+        # Gently pull crop center if ball approaches any edge
+        if bu_arr[i] < sm_x[i] - hw + mx:
+            sm_x[i] = bu_arr[i] + hw - mx
+        elif bu_arr[i] > sm_x[i] + hw - mx:
+            sm_x[i] = bu_arr[i] - hw + mx
+        if bv_arr[i] < sm_y[i] - hh + my:
+            sm_y[i] = bv_arr[i] + hh - my
+        elif bv_arr[i] > sm_y[i] + hh - my:
+            sm_y[i] = bv_arr[i] - hh + my
+        sm_x[i] = float(np.clip(sm_x[i], hw, 1.0 - hw))
+        sm_y[i] = float(np.clip(sm_y[i], hh, 1.0 - hh))
+    # Tiny final polish (sigma ~ 0.18s) so safety nudges are butter-smooth
+    s2 = max(2.0, fps * 0.18)
+    r2 = max(3, int(round(s2 * 2.0)))
+    k2 = np.exp(-0.5 * (np.arange(-r2, r2 + 1, dtype=np.float64) / s2) ** 2)
+    k2 /= k2.sum()
+    sm_x = np.convolve(np.pad(sm_x, (r2, r2), mode="edge"), k2, mode="valid")
+    sm_y = np.convolve(np.pad(sm_y, (r2, r2), mode="edge"), k2, mode="valid")
 
     out_mp4.parent.mkdir(parents=True, exist_ok=True)
     cmd = [
