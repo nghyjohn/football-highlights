@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-HK">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -313,7 +313,7 @@ function detectLang() {
     const saved = localStorage.getItem(LANG_KEY);
     if (saved === "zh" || saved === "en") return saved;
   } catch {}
-  return "en";
+  return "zh";
 }
 let LANG = detectLang();
 function isZh() { return LANG === "zh"; }

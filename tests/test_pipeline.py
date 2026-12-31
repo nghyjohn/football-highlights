@@ -420,11 +420,12 @@ def test_turf_stain_rejector_and_ball_forecast_guard():
 
 
 def test_bilingual_switch_and_no_auto_hidden_sections():
-    # 1. All 3 pages must expose the shared CH/EN switcher
+    # 1. All 3 pages must expose the shared CH/EN switcher and default to Cantonese ("zh")
     for fname in ("index.html", "match.html", "gk.html"):
         html = (REPO_ROOT / fname).read_text(encoding="utf-8")
         assert 'fh_lang' in html, f"{fname} missing shared language storage key"
         assert "setLang('en')" in html and "setLang('zh')" in html, f"{fname} missing EN/CH switcher buttons"
+        assert 'return "zh";' in html, f"{fname} should default to Chinese (zh)"
 
     # 2. match.html and gk.html must NOT auto-hide fold-box sections or mobile info subtitles
     for fname in ("match.html", "gk.html"):
